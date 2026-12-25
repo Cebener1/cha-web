@@ -103,6 +103,7 @@ cha-web/
 │   ├── verify-admin-pages.mjs     # Authenticated admin page + guard verification
 │   ├── verify-divisions.mjs       # Section scoping + theme checks (staff/family reads, switcher, write triggers)
 │   └── verify-portal.mjs          # Portal end-to-end: pages, roles, answer-key hiding, RLS, study coach
+    verify-owner-promotion.mjs   # Owner console, RLS, promotion engine, LMS/profile UI checks (temporary students removed)
 ├── src/
 │   ├── actions/                   # CMS server actions + actions/portal/* for the school portal
 │   ├── app/
@@ -178,6 +179,7 @@ node scripts/verify-roles.mjs                # Verifies RLS for anon, editor and
 node scripts/verify-admin-pages.mjs https://cha-web-iota.vercel.app   # Verifies every admin page + editor guard
 node scripts/verify-portal.mjs http://localhost:3000   # Full portal E2E (temporary users/content, cleaned up)
 node scripts/verify-divisions.mjs https://cha-web-iota.vercel.app   # Section scoping, switcher, write triggers + theme checks
+node scripts/verify-owner-promotion.mjs https://cha-web-iota.vercel.app   # Owner console, promotion engine, LMS/profile checks
 node scripts/seed-demo.mjs                   # Re-seed demo portal data/accounts (idempotent upserts; writes DEMO_ACCOUNTS.txt)
 ```
 
@@ -261,7 +263,7 @@ The school's supplied logo and 23 photographs were optimised into `public/assets
 
 ## 7. Deployment
 
-Deployed to Vercel (project `boapetglobal-9012/cha-web`): https://cha-web-iota.vercel.app (latest production deployment `dpl_84G3vWRVJD9QkfzUURmAQwoBWKEq`, also aliased to `cha-web-boapetglobal-9012.vercel.app` and reserved for `cha.com.ng`). The Vercel domain `cha.com.ng` has been added to the project and `NEXT_PUBLIC_SITE_URL` / Supabase Auth URLs now use `https://cha.com.ng`, but public DNS for `cha.com.ng` is not configured yet (it currently returns NXDOMAIN) — until DNS is set at the registrar, use the `cha-web-iota.vercel.app` URLs. Step-by-step DNS instructions are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#6-custom-domain).
+Deployed to Vercel (project `boapetglobal-9012/cha-web`): https://cha-web-iota.vercel.app (latest production deployment `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa`, also aliased to `cha-web-boapetglobal-9012.vercel.app` and reserved for `cha.com.ng`). The Vercel domain `cha.com.ng` has been added to the project and `NEXT_PUBLIC_SITE_URL` / Supabase Auth URLs now use `https://cha.com.ng`, but public DNS for `cha.com.ng` is not configured yet (it currently returns NXDOMAIN) — until DNS is set at the registrar, use the `cha-web-iota.vercel.app` URLs. Step-by-step DNS instructions are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#6-custom-domain).
 
 GitHub repo: https://github.com/Cebener1/cha-web — `main` updated with the website, portal and latest enhancements (owner account `Cebener1`). Vercel is currently deployed via CLI; connect the repo in Vercel for automatic deploys. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#4-github-status-and-how-to-push).
 

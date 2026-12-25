@@ -9,7 +9,7 @@ A complete, premium school website, CMS and **school portal** for **Creative Han
 - **Live website:** https://cha-web-iota.vercel.app (custom domain `https://cha.com.ng` attached to Vercel and set as canonical, but public DNS is still pending — see §9)
 - **Admin CMS:** https://cha-web-iota.vercel.app/admin/login
 - **School portal:** https://cha-web-iota.vercel.app/portal/login
-- **Latest production deployment:** `dpl_84G3vWRVJD9QkfzUURmAQwoBWKEq` (25 Dec 2026)
+- **Latest production deployment:** `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa` (25 Dec 2026)
 - **Vercel project:** `boapetglobal-9012/cha-web`
 - **Source:** `G:\CHA\cha-web` (local Git repository, branch `main`)
 - **GitHub:** https://github.com/Cebener1/cha-web — `main` pushed as owner `Cebener1` (automatic Vercel deploys not connected yet)
@@ -75,6 +75,14 @@ A full KOK-style single-school portal adapted for CHA on the same Supabase proje
 6. **Team management scoping** — `/portal/team` now shows a school-section selector/badge; section-scoped school admins cannot create/edit/delete staff outside their section; self role/active/section changes remain blocked; whole-school and family accounts stay `all`.
 7. **Verification scripts** — `scripts/smoke.mjs` updated for real images, school sections and theme; new `scripts/verify-divisions.mjs` verifies section scoping, switcher cookie, team-list scoping, REST write triggers and theme; all passed against the latest production deployment (see §5).
 
+8. **Modern portal & CMS UI** - shared compact primitives in `src/components/portal/ui.tsx` (compact headers, collapsible `Panel`, `Collapsible`, `StatCard`, `LinkTile`, `Badge`, `EmptyState`, `PageTabs`) and `PortalIcon.tsx`; `PortalShell` and `AdminShell` now use a pinned Dashboard, accordion navigation groups (active group open), a mobile top bar with drawer and bottom quick navigation, avatar + theme controls and animated page transitions. Long portal pages (`progress`, `attendance`, `fee-analytics`, `tutor`, dashboard announcements/quick links, etc.) gained collapsible panels, and the public header/footer include portal login links. Global styles add button sheen, active/press feedback, image zoom, page-enter transitions, touch-safe bottom padding and reduced-motion guards.
+9. **Profile avatars** - `AvatarUpload` on `/portal/profile` validates JPG/PNG/WebP/GIF up to 2 MB, previews/removes, and uploads via the server action to the public `media` bucket under `avatars/{userId}-{timestamp}.{ext}` using the service role after session checks; avatars appear in the portal/admin headers.
+10. **Learning materials improvements** - `/portal/lms` has type tabs with counts, search and class filters, modern cards, collapsible create/edit forms and an optional file upload (PDF, Word, PowerPoint, Excel, text or image up to 10 MB, uploaded server-side to `learning/` in the `media` bucket; `next.config.ts` server-action body limit raised to 12 MB). Families only see published materials for their linked classes plus all-class materials, and never see drafts. A parent with no linked students is told that class materials cannot be shown.
+11. **Student promotion engine** - `20261225010800_portal_promotion_engine.sql` adds promotion history fields and `public.promote_students(uuid[], text)`; `/portal/students` has a collapsible **Promote students to the next class** panel for super admins, school admins and registrars. Progression: Nursery 1 ? Nursery 2 ? Primary 1 ? Primary 6 ? JSS 1 (moves to `high_school`) ? JSS 2 ? JSS 3 ? SS 1 ? SS 2 ? SS 3 ? Graduated (status `graduated`, graduation date kept, class kept). The RPC validates role, target session, class/section consistency and caller section; skips non-active/unknown/already-promoted pupils; records `promotion_history` entries; and returns `{ok, session, updated, skipped}`. Migration `20261225011000_portal_promotion_section_bridge.sql` lets section-scoped admins move Primary 6 pupils into High School without tripping `enforce_division_scope()` (bypass is limited to the transaction-local actor id set by the RPC after validation).
+12. **Software Owner console** - `/portal/owner` (Super Administrator only, added to `PORTAL_NAV` and `ROLE_FEATURES.super_admin`) with tabs Schools & plans, Feature overrides, Invoices, Support settings and Audit log. Migration `20261225010900_portal_owner_console.sql` creates `platform_schools`, `platform_invoices`, `platform_school_features`, `platform_audit` and `platform_settings`, seeds the Creative Hands Academy tenant and restricts all five tables to `super_admin` via RLS. Server actions (`src/actions/portal/owner.ts`) guard with `requirePortalSuperAdminAction`, use the service-role client after validation, and record audit entries. No payment secret is stored or shown. Plan/feature overrides and subscription state are tracked for billing/rollout control and are not enforced against school features at runtime yet.
+13. **CBT/quiz runner polish** - `AssessmentRunner` (shared by quizzes and CBT) now shows a sticky timer/header, an answered-question count and jump navigator, highlights the last minute, warns before leaving while an attempt is open, and auto-submits at 00:00; answer keys remain server-only. CHA already had its own timed assessment engine, so KOK code was used as a parity reference rather than ported.
+14. **Team & account pages** - `/portal/team` and `/admin/users` were rebuilt with compact role/group cards, grouped collapsible user lists, `?group=` filter chips, compact create/edit forms and cross-links between portal team and Website CMS accounts.
+
 ### Backend
 
 - Supabase Postgres schema: initial website/CMS tables plus 30+ portal tables, indexes, triggers and RLS on every table
@@ -83,8 +91,8 @@ A full KOK-style single-school portal adapted for CHA on the same Supabase proje
 - Server actions with server-side permission checks and `revalidatePath` cache refresh (CMS + `src/actions/portal/*`)
 - API routes `/api/enquiries`, `/api/contact` with zod validation, honeypot and per-IP rate limiting (6 per 10 minutes); `/api/portal/tutor` (study coach) and `/api/portal/paystack/initialize` (Paystack initialization)
 - Seed content for every public page (provisional, honest wording) with real school photos and 16 gallery photographs; demo portal data for both school sections seeded by `scripts/seed-demo.mjs`
-- Scripts: `create-admin.mjs`, `seed-demo.mjs`, `smoke.mjs`, `verify-roles.mjs`, `verify-admin-pages.mjs`, `verify-divisions.mjs`, `verify-portal.mjs`
-- Latest portal/section migrations: `20261225010500_portal_divisions.sql`, `20261225010600_portal_records_division.sql`, `20261225010700_portal_subject_names.sql` (applied and recorded)
+- Scripts: `create-admin.mjs`, `seed-demo.mjs`, `smoke.mjs`, `verify-roles.mjs`, `verify-admin-pages.mjs`, `verify-divisions.mjs`, `verify-portal.mjs`, `verify-owner-promotion.mjs`
+- Latest migrations (all applied and recorded in `supabase_migrations.schema_migrations`): `20261225010500_portal_divisions.sql`, `20261225010600_portal_records_division.sql`, `20261225010700_portal_subject_names.sql`, `20261225010800_portal_promotion_engine.sql`, `20261225010900_portal_owner_console.sql`, `20261225011000_portal_promotion_section_bridge.sql`
 - Documentation: `README.md`, `docs/DEPLOYMENT.md`, `docs/CMS_GUIDE.md`, `docs/PORTAL_GUIDE.md`, this report
 - `.env.example` and pre-populated local `.env.local` (git-ignored), including optional portal Paystack/Gemini variables
 
@@ -126,12 +134,12 @@ Where confirmed content does not exist yet:
 
 ## 5. Verification results
 
-All checks below were run and passed against the latest production deployment `dpl_84G3vWRVJD9QkfzUURmAQwoBWKEq` (https://cha-web-iota.vercel.app) on 25 December 2026, unless noted otherwise.
+All checks below were run and passed against the latest production deployment `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa` (https://cha-web-iota.vercel.app) on 25 December 2026, unless noted otherwise.
 
 ### Build and types
 
 - `tsgo --noEmit` (TypeScript native preview) — passed with no errors after the latest changes. On this low-memory machine regular `tsc` / local `next build` hit Windows commit exhaustion (~0.7 GB free commit), so typechecking used `tsgo` and the production build was run on Vercel.
-- Vercel production build (`dpl_84G3vWRVJD9QkfzUURmAQwoBWKEq`) — passed (Next.js 15.5.31, build completed in 54 s, deployment READY and aliased).
+- Vercel production build (`dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa`) — passed (Next.js 15.5.31, build completed in 54 s, deployment READY and aliased).
 - Earlier baseline (before the latest image/theme/section changes): local `npx tsc --noEmit` passed and a local `npm run build` passed.
 
 ### Production smoke test — `node scripts/smoke.mjs https://cha-web-iota.vercel.app`
@@ -178,7 +186,7 @@ Earlier baseline: with `SMOKE_WRITE=1`, 24/24 checks also verified real admissio
 - Content Editor is redirected away from `/admin/settings`, `/admin/enquiries` and `/admin/messages` (`?denied=manager`) and `/admin/users` (`?denied=super_admin`)
 - Temporary test editor was deleted afterwards
 
-### Portal verification — `node scripts/verify-portal.mjs` (latest production deployment `dpl_84G3vWRVJD9QkfzUURmAQwoBWKEq`; earlier also passed on `dpl_4zDxAo4hTByLRqdJd5gM9W9gYz29` and a locally rebuilt server)
+### Portal verification — `node scripts/verify-portal.mjs` (latest production deployment `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa`; earlier also passed on `dpl_4zDxAo4hTByLRqdJd5gM9W9gYz29` and a locally rebuilt server)
 
 221/221 checks passed on `https://cha-web-iota.vercel.app` after the latest changes (and earlier on the local rebuilt server):
 
@@ -192,7 +200,18 @@ Earlier baseline: with `SMOKE_WRITE=1`, 24/24 checks also verified real admissio
 
 The final portal verification run also caught a policy defect: migration `20261225010300_portal_integrity.sql` compared `r.cost = cost` inside a subquery over `public.rewards`, so the unqualified `cost` resolved to `rewards.cost` and the cost check was always true. Migration `20261225010400_portal_integrity_reward_cost.sql` repairs the policy to compare `r.cost = reward_redemptions.cost`, was applied to Supabase, and the re-run passed all 221 checks including “family cannot forge a reward cost”.
 
+### Software Owner console, promotion & UI verification - `node scripts/verify-owner-promotion.mjs https://cha-web-iota.vercel.app`
+
+32/32 checks passed on `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa`:
+
+- Super Administrator opens `/portal/owner` and every tab (Schools & plans, Feature overrides, Invoices, Support settings, Audit log); the seeded Creative Hands Academy tenant is present and no missing-table notice is shown; School Administrator is redirected to `/portal?denied=owner`
+- Owner console RLS: super admin can read `platform_schools`; school admin gets zero rows and cannot insert schools, write `platform_audit` or write `platform_school_features`; anonymous cannot read `platform_schools`
+- Profile page renders the avatar uploader; LMS staff page renders the add form, file upload and search; parent LMS page is read-only with class scoping; type/search filters render the empty state with a "Show all materials" reset
+- Promotion (temporary students only, deleted in `finally`): Primary admin promotes Nursery 2 ? Primary 1, Primary 4 ? Primary 5 and Primary 6 ? JSS 1 (`division` changes to `high_school`); promotion history stores session, outcome, actor and divisions; repeating the same session is skipped as already promoted; Primary admin cannot promote a High School pupil; Teacher role cannot promote; High admin promotes JSS 1 ? JSS 2 and SS 3 ? Graduated (status `graduated`, graduation date set, class kept); Super admin can promote across sections; the students page shows the latest promotion entry
+
 ### Not exhaustively browser-tested
+
+- Avatar and learning-material file uploads were typechecked and their pages/forms verified, but the binary upload server actions were not exercised end-to-end by the automated scripts (no test file was posted during verification).
 
 Full interactive browser automation (clicking every form button, drag/drop, lightbox on mobile devices, and end-to-end Paystack checkout redirects) was not run on this machine. The underlying API inserts, RLS policies, auth cookie sessions, role guards, live study-coach API path and page renders were verified as above. Server-action writes were exercised indirectly where noted (for example, a valid pending reward request via RLS and the service-role path), not by clicking every form in a browser; a quick manual pass through the CMS and portal after first sign-in is recommended.
 
