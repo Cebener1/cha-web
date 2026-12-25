@@ -3,7 +3,7 @@ import { Inbox, Mail, Phone, Trash2 } from 'lucide-react';
 import { PortalPageHeader, Panel, Field, Badge, EmptyState, StatCard } from '@/components/portal/ui';
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { formatPortalDateTime } from '@/lib/portal/utils';
 import { deleteContactMessageAction, updateContactMessageAction } from '@/actions/portal/records';
 import type { ContactMessage } from '@/lib/types';
@@ -21,7 +21,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   await requirePortal('messages');
   const params = await searchParams;
   const filter = STATUSES.includes((params.status ?? '') as (typeof STATUSES)[number]) ? (params.status as string) : '';
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { data } = await supabase.from('contact_messages').select('*').order('created_at', { ascending: false }).limit(500);
   const all = (data ?? []) as ContactMessage[];
   const filtered = filter ? all.filter((m) => m.status === filter) : all;

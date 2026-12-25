@@ -4,7 +4,7 @@ import { PortalPageHeader, Panel, Field, Badge, EmptyState } from '@/components/
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage, isFamilyRole } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { getAcademicOptions } from '@/lib/portal/data';
 import { fullName } from '@/lib/portal/utils';
 import { deleteTimetableSlotAction, saveTimetableSlotAction } from '@/actions/portal/records';
@@ -104,7 +104,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
   const family = isFamilyRole(role);
   const canEdit = canManage(role, 'timetable');
   const params = await searchParams;
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { classes, subjects } = await getAcademicOptions(supabase);
 
   const [slotsRes, studentsRes] = await Promise.all([

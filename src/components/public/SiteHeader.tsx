@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Menu, Phone, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import type { SiteSettings } from '@/lib/types';
 
 const NAV = [
@@ -105,6 +106,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <Link href="/admissions#enquiry" className="btn-gold btn-sm hidden sm:inline-flex">
             Enquire <ArrowUpRight className="h-4 w-4" />
           </Link>

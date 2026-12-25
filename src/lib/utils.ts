@@ -68,6 +68,6 @@ export function isSafeUrl(url: string | null | undefined) {
 }
 
 export function getSiteUrl() {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const raw = process.env.NEXT_PUBLIC_SITE_URL || 'https://cha.com.ng';
   return raw.replace(/\/$/, '');
 }

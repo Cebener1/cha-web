@@ -2,9 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 import { requirePortalManageAction } from '@/lib/portal/auth';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { optionalStr, str } from '@/lib/portal/form';
 import type { ActionState } from '@/lib/types';
+import { divisionForClass, type DivisionKey } from '@/lib/portal/division-shared';
+import { getDivisionContext } from '@/lib/portal/division';
 
 const STUDENT_STATUSES = ['active', 'graduated', 'transferred', 'withdrawn', 'suspended'];
 const ADMISSION_STATUSES = ['new', 'contacted', 'under_review', 'assessment', 'offered', 'accepted', 'declined', 'closed'];
@@ -32,6 +34,7 @@ function studentPayload(fd: FormData) {
     gender: optionalStr(fd, 'gender'),
     date_of_birth: validDate(optionalStr(fd, 'date_of_birth')),
     class_name: str(fd, 'class_name'),
+    division: divisionForClass(str(fd, 'class_name')),
     session_of_admission: optionalStr(fd, 'session_of_admission'),
     date_of_admission: validDate(optionalStr(fd, 'date_of_admission')),
     address: optionalStr(fd, 'address'),
@@ -47,6 +50,15 @@ function studentPayload(fd: FormData) {
   };
 }
 
+function sectionError(active: 'all' | DivisionKey, derived: DivisionKey): string | null {
+  if (active !== 'all' && derived !== active) {
+    return active === 'nursery_primary'
+      ? 'Choose a Nursery or Primary class for this student.'
+      : 'Choose a High School class (JSS or SS) for this student.';
+  }
+  return null;
+}
+
 function validateStudent(payload: ReturnType<typeof studentPayload>): string | null {
   if (payload.admission_no.length < 2 || payload.admission_no.length > 40) return 'Enter a valid admission number.';
   if (payload.first_name.length < 1 || payload.surname.length < 1) return 'First name and surname are required.';
@@ -60,13 +72,16 @@ function validateStudent(payload: ReturnType<typeof studentPayload>): string | n
 }
 
 export async function createStudentAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const { error } = await requirePortalManageAction('students');
-  if (error) return { ok: false, message: error };
+  const { session, error } = await requirePortalManageAction('students');
+  if (error || !session) return { ok: false, message: error ?? 'Not allowed.' };
   const payload = studentPayload(fd);
   const invalid = validateStudent(payload);
   if (invalid) return { ok: false, message: invalid };
+  const division = await getDivisionContext(session.profile);
+  const mismatch = sectionError(division.active, payload.division);
+  if (mismatch) return { ok: false, message: mismatch };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('students').insert(payload);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not enrol the student.') };
   revalidatePath('/portal/students');
@@ -75,15 +90,18 @@ export async function createStudentAction(_prev: ActionState, fd: FormData): Pro
 }
 
 export async function updateStudentAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const { error } = await requirePortalManageAction('students');
-  if (error) return { ok: false, message: error };
+  const { session, error } = await requirePortalManageAction('students');
+  if (error || !session) return { ok: false, message: error ?? 'Not allowed.' };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing student.' };
   const payload = studentPayload(fd);
   const invalid = validateStudent(payload);
   if (invalid) return { ok: false, message: invalid };
+  const division = await getDivisionContext(session.profile);
+  const mismatch = sectionError(division.active, payload.division);
+  if (mismatch) return { ok: false, message: mismatch };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('students').update(payload).eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not update the student.') };
   revalidatePath('/portal/students');
@@ -96,7 +114,7 @@ export async function deleteStudentAction(_prev: ActionState, fd: FormData): Pro
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing student.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('students').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the student.') };
   revalidatePath('/portal/students');
@@ -110,7 +128,7 @@ export async function linkGuardianAction(_prev: ActionState, fd: FormData): Prom
   const profile_id = str(fd, 'profile_id');
   if (!student_id || !profile_id) return { ok: false, message: 'Select a parent account to link.' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { data: profile } = await supabase.from('profiles').select('id, role').eq('id', profile_id).maybeSingle();
   if (!profile || profile.role !== 'parent') return { ok: false, message: 'Choose a portal account with the Parent / Guardian role.' };
 
@@ -131,7 +149,7 @@ export async function linkStudentLoginAction(_prev: ActionState, fd: FormData): 
   const profile_id = str(fd, 'profile_id');
   if (!student_id || !profile_id) return { ok: false, message: 'Select a student login account to link.' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { data: profile } = await supabase.from('profiles').select('id, role').eq('id', profile_id).maybeSingle();
   if (!profile || profile.role !== 'student') return { ok: false, message: 'Choose a portal account with the Student role.' };
 
@@ -158,7 +176,7 @@ export async function unlinkStudentLoginAction(_prev: ActionState, fd: FormData)
   const profile_id = str(fd, 'profile_id');
   if (!student_id) return { ok: false, message: 'Missing student.' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   let query = supabase.from('students').update({ profile_id: null }).eq('id', student_id);
   if (profile_id) query = query.eq('profile_id', profile_id);
   const { error: dbError } = await query;
@@ -176,7 +194,7 @@ export async function unlinkGuardianAction(_prev: ActionState, fd: FormData): Pr
   const student_id = str(fd, 'student_id');
   const profile_id = str(fd, 'profile_id');
   if (!student_id || !profile_id) return { ok: false, message: 'Missing link.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase
     .from('student_guardians')
     .delete()
@@ -194,7 +212,7 @@ export async function updateAdmissionAction(_prev: ActionState, fd: FormData): P
   const status = str(fd, 'status');
   if (!id || !ADMISSION_STATUSES.includes(status)) return { ok: false, message: 'Select a valid pipeline stage.' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase
     .from('admission_enquiries')
     .update({ status, admin_notes: optionalStr(fd, 'admin_notes') })
@@ -209,7 +227,7 @@ export async function deleteAdmissionAction(_prev: ActionState, fd: FormData): P
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing application.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('admission_enquiries').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the application.') };
   revalidatePath('/portal/admissions');
@@ -229,7 +247,7 @@ export async function convertAdmissionAction(_prev: ActionState, fd: FormData): 
   if (!first_name || !surname) return { ok: false, message: 'Enter the student’s first name and surname.' };
   if (!class_name) return { ok: false, message: 'Enter the class the student is being admitted into.' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { data: enquiry } = await supabase
     .from('admission_enquiries')
     .select('*')

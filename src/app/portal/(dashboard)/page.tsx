@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { PortalPageHeader, Panel, StatCard, Badge, Notice, EmptyState } from '@/components/portal/ui';
 import { requirePortal } from '@/lib/portal/auth';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { PORTAL_NAV, PORTAL_ROLE_LABELS, canAccessFeature, isFamilyRole, type PortalRole } from '@/lib/portal/access';
 import { summariseStudentFees } from '@/lib/portal/fees';
 import { formatNaira, fullName, formatPortalDate } from '@/lib/portal/utils';
@@ -29,7 +29,7 @@ export default async function PortalDashboardPage({
   const session = await requirePortal();
   const role = session.profile.role as PortalRole;
   const { denied } = await searchParams;
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const family = isFamilyRole(role);
   const firstName = (session.profile.full_name || session.profile.email || 'there').split(/\s+/)[0];
   const can = (feature: Parameters<typeof canAccessFeature>[1]) => canAccessFeature(role, feature);

@@ -4,7 +4,7 @@ import { PortalPageHeader, Panel, Field, Badge, EmptyState, StatCard, Notice } f
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage, isFamilyRole } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { getAcademicOptions } from '@/lib/portal/data';
 import { formatPortalDate, fullName, todayISO } from '@/lib/portal/utils';
 import { markAttendanceAction } from '@/actions/portal/records';
@@ -29,7 +29,7 @@ export default async function AttendancePage({
   const family = isFamilyRole(role);
   const canEdit = canManage(role, 'attendance');
   const params = await searchParams;
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
 
   // --------------------------------------------------------------
   // Family view: own children's attendance history (RLS scoped)

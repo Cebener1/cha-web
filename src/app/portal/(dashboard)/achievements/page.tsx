@@ -3,7 +3,7 @@ import { PortalPageHeader, Panel, Field, Badge, EmptyState, StatCard, Notice } f
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage, isFamilyRole } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { formatPortalDateTime, fullName } from '@/lib/portal/utils';
 import {
   awardBadgeAction,
@@ -135,7 +135,7 @@ export default async function AchievementsPage() {
   const role = session.profile.role;
   const family = isFamilyRole(role);
   const canEdit = canManage(role, 'achievements');
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
 
   const [studentsRes, pointsRes, badgesRes, studentBadgesRes, rewardsRes, redemptionsRes] = await Promise.all([
     supabase.from('students').select('*').order('first_name', { ascending: true }).limit(800),

@@ -3,7 +3,7 @@ import { PortalPageHeader, Panel, Field } from '@/components/portal/ui';
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
 import { getAcademicOptions } from '@/lib/portal/data';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import {
   createClassAction,
   createSubjectAction,
@@ -21,7 +21,7 @@ const deleteButton = 'inline-flex items-center gap-2 rounded-xl border border-re
 
 export default async function AcademicsPage() {
   await requirePortal('academics');
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { classes, subjects, settings } = await getAcademicOptions(supabase);
 
   return (

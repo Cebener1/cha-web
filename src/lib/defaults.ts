@@ -1,4 +1,5 @@
 import type { SiteSettings } from '@/lib/types';
+import { CHA_IMAGES } from '@/lib/images';
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   id: 1,
@@ -15,12 +16,12 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   youtube_url: null,
   map_embed_url:
     'https://www.google.com/maps?q=Creative+Hands+Academy,+Oye-Ekiti,+Ekiti+State,+Nigeria&output=embed',
-  logo_url: null,
+  logo_url: CHA_IMAGES.logo,
   footer_text: 'Creative Hands Academy — a caring learning community in Oye-Ekiti, Ekiti State, Nigeria.',
   seo_title: 'Creative Hands Academy | Oye-Ekiti, Ekiti State',
   seo_description:
     'Creative Hands Academy is a caring learning community in Oye-Ekiti, Ekiti State, Nigeria, providing an innovative, encouraging and character-based learning environment.',
-  og_image_url: '/assets/hero/placeholder-hero.svg',
+  og_image_url: CHA_IMAGES.hero,
 };
 
 export const ADMIN_PAGES = [

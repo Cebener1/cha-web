@@ -6,7 +6,7 @@ import { QuestionsBuilder } from '@/components/portal/QuestionsBuilder';
 import { AssessmentRunner } from '@/components/portal/AssessmentRunner';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage, isFamilyRole, type PortalFeature } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { getAcademicOptions } from '@/lib/portal/data';
 import { parseQuestions, sanitiseQuestionsForStudent } from '@/lib/portal/grading';
 import { QUESTION_TYPE_LABELS, formatPortalDateTime, fullName, toDateTimeLocal } from '@/lib/portal/utils';
@@ -166,7 +166,7 @@ export async function AssessmentListPage({ kind }: { kind: 'quiz' | 'cbt' }) {
   const role = session.profile.role;
   const family = isFamilyRole(role);
   const canEdit = canManage(role, feature);
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { classes, subjects, settings } = await getAcademicOptions(supabase);
 
   const [assessmentsRes, attemptsRes, studentsRes] = await Promise.all([
@@ -324,7 +324,7 @@ export async function AssessmentDetailPage({ kind, id }: { kind: 'quiz' | 'cbt';
   const role = session.profile.role;
   const family = isFamilyRole(role);
   const canEdit = canManage(role, feature);
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
 
   const { data: assessmentData } = await supabase.from('assessments').select('*').eq('id', id).maybeSingle();
   const assessment = assessmentData as Assessment | null;

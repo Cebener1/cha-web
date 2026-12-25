@@ -3,7 +3,7 @@ import { PortalPageHeader, Panel, Field, Badge, EmptyState } from '@/components/
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { getAcademicOptions } from '@/lib/portal/data';
 import { formatPortalDateTime, AUDIENCE_LABELS } from '@/lib/portal/utils';
 import { toDateTimeLocal } from '@/lib/utils';
@@ -16,7 +16,7 @@ const deleteButton = 'inline-flex items-center gap-2 rounded-xl border border-re
 export default async function AnnouncementsPage() {
   const session = await requirePortal('announcements');
   const canEdit = canManage(session.profile.role, 'announcements');
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const [{ data }, { classes }] = await Promise.all([
     supabase.from('portal_announcements').select('*').order('published_at', { ascending: false }),
     getAcademicOptions(supabase),

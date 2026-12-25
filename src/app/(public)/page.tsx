@@ -21,6 +21,7 @@ import {
 import { Reveal, FadeIn } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { TextBody } from '@/components/public/TextBody';
+import { SchoolSections } from '@/components/public/SchoolSections';
 import {
   getActivities,
   getBlockMap,
@@ -31,9 +32,10 @@ import {
   getTestimonials,
 } from '@/lib/content';
 import { formatDate, telHref, whatsappHref } from '@/lib/utils';
+import { CHA_IMAGES } from '@/lib/images';
 
-const HERO_PLACEHOLDER = '/assets/hero/placeholder-hero.svg';
-const INFO_PLACEHOLDER = '/assets/gallery/placeholder-2.svg';
+const HERO_PLACEHOLDER = CHA_IMAGES.hero;
+const INFO_PLACEHOLDER = CHA_IMAGES.about;
 
 function isPlaceholder(url: string | null | undefined) {
   return !url || url.includes('placeholder');
@@ -126,7 +128,7 @@ export default async function HomePage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={heroImage}
-                  alt="Creative Hands Academy learning community illustration"
+                  alt="Creative Hands Academy pupils in cultural attire"
                   className="aspect-[4/3] w-full rounded-[1.7rem] object-cover"
                 />
                 {isPlaceholder(heroImage) ? (
@@ -422,15 +424,15 @@ export default async function HomePage() {
           </Reveal>
           <Reveal delay={0.1} className="relative">
             <div className="overflow-hidden rounded-[2.2rem] border border-brand-line bg-brand-blueSoft p-2 shadow-card">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={environment?.image_url || '/assets/gallery/placeholder-3.svg'}
-                alt="Illustrative learning environment"
+                src={environment?.image_url || CHA_IMAGES.campusSculpture}
+                alt="Creative Hands Academy campus grounds"
                 loading="lazy"
                 className="aspect-[4/3] w-full rounded-[1.7rem] object-cover"
               />
             </div>
-            {isPlaceholder(environment?.image_url || '/assets/gallery/placeholder-3.svg') ? (
+            {isPlaceholder(environment?.image_url || CHA_IMAGES.campusSculpture) ? (
               <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-goldSoft px-3 py-1 text-[11px] font-semibold text-brand-blue">
                 <ImageIcon className="h-3.5 w-3.5" /> Temporary illustrative image — official school photograph pending
               </span>
@@ -438,6 +440,9 @@ export default async function HomePage() {
           </Reveal>
         </div>
       </section>
+
+      {/* ======================== SCHOOL SECTIONS ====================== */}
+      <SchoolSections className="bg-brand-blueSoft/60" />
 
       {/* ============================ BOARDING ========================= */}
       <section className="relative overflow-hidden bg-brand-blueDark py-16 text-white sm:py-20">
@@ -469,15 +474,17 @@ export default async function HomePage() {
             <div className="overflow-hidden rounded-[2.2rem] border border-white/15 bg-white/10 p-2 shadow-2xl backdrop-blur">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={boarding?.image_url || '/assets/gallery/placeholder-1.svg'}
-                alt="Illustrative boarding facilities image"
+                src={boarding?.image_url || CHA_IMAGES.campusGarden}
+                alt="Creative Hands Academy campus grounds and garden"
                 loading="lazy"
                 className="aspect-[4/3] w-full rounded-[1.7rem] object-cover"
               />
             </div>
-            <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-blue-100">
+            {isPlaceholder(boarding?.image_url || CHA_IMAGES.campusGarden) ? (
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-blue-100">
               <ImageIcon className="h-3.5 w-3.5 text-brand-gold" /> Temporary illustrative image — official school photograph pending
-            </span>
+              </span>
+            ) : null}
           </Reveal>
         </div>
       </section>

@@ -2,10 +2,11 @@ import { ShieldCheck, Trash2, UserPlus, Users } from 'lucide-react';
 import { PortalPageHeader, Panel, Field, Badge, Notice, StatCard } from '@/components/portal/ui';
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { formatDate } from '@/lib/utils';
 import { createPortalUserAction, deletePortalUserAction, updatePortalUserAction } from '@/actions/portal/team';
 import type { PortalProfile } from '@/lib/portal/types';
+import { DIVISIONS, DIVISION_LABELS, isDivision, type Division } from '@/lib/portal/division-shared';
 
 export const dynamic = 'force-dynamic';
 const deleteButton = 'inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50';
@@ -33,6 +34,32 @@ const ROLE_HINTS: Record<string, string> = {
   student: 'Sees their own timetable, learning, assessments, reading, achievements and study coach.',
 };
 
+function isStaffRole(role: string | null | undefined) {
+  return Boolean(role && ['school_admin', 'registrar', 'accountant', 'teacher', 'librarian'].includes(role));
+}
+
+function DivisionField({
+  id,
+  value,
+  options,
+  disabled = false,
+}: {
+  id: string;
+  value: Division;
+  options: readonly Division[];
+  disabled?: boolean;
+}) {
+  return (
+    <Field label="School section" htmlFor={id} hint="Staff see only their assigned section. Whole School staff can switch sections in the portal menu.">
+      <select id={id} name="division" defaultValue={value} disabled={disabled} className="admin-input disabled:bg-slate-100 disabled:text-slate-500">
+        {options.map((division) => (
+          <option key={division} value={division}>{DIVISION_LABELS[division]}</option>
+        ))}
+      </select>
+    </Field>
+  );
+}
+
 function RoleHint({ role }: { role: string }) {
   return <p className="mt-1 text-[11px] leading-5 text-slate-500">{ROLE_HINTS[role] ?? ''}</p>;
 }
@@ -41,8 +68,10 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   const session = await requirePortal('team');
   const params = await searchParams;
   const actorIsSuper = session.profile.role === 'super_admin';
+  const actorDiv: Division = isDivision(session.profile.division) ? session.profile.division : 'all';
+  const divisionOptions: readonly Division[] = actorDiv === 'all' ? DIVISIONS : [actorDiv];
   const assignable = (actorIsSuper ? ALL_ROLES : SCHOOL_ROLES) as readonly string[];
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { data } = await supabase
     .from('profiles')
     .select('*')
@@ -95,6 +124,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
                   {assignable.map((role) => <option key={role} value={role}>{ROLE_LABELS[role]}</option>)}
                 </select>
               </Field>
+              <DivisionField id="team-division" value={actorDiv === 'all' ? 'all' : actorDiv} options={divisionOptions} />
               <Field label="Phone number" htmlFor="team-phone">
                 <input id="team-phone" name="phone" type="tel" maxLength={40} className="admin-input" />
               </Field>
@@ -131,6 +161,11 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
                     {isSelf ? <Badge tone="blue">You</Badge> : null}
                     <Badge tone={person.active === false ? 'red' : 'green'}>{person.active === false ? 'Suspended' : 'Active'}</Badge>
                     <Badge tone="slate">{ROLE_LABELS[person.role] ?? person.role}</Badge>
+                    {isStaffRole(person.role) ? (
+                      <Badge tone={person.division === 'all' ? 'blue' : 'purple'}>
+                        {DIVISION_LABELS[isDivision(person.division) ? person.division : 'all']}
+                      </Badge>
+                    ) : null}
                   </div>
                   <p className="mt-1 text-sm text-slate-500">{person.email}</p>
                   <p className="mt-0.5 text-xs text-slate-400">{person.phone ? `${person.phone} · ` : ''}Added {formatDate(person.created_at)}</p>
@@ -155,6 +190,15 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
                         </select>
                         {isSelf ? <input type="hidden" name="role" value={person.role} /> : null}
                       </Field>
+                      <DivisionField
+                        id={`team-division-${person.id}`}
+                        value={isDivision(person.division) ? person.division : 'all'}
+                        options={isStaffRole(person.role) ? divisionOptions : ['all']}
+                        disabled={isSelf || !isStaffRole(person.role) || actorDiv !== 'all'}
+                      />
+                      {isSelf || actorDiv !== 'all' || !isStaffRole(person.role) ? (
+                        <input type="hidden" name="division" value={isDivision(person.division) ? person.division : 'all'} />
+                      ) : null}
                     </div>
                     <label className="mt-3 flex items-center gap-2 text-xs font-medium text-slate-700">
                       <input type="checkbox" name="active" defaultChecked={person.active !== false} disabled={isSelf} className="h-4 w-4 accent-brand-blue" /> Account active (can sign in)

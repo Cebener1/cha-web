@@ -5,7 +5,7 @@ import { ActionForm } from '@/components/admin/ActionForm';
 import { ResultRows } from '@/components/portal/ResultRows';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage, isFamilyRole } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { getAcademicOptions } from '@/lib/portal/data';
 import { summariseStudentFees, canViewResultsWithGate } from '@/lib/portal/fees';
 import { formatPortalDateTime, fullName, gradeLetter } from '@/lib/portal/utils';
@@ -125,7 +125,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
   const family = isFamilyRole(role);
   const canEdit = canManage(role, 'results');
   const params = await searchParams;
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { subjects: subjectOptions, settings } = await getAcademicOptions(supabase);
 
   const [studentsRes, resultsRes] = await Promise.all([

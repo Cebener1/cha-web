@@ -4,7 +4,7 @@ import { PortalPageHeader, Panel, Field, Badge, EmptyState, StatCard } from '@/c
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { getAcademicOptions } from '@/lib/portal/data';
 import { STUDENT_STATUS_LABELS, formatPortalDate, fullName, toDateInput } from '@/lib/portal/utils';
 import {
@@ -110,7 +110,7 @@ export default async function StudentsPage({
   const q = (params.q ?? '').trim().slice(0, 80);
   const classFilter = (params.class ?? '').trim();
   const statusFilter = (params.status ?? '').trim();
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { classes, settings } = await getAcademicOptions(supabase);
 
   let query = supabase.from('students').select('*').order('surname', { ascending: true }).order('first_name', { ascending: true }).limit(300);

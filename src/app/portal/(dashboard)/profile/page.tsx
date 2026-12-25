@@ -5,7 +5,7 @@ import { PasswordForm } from '@/components/portal/PasswordForm';
 import { requirePortal } from '@/lib/portal/auth';
 import { PORTAL_ROLE_LABELS, isFamilyRole, type PortalRole } from '@/lib/portal/access';
 import { updateOwnProfileAction } from '@/actions/portal/profile';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { fullName } from '@/lib/portal/utils';
 import type { PortalStudent } from '@/lib/portal/types';
 
@@ -18,7 +18,7 @@ export default async function ProfilePage() {
 
   let linked: PortalStudent[] = [];
   if (isFamilyRole(role)) {
-    const supabase = await createClient();
+    const supabase = await getPortalClient();
     const { data } = await supabase.from('students').select('*').order('first_name', { ascending: true });
     linked = (data ?? []) as PortalStudent[];
   }

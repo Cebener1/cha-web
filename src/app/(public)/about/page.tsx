@@ -17,6 +17,7 @@ import { Reveal } from '@/components/ui/Reveal';
 import { TextBody } from '@/components/public/TextBody';
 import { getBlockMap, getLeadership, getSettings } from '@/lib/content';
 import { initials } from '@/lib/utils';
+import { CHA_IMAGES } from '@/lib/images';
 
 export const metadata: Metadata = {
   title: 'About Us',
@@ -48,14 +49,16 @@ export default async function AboutPage() {
             <div className="overflow-hidden rounded-[2.2rem] border border-brand-line bg-brand-blueSoft p-2 shadow-card">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={intro?.image_url || '/assets/gallery/placeholder-2.svg'}
+                src={intro?.image_url || CHA_IMAGES.about}
                 alt="Creative Hands Academy community illustration"
                 className="aspect-[4/3] w-full rounded-[1.7rem] object-cover"
               />
             </div>
-            <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-goldSoft px-3 py-1 text-[11px] font-semibold text-brand-blue">
+            {!intro?.image_url ? (
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-goldSoft px-3 py-1 text-[11px] font-semibold text-brand-blue">
               <ImageIcon className="h-3.5 w-3.5" /> Temporary illustrative image — official school photograph pending
-            </span>
+              </span>
+            ) : null}
           </Reveal>
           <Reveal delay={0.1}>
             <span className="eyebrow mb-4">Who We Are</span>

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, LayoutGrid } from 'lucide-react';
 import { LoginForm } from '@/components/admin/LoginForm';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { getSession } from '@/lib/auth';
 import { isPortalRole } from '@/lib/portal/access';
 
@@ -18,7 +19,10 @@ export default async function PortalLoginPage() {
   if (session) redirect(isPortalRole(session.profile.role) ? '/portal' : '/admin');
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
+    <div className="relative grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
+        <ThemeToggle />
+      </div>
       <section className="relative hidden overflow-hidden bg-hero-glow p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.16)_1px,transparent_1px)] [background-size:28px_28px]" />
         <div className="pointer-events-none absolute -right-20 top-24 h-80 w-80 rounded-full bg-brand-gold/20 blur-3xl" />

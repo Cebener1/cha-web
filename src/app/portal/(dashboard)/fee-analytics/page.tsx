@@ -1,7 +1,7 @@
 import { BarChart3, TrendingUp, Wallet } from 'lucide-react';
 import { PortalPageHeader, Panel, StatCard, Badge, Notice } from '@/components/portal/ui';
 import { requirePortal } from '@/lib/portal/auth';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { summariseStudentFees, applicableFeeCategories } from '@/lib/portal/fees';
 import { formatNaira, fullName, FEE_TYPE_LABELS, PAYMENT_METHOD_LABELS } from '@/lib/portal/utils';
 import type { FeeCategory, Payment, PortalStudent } from '@/lib/portal/types';
@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function FeeAnalyticsPage() {
   await requirePortal('fee-analytics');
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const [studentsRes, categoriesRes, paymentsRes] = await Promise.all([
     supabase.from('students').select('*').order('surname', { ascending: true }),
     supabase.from('fee_categories').select('*').order('name', { ascending: true }),

@@ -3,7 +3,7 @@ import { CalendarClock, ClipboardList, Mail, Phone, Trash2, UserCheck } from 'lu
 import { PortalPageHeader, Panel, Field, Badge, EmptyState, StatCard, Notice } from '@/components/portal/ui';
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { getAcademicOptions } from '@/lib/portal/data';
 import { formatPortalDateTime } from '@/lib/portal/utils';
 import { ADMISSION_STATUSES, ADMISSION_STATUS_LABELS } from '@/lib/portal/utils';
@@ -34,7 +34,7 @@ export default async function AdmissionsPage({
   await requirePortal('admissions');
   const params = await searchParams;
   const filter = ADMISSION_STATUSES.includes((params.status ?? '') as (typeof ADMISSION_STATUSES)[number]) ? (params.status as string) : '';
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { data } = await supabase.from('admission_enquiries').select('*').order('created_at', { ascending: false }).limit(500);
   const all = (data ?? []) as AdmissionEnquiry[];
   const { classes, settings } = await getAcademicOptions(supabase);

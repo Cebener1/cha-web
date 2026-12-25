@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ActionState } from '@/lib/types';
 import { requirePortalManageAction } from '@/lib/portal/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { checked, optionalStr, str } from '@/lib/portal/form';
 import { parseQuestions, autoGrade, sanitiseQuestionsForStudent } from '@/lib/portal/grading';
 import type { Assessment, Assignment, LearningQuestion } from '@/lib/portal/types';
@@ -69,7 +69,7 @@ export async function saveLearningMaterialAction(_prev: ActionState, fd: FormDat
     link: safeLink(link),
     published: checked(fd, 'published'),
   };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const result = id
     ? await supabase.from('learning_materials').update(payload).eq('id', id)
     : await supabase.from('learning_materials').insert({ ...payload, created_by: session.user.id });
@@ -83,7 +83,7 @@ export async function deleteLearningMaterialAction(_prev: ActionState, fd: FormD
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing material.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('learning_materials').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the material.') };
   revalidatePath('/portal/lms');
@@ -118,7 +118,7 @@ export async function saveAssignmentAction(_prev: ActionState, fd: FormData): Pr
     published: checked(fd, 'published'),
     questions,
   };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const result = id
     ? await supabase.from('assignments').update(payload).eq('id', id)
     : await supabase.from('assignments').insert({ ...payload, created_by: session.user.id });
@@ -132,7 +132,7 @@ export async function deleteAssignmentAction(_prev: ActionState, fd: FormData): 
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing assignment.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('assignments').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the assignment.') };
   revalidatePath('/portal/assignments');
@@ -165,7 +165,7 @@ export async function gradeSubmissionAction(_prev: ActionState, fd: FormData): P
 }
 
 export async function submitAssignmentStudentAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) return { ok: false, message: 'You must be signed in.' };
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', userData.user.id).maybeSingle();
@@ -276,7 +276,7 @@ export async function saveAssessmentAction(_prev: ActionState, fd: FormData): Pr
     published: checked(fd, 'published'),
     questions,
   };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const result = id
     ? await supabase.from('assessments').update(payload).eq('id', id)
     : await supabase.from('assessments').insert({ ...payload, created_by: session.user.id });
@@ -291,7 +291,7 @@ export async function deleteAssessmentAction(_prev: ActionState, fd: FormData): 
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing assessment.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('assessments').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the assessment.') };
   revalidatePath('/portal/quizzes');
@@ -304,7 +304,7 @@ export async function deleteAttemptAction(_prev: ActionState, fd: FormData): Pro
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing attempt.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('assessment_attempts').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the attempt.') };
   revalidatePath('/portal/quizzes');
@@ -313,7 +313,7 @@ export async function deleteAttemptAction(_prev: ActionState, fd: FormData): Pro
 }
 
 export async function submitAttemptAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) return { ok: false, message: 'You must be signed in.' };
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', userData.user.id).maybeSingle();

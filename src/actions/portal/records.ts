@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { requirePortalManageAction } from '@/lib/portal/auth';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { int, optionalStr, str } from '@/lib/portal/form';
 import type { ActionState } from '@/lib/types';
 import type { SubjectResult } from '@/lib/portal/types';
@@ -72,7 +72,7 @@ export async function saveResultAction(_prev: ActionState, fd: FormData): Promis
   if (!['First Term', 'Second Term', 'Third Term'].includes(term)) return { ok: false, message: 'Select a term.' };
   if (subjects.length === 0) return { ok: false, message: 'Add at least one subject result.' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { data: student } = await supabase.from('students').select('class_name').eq('id', student_id).maybeSingle();
   if (!student) return { ok: false, message: 'Student not found.' };
 
@@ -121,7 +121,7 @@ export async function setResultPublishedAction(_prev: ActionState, fd: FormData)
   const id = str(fd, 'id');
   const published = str(fd, 'published') === 'true';
   if (!id) return { ok: false, message: 'Missing result.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase
     .from('term_results')
     .update({ published, published_at: published ? new Date().toISOString() : null })
@@ -136,7 +136,7 @@ export async function deleteResultAction(_prev: ActionState, fd: FormData): Prom
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing result.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('term_results').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the result.') };
   revalidatePath('/portal/results');
@@ -165,7 +165,7 @@ export async function markAttendanceAction(_prev: ActionState, fd: FormData): Pr
   }
   if (rows.length === 0) return { ok: false, message: 'No attendance entries were submitted.' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('attendance_records').upsert(rows, { onConflict: 'student_id,date' });
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not save attendance.') };
   revalidatePath('/portal/attendance');
@@ -199,7 +199,7 @@ export async function saveTimetableSlotAction(_prev: ActionState, fd: FormData):
     teacher_name: optionalStr(fd, 'teacher_name'),
     room: optionalStr(fd, 'room'),
   };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const result = id
     ? await supabase.from('timetable_slots').update(payload).eq('id', id)
     : await supabase.from('timetable_slots').insert({ ...payload, created_by: session.user.id });
@@ -213,7 +213,7 @@ export async function deleteTimetableSlotAction(_prev: ActionState, fd: FormData
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing timetable entry.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('timetable_slots').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the timetable entry.') };
   revalidatePath('/portal/timetable');
@@ -243,7 +243,7 @@ export async function saveAnnouncementAction(_prev: ActionState, fd: FormData): 
     author_name: optionalStr(fd, 'author_name') ?? session.profile.full_name ?? null,
     published_at: toIsoOrNow(optionalStr(fd, 'published_at')),
   };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const result = id
     ? await supabase.from('portal_announcements').update(payload).eq('id', id)
     : await supabase.from('portal_announcements').insert({ ...payload, created_by: session.user.id });
@@ -258,7 +258,7 @@ export async function deleteAnnouncementAction(_prev: ActionState, fd: FormData)
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing announcement.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('portal_announcements').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the announcement.') };
   revalidatePath('/portal/announcements');
@@ -274,7 +274,7 @@ export async function updateContactMessageAction(_prev: ActionState, fd: FormDat
   const id = str(fd, 'id');
   const status = str(fd, 'status');
   if (!id || !MESSAGE_STATUSES.includes(status)) return { ok: false, message: 'Select a valid message status.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('contact_messages').update({ status }).eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not update the message.') };
   revalidatePath('/portal/messages');
@@ -286,7 +286,7 @@ export async function deleteContactMessageAction(_prev: ActionState, fd: FormDat
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing message.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('contact_messages').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the message.') };
   revalidatePath('/portal/messages');

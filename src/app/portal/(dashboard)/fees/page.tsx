@@ -4,7 +4,7 @@ import { ActionForm } from '@/components/admin/ActionForm';
 import { PayNowButton } from '@/components/portal/PayNowButton';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage, isFamilyRole } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { getPortalSettings } from '@/lib/portal/data';
 import { summariseStudentFees } from '@/lib/portal/fees';
 import { resolvePaymentConfig } from '@/lib/portal/payments';
@@ -27,7 +27,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
   const q = (params.q ?? '').trim().toLowerCase();
   const staffManager = canManage(role, 'fees');
   const family = isFamilyRole(role);
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
 
   const [studentsRes, categoriesRes, paymentsRes, settings, config] = await Promise.all([
     supabase.from('students').select('*').order('surname', { ascending: true }).limit(600),

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { CheckCircle2, Clock, CircleX, ArrowLeft } from 'lucide-react';
 import { requirePortal } from '@/lib/portal/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { paystackVerify, resolvePaymentConfig } from '@/lib/portal/payments';
 import { formatNaira } from '@/lib/portal/utils';
 import type { Payment } from '@/lib/portal/types';
@@ -23,7 +23,7 @@ export default async function PaymentCallbackPage({
   }
 
   // RLS ensures a family can only read their own payments.
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { data: paymentData } = await supabase.from('payments').select('*').eq('reference', reference).maybeSingle();
   const payment = paymentData as Payment | null;
   if (!payment) {

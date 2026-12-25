@@ -13,6 +13,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { PageHero, CtaBanner } from '@/components/public/PageHero';
+import { CHA_IMAGES } from '@/lib/images';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { getBlockMap, getSettings } from '@/lib/content';
@@ -104,8 +105,8 @@ export default async function BoardingPage() {
             <div className="overflow-hidden rounded-[2.2rem] border border-brand-line bg-brand-blueSoft p-2 shadow-card">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={intro?.image_url || '/assets/gallery/placeholder-1.svg'}
-                alt="Illustrative boarding facilities image"
+                src={intro?.image_url || CHA_IMAGES.campusWalkway}
+                alt="Creative Hands Academy campus walkway"
                 loading="lazy"
                 className="aspect-[4/3] w-full rounded-[1.7rem] object-cover"
               />

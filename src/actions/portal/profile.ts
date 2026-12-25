@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { requirePortalAction } from '@/lib/portal/auth';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { optionalStr, str } from '@/lib/portal/form';
 import type { ActionState } from '@/lib/types';
 
@@ -21,7 +21,7 @@ export async function updateOwnProfileAction(_prev: ActionState, fd: FormData): 
     return { ok: false, message: 'Photo link must start with https://, http:// or /.' };
   }
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase
     .from('profiles')
     .update({

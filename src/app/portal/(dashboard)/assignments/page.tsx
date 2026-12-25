@@ -5,7 +5,7 @@ import { ActionForm } from '@/components/admin/ActionForm';
 import { QuestionsBuilder } from '@/components/portal/QuestionsBuilder';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage, isFamilyRole } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { getAcademicOptions } from '@/lib/portal/data';
 import { parseQuestions } from '@/lib/portal/grading';
 import { formatPortalDateTime, fullName, toDateTimeLocal } from '@/lib/portal/utils';
@@ -80,7 +80,7 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
   const family = isFamilyRole(role);
   const canEdit = canManage(role, 'assignments');
   const params = await searchParams;
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { classes, subjects } = await getAcademicOptions(supabase);
 
   const [assignmentsRes, submissionsRes, studentsRes] = await Promise.all([

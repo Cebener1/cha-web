@@ -1,6 +1,10 @@
+export type Division = 'nursery_primary' | 'high_school' | 'all';
+export type DivisionKey = Exclude<Division, 'all'>;
+
 export type StudentStatus = 'active' | 'graduated' | 'transferred' | 'withdrawn' | 'suspended';
 
 export interface PortalStudent {
+  division?: Division;
   id: string;
   admission_no: string;
   first_name: string;
@@ -41,6 +45,7 @@ export interface PortalSettings {
 }
 
 export interface SchoolClass {
+  division?: Division;
   id: string;
   name: string;
   sort_order: number;
@@ -48,6 +53,7 @@ export interface SchoolClass {
 }
 
 export interface Subject {
+  division?: Division;
   id: string;
   name: string;
   code: string | null;
@@ -56,6 +62,7 @@ export interface Subject {
 }
 
 export interface FeeCategory {
+  division?: Division;
   id: string;
   name: string;
   category_type: 'tuition' | 'exam' | 'library' | 'activity' | 'boarding' | 'other';
@@ -86,6 +93,7 @@ export interface Payment {
 }
 
 export interface LearningMaterial {
+  division?: Division;
   id: string;
   title: string;
   description: string | null;
@@ -111,6 +119,7 @@ export interface LearningQuestion {
 }
 
 export interface Assignment {
+  division?: Division;
   id: string;
   title: string;
   instructions: string | null;
@@ -139,6 +148,7 @@ export interface AssignmentSubmission {
 }
 
 export interface Assessment {
+  division?: Division;
   id: string;
   kind: 'quiz' | 'cbt';
   title: string;
@@ -205,6 +215,7 @@ export interface AttendanceRecord {
 }
 
 export interface TimetableSlot {
+  division?: Division;
   id: string;
   class_name: string;
   day: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday';
@@ -216,6 +227,7 @@ export interface TimetableSlot {
 }
 
 export interface PortalAnnouncement {
+  division?: Division;
   id: string;
   title: string;
   body: string;
@@ -228,6 +240,7 @@ export interface PortalAnnouncement {
 }
 
 export interface LibraryItem {
+  division?: Division;
   id: string;
   title: string;
   author: string | null;
@@ -253,6 +266,7 @@ export interface LibraryLoan {
 }
 
 export interface ReadingResource {
+  division?: Division;
   id: string;
   title: string;
   author: string | null;
@@ -325,6 +339,7 @@ export interface RewardRedemption {
 }
 
 export interface Competition {
+  division?: Division;
   id: string;
   title: string;
   term: string | null;
@@ -347,6 +362,7 @@ export interface CompetitionScore {
 }
 
 export interface CharacterChallenge {
+  division?: Division;
   id: string;
   title: string;
   description: string | null;
@@ -375,6 +391,7 @@ export interface CharacterNomination {
 }
 
 export interface PortalProfile {
+  division?: Division;
   id: string;
   email: string | null;
   full_name: string | null;

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { requirePortalManageAction } from '@/lib/portal/auth';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { checked, int, optionalStr, str } from '@/lib/portal/form';
 import type { ActionState } from '@/lib/types';
 
@@ -30,7 +30,7 @@ export async function savePortalSettingsAction(_prev: ActionState, fd: FormData)
     return { ok: false, message: 'Result fee gate must be between 0 and 100.' };
   }
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('portal_settings').upsert({
     id: 1,
     current_session: current_session.replace(/\s+/g, ''),
@@ -52,7 +52,7 @@ export async function createClassAction(_prev: ActionState, fd: FormData): Promi
   const name = str(fd, 'name');
   if (name.length < 1 || name.length > 80) return { ok: false, message: 'Enter a class name (up to 80 characters).' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('classes').insert({
     name,
     sort_order: int(fd, 'sort_order', 0),
@@ -70,7 +70,7 @@ export async function updateClassAction(_prev: ActionState, fd: FormData): Promi
   const name = str(fd, 'name');
   if (!id || name.length < 1 || name.length > 80) return { ok: false, message: 'Enter a valid class name.' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase
     .from('classes')
     .update({ name, sort_order: int(fd, 'sort_order', 0), active: checked(fd, 'active') })
@@ -85,7 +85,7 @@ export async function deleteClassAction(_prev: ActionState, fd: FormData): Promi
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing class.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('classes').delete().eq('id', id);
   if (dbError) return { ok: false, message: cleanError(dbError, 'Could not delete the class.') };
   revalidatePath('/portal/academics');
@@ -98,7 +98,7 @@ export async function createSubjectAction(_prev: ActionState, fd: FormData): Pro
   const name = str(fd, 'name');
   if (name.length < 1 || name.length > 80) return { ok: false, message: 'Enter a subject name (up to 80 characters).' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('subjects').insert({
     name,
     code: optionalStr(fd, 'code'),
@@ -117,7 +117,7 @@ export async function updateSubjectAction(_prev: ActionState, fd: FormData): Pro
   const name = str(fd, 'name');
   if (!id || name.length < 1 || name.length > 80) return { ok: false, message: 'Enter a valid subject name.' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase
     .from('subjects')
     .update({
@@ -137,7 +137,7 @@ export async function deleteSubjectAction(_prev: ActionState, fd: FormData): Pro
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing subject.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('subjects').delete().eq('id', id);
   if (dbError) return { ok: false, message: cleanError(dbError, 'Could not delete the subject.') };
   revalidatePath('/portal/academics');

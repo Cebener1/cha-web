@@ -168,3 +168,220 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   Card motion & hover polish
+   ========================================================================== */
+@layer components {
+  .card {
+    transition:
+      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(18, 48, 143, 0.2);
+    box-shadow: 0 28px 60px -26px rgba(10, 30, 92, 0.4);
+  }
+
+  .admin-card {
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+  }
+
+  .admin-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(18, 48, 143, 0.22);
+    box-shadow: 0 20px 44px -24px rgba(10, 30, 92, 0.32);
+  }
+
+  .hover-lift {
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 24px 52px -26px rgba(10, 30, 92, 0.38);
+  }
+
+  .press {
+    @apply active:scale-[0.98];
+  }
+
+  .card-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-sheen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, 0.28) 46%, transparent 60%);
+    transform: translateX(-130%);
+    transition: transform 0.9s ease;
+  }
+
+  .card-sheen:hover::after {
+    transform: translateX(130%);
+  }
+
+  .stagger-in > * {
+    animation: cha-rise 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .stagger-in > *:nth-child(1) { animation-delay: 0.02s; }
+  .stagger-in > *:nth-child(2) { animation-delay: 0.06s; }
+  .stagger-in > *:nth-child(3) { animation-delay: 0.1s; }
+  .stagger-in > *:nth-child(4) { animation-delay: 0.14s; }
+  .stagger-in > *:nth-child(5) { animation-delay: 0.18s; }
+  .stagger-in > *:nth-child(6) { animation-delay: 0.22s; }
+  .stagger-in > *:nth-child(7) { animation-delay: 0.26s; }
+  .stagger-in > *:nth-child(8) { animation-delay: 0.3s; }
+  .stagger-in > *:nth-child(n + 9) { animation-delay: 0.34s; }
+
+  .icon-pop {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .group:hover .icon-pop {
+    transform: scale(1.1) rotate(-4deg);
+  }
+
+  .banner-grad {
+    background-size: 180% 180%;
+    animation: cha-gradient 12s ease infinite;
+  }
+}
+
+@keyframes cha-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cha-gradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* ==========================================================================
+   Day / Night theme (class-based: `dark` on the html element)
+   Dark surfaces use deep navy so brand gold/blue accents keep their contrast.
+   ========================================================================== */
+.dark {
+  color-scheme: dark;
+}
+
+.dark body {
+  background-color: #060f24;
+  color: #e6ecfb;
+}
+
+.dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6 {
+  color: #f4f7ff;
+}
+
+.dark .bg-white { background-color: #0d1a3a; }
+.dark .bg-white\/95 { background-color: rgba(9, 19, 44, 0.94); }
+.dark .bg-white\/90 { background-color: rgba(13, 26, 58, 0.92); }
+.dark .bg-white\/80 { background-color: rgba(13, 26, 58, 0.82); }
+.dark .bg-slate-50 { background-color: #081226; }
+.dark .bg-slate-100 { background-color: #13234a; }
+.dark .bg-slate-200 { background-color: #1a2c56; }
+.dark .bg-brand-blueSoft { background-color: rgba(29, 70, 184, 0.24); }
+.dark .bg-brand-goldSoft { background-color: rgba(245, 180, 0, 0.14); }
+.dark .bg-brand-orangeSoft { background-color: rgba(244, 123, 32, 0.16); }
+
+.dark .text-slate-900, .dark .text-slate-800 { color: #eef3ff; }
+.dark .text-slate-700 { color: #d5dff5; }
+.dark .text-slate-600 { color: #b9c7e4; }
+.dark .text-slate-500 { color: #9fb0d0; }
+.dark .text-slate-400 { color: #8597bb; }
+.dark .text-brand-ink { color: #eef3ff; }
+.dark .text-brand-muted { color: #a7b6d6; }
+.dark .text-brand-blue { color: #9db9ff; }
+
+.dark .border-slate-100, .dark .border-slate-200, .dark .border-slate-300,
+.dark .border-brand-line { border-color: rgba(148, 163, 184, 0.2); }
+.dark .border-brand-blue\/20 { border-color: rgba(157, 185, 255, 0.28); }
+.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(148, 163, 184, 0.2); }
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(148, 163, 184, 0.14); }
+
+.dark .card, .dark .admin-card {
+  background-color: #0d1a3a;
+  border-color: rgba(148, 163, 184, 0.18);
+  box-shadow: 0 18px 44px -26px rgba(0, 0, 0, 0.7);
+}
+.dark .card:hover, .dark .admin-card:hover {
+  border-color: rgba(157, 185, 255, 0.38);
+  box-shadow: 0 26px 58px -26px rgba(0, 0, 0, 0.78);
+}
+
+.dark .admin-input, .dark .input, .dark .textarea, .dark .select {
+  background-color: #0a1530;
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #eef3ff;
+}
+.dark .admin-input::placeholder, .dark .input::placeholder,
+.dark .textarea::placeholder { color: #7f90b3; }
+.dark .admin-label { color: #9fb0d0; }
+.dark .field-label { color: #dbe5fb; }
+.dark select option { background-color: #0d1a3a; color: #eef3ff; }
+
+.dark .eyebrow { background-color: rgba(245, 180, 0, 0.16); color: #ffd66b; }
+.dark .btn-outline {
+  background-color: #0d1a3a;
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #cfe0ff;
+}
+.dark .btn-outline:hover { background-color: #15294f; border-color: #9db9ff; }
+.dark .prose-cha { color: #b9c7e4; }
+.dark .prose-cha h2, .dark .prose-cha h3 { color: #f4f7ff; }
+.dark .prose-cha blockquote { background-color: rgba(29, 70, 184, 0.22); }
+
+.dark .hover\:bg-slate-50:hover { background-color: rgba(148, 163, 184, 0.09); }
+.dark .hover\:bg-slate-100:hover { background-color: rgba(148, 163, 184, 0.14); }
+.dark .hover\:bg-brand-blueSoft:hover { background-color: rgba(29, 70, 184, 0.32); }
+.dark .hover\:bg-blue-100:hover { background-color: rgba(29, 70, 184, 0.34); }
+.dark .bg-blue-50, .dark .bg-emerald-50, .dark .bg-green-50, .dark .bg-amber-50,
+.dark .bg-yellow-50, .dark .bg-red-50, .dark .bg-rose-50, .dark .bg-indigo-50,
+.dark .bg-violet-50, .dark .bg-sky-50, .dark .bg-orange-50, .dark .bg-teal-50 {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+.dark .bg-blue-100, .dark .bg-emerald-100, .dark .bg-green-100, .dark .bg-amber-100,
+.dark .bg-yellow-100, .dark .bg-red-100, .dark .bg-rose-100, .dark .bg-indigo-100,
+.dark .bg-violet-100, .dark .bg-sky-100, .dark .bg-orange-100, .dark .bg-teal-100 {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+.dark .text-emerald-700, .dark .text-green-700 { color: #6ee7b7; }
+.dark .text-blue-700, .dark .text-sky-700 { color: #93c5fd; }
+.dark .text-indigo-700, .dark .text-violet-700 { color: #a5b4fc; }
+.dark .text-amber-700, .dark .text-yellow-800, .dark .text-yellow-700 { color: #fcd34d; }
+.dark .text-red-700, .dark .text-rose-700 { color: #fda4af; }
+.dark .text-orange-700 { color: #fdba74; }
+.dark .text-teal-700 { color: #5eead4; }
+
+/* Respect reduced-motion for hover transforms and the sheen sweep. */
+@media (prefers-reduced-motion: reduce) {
+  .card:hover, .admin-card:hover, .hover-lift:hover, .press:active {
+    transform: none;
+  }
+  .card-sheen::after { display: none; }
+  .stagger-in > * { animation: none; }
+  .banner-grad { animation: none; }
+}

@@ -4,7 +4,7 @@ import { PortalPageHeader, Panel, Field, Badge, EmptyState, Notice } from '@/com
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage, isFamilyRole } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { getAcademicOptions } from '@/lib/portal/data';
 import { MATERIAL_TYPE_LABELS, formatPortalDate, fullName } from '@/lib/portal/utils';
 import { deleteLearningMaterialAction, saveLearningMaterialAction } from '@/actions/portal/learning';
@@ -75,7 +75,7 @@ export default async function LmsPage({ searchParams }: { searchParams: Promise<
   const family = isFamilyRole(role);
   const canEdit = canManage(role, 'lms');
   const params = await searchParams;
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { classes, subjects } = await getAcademicOptions(supabase);
 
   const [{ data: materialsData }, { data: studentsData }] = await Promise.all([

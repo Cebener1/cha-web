@@ -3,7 +3,7 @@ import { Award, BarChart3, BookMarked, CalendarCheck, ClipboardCheck, FileQuesti
 import { PortalPageHeader, Panel, Field, Badge, EmptyState, StatCard } from '@/components/portal/ui';
 import { requirePortal } from '@/lib/portal/auth';
 import { isFamilyRole } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { formatPortalDateTime, fullName, gradeLetter } from '@/lib/portal/utils';
 import type {
   AssessmentAttempt,
@@ -152,7 +152,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
   const role = session.profile.role;
   const family = isFamilyRole(role);
   const params = await searchParams;
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
 
   const [studentsRes, pointsRes, attendanceRes, resultsRes, submissionsRes, attemptsRes, readingRes, characterRes] = await Promise.all([
     supabase.from('students').select('*').order('surname', { ascending: true }).order('first_name', { ascending: true }).limit(800),

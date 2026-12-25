@@ -4,7 +4,7 @@ import { PortalPageHeader, Panel, Field, Badge, EmptyState, Notice } from '@/com
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage, isFamilyRole } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { parseQuestions, sanitiseQuestionsForStudent } from '@/lib/portal/grading';
 import { QUESTION_TYPE_LABELS, formatPortalDateTime, fullName } from '@/lib/portal/utils';
 import { deleteAssignmentAction, gradeSubmissionAction, submitAssignmentStudentAction } from '@/actions/portal/learning';
@@ -33,7 +33,7 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
   const role = session.profile.role;
   const family = isFamilyRole(role);
   const canEdit = canManage(role, 'assignments');
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
 
   const { data: assignmentData } = await supabase.from('assignments').select('*').eq('id', id).maybeSingle();
   const assignment = assignmentData as Assignment | null;

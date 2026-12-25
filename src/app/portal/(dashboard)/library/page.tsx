@@ -4,7 +4,7 @@ import { PortalPageHeader, Panel, Field, Badge, EmptyState, StatCard, Notice } f
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage, isFamilyRole } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { getAcademicOptions } from '@/lib/portal/data';
 import { LOAN_STATUS_LABELS, RESOURCE_TYPE_LABELS, formatPortalDate, fullName } from '@/lib/portal/utils';
 import { deleteLibraryItemAction, processLoanAction, requestLoanAction, saveLibraryItemAction } from '@/actions/portal/library';
@@ -67,7 +67,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const canEdit = canManage(role, 'library');
   const params = await searchParams;
   const q = (params.q ?? '').trim().slice(0, 80);
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { classes, subjects } = await getAcademicOptions(supabase);
 
   const [itemsRes, loansRes, studentsRes] = await Promise.all([

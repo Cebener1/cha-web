@@ -5,9 +5,23 @@ import { getSession, type SessionInfo } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { checked, optionalStr, str } from '@/lib/portal/form';
 import type { ActionState } from '@/lib/types';
+import { isDivision, type Division } from '@/lib/portal/division-shared';
 
 const SCHOOL_ROLES = ['school_admin', 'registrar', 'accountant', 'teacher', 'librarian', 'parent', 'student'] as const;
 const ALL_TEAM_ROLES = ['super_admin', ...SCHOOL_ROLES] as const;
+const STAFF_ROLES = ['school_admin', 'registrar', 'accountant', 'teacher', 'librarian'] as const;
+
+function isStaffRole(role: string | null | undefined): boolean {
+  return Boolean(role && (STAFF_ROLES as readonly string[]).includes(role));
+}
+function actorDivision(session: SessionInfo): Division {
+  return isDivision(session.profile.division) ? session.profile.division : 'all';
+}
+/** Whole-school roles and family accounts always apply across sections. */
+function divisionForRole(role: string, raw: string): Division {
+  if (role === 'super_admin' || role === 'parent' || role === 'student') return 'all';
+  return isDivision(raw) ? raw : 'all';
+}
 
 async function requireTeamManager(): Promise<{ session: SessionInfo; error: null } | { session: null; error: string }> {
   const session = await getSession();
@@ -34,6 +48,11 @@ export async function createPortalUserAction(_prev: ActionState, fd: FormData): 
   if (password.length < 8) return { ok: false, message: 'Temporary password must be at least 8 characters.' };
   if (!allowedRoles(session.profile.role).includes(role)) return { ok: false, message: 'Select a role you are allowed to assign.' };
 
+  const actorDiv = actorDivision(session);
+  let division = divisionForRole(role, str(fd, 'division'));
+  // A section-scoped school administrator can only create staff for their own section.
+  if (actorDiv !== 'all' && isStaffRole(role)) division = actorDiv;
+
   const admin = createAdminClient();
   const { data: created, error: createError } = await admin.auth.admin.createUser({
     email,
@@ -51,6 +70,7 @@ export async function createPortalUserAction(_prev: ActionState, fd: FormData): 
     email,
     full_name: full_name || null,
     role,
+    division,
     phone: optionalStr(fd, 'phone'),
     title: optionalStr(fd, 'title'),
     active: true,
@@ -80,6 +100,11 @@ export async function updatePortalUserAction(_prev: ActionState, fd: FormData): 
     return { ok: false, message: 'Only a Super Administrator can edit a Super Administrator account.' };
   }
 
+  const actorDiv = actorDivision(session);
+  if (actorDiv !== 'all' && isStaffRole(target.role) && target.division !== actorDiv) {
+    return { ok: false, message: 'You can only manage staff accounts assigned to your school section.' };
+  }
+
   const isSelf = id === session.user.id;
   let role = str(fd, 'role') || target.role;
   let active = checked(fd, 'active');
@@ -94,6 +119,9 @@ export async function updatePortalUserAction(_prev: ActionState, fd: FormData): 
     return { ok: false, message: 'Only a Super Administrator can assign the Super Administrator role.' };
   }
 
+  let division = isSelf ? (isDivision(target.division) ? target.division : 'all') : divisionForRole(role, str(fd, 'division'));
+  if (!isSelf && actorDiv !== 'all' && isStaffRole(role)) division = actorDiv;
+
   const { error: dbError } = await admin
     .from('profiles')
     .update({
@@ -101,6 +129,7 @@ export async function updatePortalUserAction(_prev: ActionState, fd: FormData): 
       phone: optionalStr(fd, 'phone'),
       title: optionalStr(fd, 'title'),
       role,
+      division,
       active,
     })
     .eq('id', id);
@@ -128,8 +157,11 @@ export async function deletePortalUserAction(_prev: ActionState, fd: FormData): 
   if (id === session.user.id) return { ok: false, message: 'You cannot delete your own account.' };
 
   const admin = createAdminClient();
-  const { data: target } = await admin.from('profiles').select('id, email, role').eq('id', id).maybeSingle();
+  const { data: target } = await admin.from('profiles').select('id, email, role, division').eq('id', id).maybeSingle();
   if (!target) return { ok: false, message: 'Account not found.' };
+  if (actorDivision(session) !== 'all' && isStaffRole(target.role) && target.division !== actorDivision(session)) {
+    return { ok: false, message: 'You can only delete staff accounts assigned to your school section.' };
+  }
   if (!ALL_TEAM_ROLES.includes(target.role)) {
     return { ok: false, message: 'Website CMS accounts are managed under Website CMS → Users & roles.' };
   }

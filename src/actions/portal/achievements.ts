@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { requirePortalFeatureAction, requirePortalManageAction } from '@/lib/portal/auth';
 import { isFamilyRole } from '@/lib/portal/access';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { checked, int, optionalStr, splitList, str } from '@/lib/portal/form';
 import type { ActionState } from '@/lib/types';
 
@@ -41,7 +41,7 @@ export async function awardPointsAction(_prev: ActionState, fd: FormData): Promi
   if (reason.length < 2 || reason.length > 300) return { ok: false, message: 'Give a short reason for the points.' };
   if (!POINT_CATEGORIES.includes(category)) return { ok: false, message: 'Select a valid points category.' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('point_entries').insert({
     student_id,
     points,
@@ -59,7 +59,7 @@ export async function deletePointEntryAction(_prev: ActionState, fd: FormData): 
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing point entry.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('point_entries').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not remove the point entry.') };
   revalidateAchievements();
@@ -87,7 +87,7 @@ export async function saveBadgeAction(_prev: ActionState, fd: FormData): Promise
     tone,
     active: checked(fd, 'active'),
   };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const result = id
     ? await supabase.from('badges').update(payload).eq('id', id)
     : await supabase.from('badges').insert(payload);
@@ -101,7 +101,7 @@ export async function deleteBadgeAction(_prev: ActionState, fd: FormData): Promi
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing badge.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('badges').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the badge.') };
   revalidateAchievements();
@@ -114,7 +114,7 @@ export async function awardBadgeAction(_prev: ActionState, fd: FormData): Promis
   const student_id = str(fd, 'student_id');
   const badge_id = str(fd, 'badge_id');
   if (!student_id || !badge_id) return { ok: false, message: 'Select a student and a badge.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('student_badges').insert({
     student_id,
     badge_id,
@@ -131,7 +131,7 @@ export async function deleteStudentBadgeAction(_prev: ActionState, fd: FormData)
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing badge award.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('student_badges').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not remove the badge award.') };
   revalidateAchievements();
@@ -152,7 +152,7 @@ export async function saveRewardAction(_prev: ActionState, fd: FormData): Promis
   if (cost <= 0) return { ok: false, message: 'Reward cost must be greater than zero.' };
   if (stock < 0) return { ok: false, message: 'Stock cannot be negative.' };
   const payload = { name, description: optionalStr(fd, 'description'), cost, stock, active: checked(fd, 'active') };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const result = id
     ? await supabase.from('rewards').update(payload).eq('id', id)
     : await supabase.from('rewards').insert(payload);
@@ -166,7 +166,7 @@ export async function deleteRewardAction(_prev: ActionState, fd: FormData): Prom
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing reward.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('rewards').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the reward.') };
   revalidateAchievements();
@@ -181,7 +181,7 @@ export async function requestRedemptionAction(_prev: ActionState, fd: FormData):
   const student_id = str(fd, 'student_id');
   if (!reward_id || !student_id) return { ok: false, message: 'Select a student and reward.' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { data: student } = await supabase.from('students').select('id').eq('id', student_id).maybeSingle();
   if (!student) return { ok: false, message: 'This student is not linked to your account.' };
   const { data: reward } = await supabase.from('rewards').select('*').eq('id', reward_id).maybeSingle();
@@ -288,7 +288,7 @@ export async function saveCompetitionAction(_prev: ActionState, fd: FormData): P
     prize: optionalStr(fd, 'prize'),
     prep_materials: optionalStr(fd, 'prep_materials'),
   };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const result = id
     ? await supabase.from('competitions').update(payload).eq('id', id)
     : await supabase.from('competitions').insert({ ...payload, created_by: session.user.id });
@@ -302,7 +302,7 @@ export async function deleteCompetitionAction(_prev: ActionState, fd: FormData):
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing competition.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('competitions').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the competition.') };
   revalidatePath('/portal/competitions');
@@ -317,7 +317,7 @@ export async function addCompetitionScoreAction(_prev: ActionState, fd: FormData
   const score = Number(str(fd, 'score'));
   if (!competition_id || !class_name) return { ok: false, message: 'Select a competition and class.' };
   if (!Number.isFinite(score) || score < 0 || score > 10000) return { ok: false, message: 'Enter a valid score.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('competition_scores').insert({
     competition_id,
     class_name,
@@ -334,7 +334,7 @@ export async function deleteCompetitionScoreAction(_prev: ActionState, fd: FormD
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing score.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('competition_scores').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the score.') };
   revalidatePath('/portal/competitions');
@@ -361,7 +361,7 @@ export async function saveCharacterChallengeAction(_prev: ActionState, fd: FormD
     reflection_prompt: optionalStr(fd, 'reflection_prompt'),
     published: checked(fd, 'published'),
   };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const result = id
     ? await supabase.from('character_challenges').update(payload).eq('id', id)
     : await supabase.from('character_challenges').insert({ ...payload, created_by: session.user.id });
@@ -375,7 +375,7 @@ export async function deleteCharacterChallengeAction(_prev: ActionState, fd: For
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing challenge.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('character_challenges').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the challenge.') };
   revalidateAchievements();
@@ -392,7 +392,7 @@ export async function submitCharacterEntryAction(_prev: ActionState, fd: FormDat
   if (!challenge_id || !student_id) return { ok: false, message: 'Missing challenge or student.' };
   if (response.length < 10 || response.length > 4000) return { ok: false, message: 'Write a reflection between 10 and 4000 characters.' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { data: student } = await supabase.from('students').select('id').eq('id', student_id).maybeSingle();
   if (!student) return { ok: false, message: 'This student record is not linked to your account.' };
   const { data: challenge } = await supabase
@@ -439,7 +439,7 @@ export async function nominateCharacterAction(_prev: ActionState, fd: FormData):
   if (note.length < 5 || note.length > 1000) return { ok: false, message: 'Describe why this student is being nominated (at least 5 characters).' };
   if (points < 0 || points > 500) return { ok: false, message: 'Points must be between 0 and 500.' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: nomError } = await supabase.from('character_nominations').insert({
     student_id,
     teacher_id: session.user.id,

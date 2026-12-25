@@ -1,6 +1,6 @@
 # CMS Guide for Creative Hands Academy Staff
 
-Sign in at **https://cha-web-iota.vercel.app/admin/login** with the staff email and password created for you by a Super Administrator. Use the **Sign out** button at the bottom of the sidebar when finished, especially on shared computers.
+Sign in at **https://cha-web-iota.vercel.app/admin/login** (or **https://cha.com.ng/admin/login** once the domain's DNS is live) with the staff email and password created for you by a Super Administrator. Use the **Sign out** button at the bottom of the sidebar when finished, especially on shared computers. Use the **Day / Night** toggle in the sidebar to switch the CMS and public website between light and dark themes; your choice is remembered in this browser and shared with the website and portal.
 
 ## 1. Roles at a glance
 
@@ -31,7 +31,7 @@ The dashboard shows the number of new enquiries/messages, news, gallery images, 
 Each section is a collapsible card. Click it to open the editor:
 
 - **Title / Subtitle / Body Text** – text shown in that section. Separate paragraphs with a blank line.
-- **Section Image** – upload a photo or paste an image URL/path. Leave empty to keep the clearly labelled illustrative placeholder.
+- **Section Image** – upload a photo or paste an image URL/path. The school's real logo and photographs supplied from `G:\CHA Images` are already seeded for the main sections (hero, welcome, learning environment, boarding, about and the 16-photo gallery); you can replace them with new uploads. A clearly labelled illustrative placeholder is shown only when an image field is empty or still points to a placeholder file.
 - **Items / Cards** – used by sections that show cards, steps or FAQs (for example “Why choose us”, the admissions process, requirements, FAQs and core values). Add items at the bottom of the list, edit them inline, reorder with the arrows or remove them. The hint under the list explains what the items look like on the website.
 - **CTA button hint:** In the Homepage `cta` section, Item 1 is the primary button (title = button label, text = link such as `/admissions#enquiry`) and Item 2 is the call button (title = label, text = `tel:08060915447`).
 - **Sort Order** – lower numbers appear first.
@@ -50,7 +50,9 @@ Every image field has an upload area:
 
 You can also paste an existing URL or `public/assets/...` path into the field under the upload box. **Remove** clears the image. Removing an image in the CMS does not delete the file from Storage.
 
-Use genuine school photographs with permission. Do not upload photos of students without the school's consent. Keep image files reasonably compressed (WebP/JPG around 1600 px wide is usually plenty).
+The site already uses genuine school photographs supplied by the school: 23 optimised files (logo, hero, campus, pupils, cultural and classroom artwork photos) live in `public/assets/cha/` and are registered in `src/lib/images.ts`. The real logo is set in **Site settings → Branding**, section images are set in Website pages, and 16 real photos were seeded into the gallery (the six illustrative placeholder gallery rows were removed).
+
+Use genuine school photographs with permission. Do not upload photos of students without the school's consent. Captions should describe only what is visible or what the school has confirmed; do not assign official dates, event names or facility claims to a photo unless the school confirms them. Keep image files reasonably compressed (WebP/JPG around 1600 px wide is usually plenty).
 
 ## 5. Academic programmes
 

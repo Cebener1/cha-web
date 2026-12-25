@@ -3,7 +3,7 @@ import { PortalPageHeader, Panel, Field, Badge, EmptyState, Notice } from '@/com
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { getAcademicOptions } from '@/lib/portal/data';
 import { formatNaira, FEE_TYPE_LABELS } from '@/lib/portal/utils';
 import { createFeeCategoryAction, deleteFeeCategoryAction, updateFeeCategoryAction } from '@/actions/portal/fees';
@@ -48,7 +48,7 @@ function CategoryFields({ item, classes, idPrefix }: { item?: FeeCategory; class
 export default async function FeeCategoriesPage() {
   const session = await requirePortal('fee-categories');
   const canEdit = canManage(session.profile.role, 'fee-categories');
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const [{ data }, { classes }] = await Promise.all([
     supabase.from('fee_categories').select('*').order('created_at', { ascending: true }),
     getAcademicOptions(supabase),

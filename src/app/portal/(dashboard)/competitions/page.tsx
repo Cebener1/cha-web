@@ -3,7 +3,7 @@ import { PortalPageHeader, Panel, Field, Badge, EmptyState, StatCard, Notice } f
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage, isFamilyRole } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { getAcademicOptions } from '@/lib/portal/data';
 import { COMPETITION_STATUS_LABELS, formatPortalDate } from '@/lib/portal/utils';
 import {
@@ -123,7 +123,7 @@ export default async function CompetitionsPage() {
   const role = session.profile.role;
   const family = isFamilyRole(role);
   const canEdit = canManage(role, 'competitions');
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { classes, subjects, settings } = await getAcademicOptions(supabase);
 
   const [competitionsRes, scoresRes] = await Promise.all([

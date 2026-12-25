@@ -6,9 +6,10 @@ Date: 25 December 2026
 
 A complete, premium school website, CMS and **school portal** for **Creative Hands Academy (CHA)**, Oye-Ekiti, Ekiti State, was built as a new Next.js application at `G:\CHA\cha-web`, backed by Supabase project `CHa` (`lwoibrgpzkxqcdadhinw`) and deployed to Vercel.
 
-- **Live website:** https://cha-web-iota.vercel.app
+- **Live website:** https://cha-web-iota.vercel.app (custom domain `https://cha.com.ng` attached to Vercel and set as canonical, but public DNS is still pending — see §9)
 - **Admin CMS:** https://cha-web-iota.vercel.app/admin/login
 - **School portal:** https://cha-web-iota.vercel.app/portal/login
+- **Latest production deployment:** `dpl_84G3vWRVJD9QkfzUURmAQwoBWKEq` (25 Dec 2026)
 - **Vercel project:** `boapetglobal-9012/cha-web`
 - **Source:** `G:\CHA\cha-web` (local Git repository, branch `main`)
 - **GitHub:** https://github.com/Cebener1/cha-web — `main` pushed as owner `Cebener1` (automatic Vercel deploys not connected yet)
@@ -64,6 +65,16 @@ A full KOK-style single-school portal adapted for CHA on the same Supabase proje
 9. **Finance** — fee categories, per-student summaries/balances, manual payments, fee analytics, Paystack online payment initialization and server-verified callback; Payment settings (Paystack keys) restricted to Super Admin.
 10. **Security** — server guards and RLS on every portal table, profile privilege guard trigger, family-scoped reads, and server-action-only family writes with direct browser writes blocked for submissions/attempts/reading/character entries/library loans.
 
+### Latest enhancements (25 December 2026)
+
+1. **Real school images** — 23 supplied files from `G:\CHA Images` were optimised into `public/assets/cha/` (logo, hero, about, campus/garden/sculpture, pupils, cultural and classroom artwork photos) and registered in `src/lib/images.ts`. Public pages, section content blocks, Open Graph defaults and 16 seeded gallery images use them; the six illustrative gallery placeholders were removed from the DB. Placeholder labels now appear only when an image is missing or set to a placeholder URL. Captions describe only what is visible in each photo.
+2. **Day/night theme** — class-based Tailwind dark mode with a pre-paint `ThemeScript` (no flash), `ThemeToggle` in the public header, admin sidebar, portal header and both login pages, persisted in `localStorage` (`cha-theme`) and defaulting to `prefers-color-scheme`. Extensive dark-mode styling and card hover/reveal animations were added in `globals.css`; `Reveal`/`FadeIn` respect reduced motion.
+3. **School-section separation** — **Nursery & Primary** (`nursery_primary`) vs **High/Secondary School** (`high_school`), with whole-school/family accounts as `all`. Staff profiles, content blocks and collections, students, results, attendance, timetable, learning, fees, library, achievements, competitions and subject uniqueness are section-aware. `getPortalClient()` scopes reads for section-scoped staff; Postgres `enforce_division_scope()` triggers enforce section access on writes and coerce blank/`all` rows to the actor's section; `guard_profile_division()` blocks non-super-admin division changes. Whole-school staff get a header `DivisionSwitcher` (`cha_portal_division` cookie); section-scoped staff are pinned and have no switcher; families keep their linked children across sections under existing RLS. The public homepage gained a `SchoolSections` showcase naming both sections.
+4. **KOK-style demo portal data + demo accounts** — `scripts/seed-demo.mjs` seeded 15 demo accounts, classes (Nursery 1–2, Primary 1–6, JSS 1–3, SS 1–3), subjects, linked students/guardians, fees/payments, announcements, timetable, materials, assignments, quizzes/CBTs, results, attendance, library/reading, badges/rewards/points, competitions/scores and Character Builders challenges, separated into both school sections. Credentials (shared password) are in git-ignored `DEMO_ACCOUNTS.txt` and are not committed.
+5. **Temporary domain and canonical URL** — Vercel domain `cha.com.ng` added to the project; `NEXT_PUBLIC_SITE_URL` (Vercel Production/Preview/Development and local env) defaults to `https://cha.com.ng`; `getSiteUrl()` falls back to it; Supabase Auth Site URL and redirect allowlist updated to include `cha.com.ng`/`www.cha.com.ng`, existing Vercel aliases and localhost. Public DNS for `cha.com.ng` is not configured yet (see §9).
+6. **Team management scoping** — `/portal/team` now shows a school-section selector/badge; section-scoped school admins cannot create/edit/delete staff outside their section; self role/active/section changes remain blocked; whole-school and family accounts stay `all`.
+7. **Verification scripts** — `scripts/smoke.mjs` updated for real images, school sections and theme; new `scripts/verify-divisions.mjs` verifies section scoping, switcher cookie, team-list scoping, REST write triggers and theme; all passed against the latest production deployment (see §5).
+
 ### Backend
 
 - Supabase Postgres schema: initial website/CMS tables plus 30+ portal tables, indexes, triggers and RLS on every table
@@ -71,8 +82,9 @@ A full KOK-style single-school portal adapted for CHA on the same Supabase proje
 - Supabase Storage `media` bucket (public read, staff write, 8 MB limit, image MIME types)
 - Server actions with server-side permission checks and `revalidatePath` cache refresh (CMS + `src/actions/portal/*`)
 - API routes `/api/enquiries`, `/api/contact` with zod validation, honeypot and per-IP rate limiting (6 per 10 minutes); `/api/portal/tutor` (study coach) and `/api/portal/paystack/initialize` (Paystack initialization)
-- Seed content for every public page (provisional, honest wording) and 6 labelled illustrative gallery placeholders
-- Scripts: `create-admin.mjs`, `smoke.mjs`, `verify-roles.mjs`, `verify-admin-pages.mjs`, `verify-portal.mjs`
+- Seed content for every public page (provisional, honest wording) with real school photos and 16 gallery photographs; demo portal data for both school sections seeded by `scripts/seed-demo.mjs`
+- Scripts: `create-admin.mjs`, `seed-demo.mjs`, `smoke.mjs`, `verify-roles.mjs`, `verify-admin-pages.mjs`, `verify-divisions.mjs`, `verify-portal.mjs`
+- Latest portal/section migrations: `20261225010500_portal_divisions.sql`, `20261225010600_portal_records_division.sql`, `20261225010700_portal_subject_names.sql` (applied and recorded)
 - Documentation: `README.md`, `docs/DEPLOYMENT.md`, `docs/CMS_GUIDE.md`, `docs/PORTAL_GUIDE.md`, this report
 - `.env.example` and pre-populated local `.env.local` (git-ignored), including optional portal Paystack/Gemini variables
 
@@ -90,8 +102,8 @@ Where confirmed content does not exist yet:
 
 - Programmes and leadership show “coming soon” states with a contact link
 - Activities, testimonials and news show friendly empty states
-- Images use clearly labelled illustrative SVG placeholders (`Temporary illustrative image — official school photograph pending`, `Illustrative placeholder`, gallery notice)
-- The logo is a text wordmark (no fake logo); staff upload the official logo in Settings
+- The school's supplied logo and photographs are used on the public site and in the gallery; captions describe only what is visible in each image (no invented dates, event names or facility claims). Placeholders remain only for missing images and are clearly labelled
+- Content blocks, programmes and other data not yet confirmed by the school keep honest empty states; demo portal records are labelled as demo in `DEMO_ACCOUNTS.txt` and can be replaced by school staff
 - No dead links: social icons render only when a URL is configured; all form submissions work
 
 ## 4. Security implementation
@@ -109,33 +121,44 @@ Where confirmed content does not exist yet:
 | Portal DB | RLS on every portal table; `is_portal_staff`, `is_portal_admin`, `is_family`, `my_student_ids` helpers; family reads limited to linked children/published class content; migration `20261225010300_portal_integrity.sql` blocks direct browser student/family writes for submissions, attempts, reading, Character Builders and library loans and adds a narrow reward-redemption insert policy; `20261225010400_portal_integrity_reward_cost.sql` repairs that policy's cost check |
 | Portal server actions | Role re-checked on every action; family write paths validate linked student, class, deadline, availability and grading server-side before using the service-role client; `guard_profile_privileges` trigger blocks role/active/email self-escalation; study coach quota via atomic Postgres function; Paystack callback verifies status, amount (kobo), currency and student metadata server-side |
 | Headers/links | External links use `noopener noreferrer`; URL fields validated in settings; no dangerouslySetInnerHTML for user content except JSON-LD built from controlled fields |
-| Secrets | `.env.local`, `ADMIN_CREDENTIALS.txt`, `.vercel`, `vercel-deploy.log` git-ignored; service-role key, Paystack secret and Gemini key absent from client bundles |
+| Secrets | `.env.local`, `ADMIN_CREDENTIALS.txt`, `DEMO_ACCOUNTS.txt`, `.vercel`, `vercel-deploy.log` git-ignored; service-role key, Paystack secret and Gemini key absent from client bundles |
+| School sections | Section-scoped staff reads filtered by `getPortalClient()`; `enforce_division_scope()` triggers enforce section access/coercion on writes via REST or server actions; `guard_profile_division()` blocks non-super-admin division changes |
 
 ## 5. Verification results
 
-All checks below were run and passed after the final deployment:
+All checks below were run and passed against the latest production deployment `dpl_84G3vWRVJD9QkfzUURmAQwoBWKEq` (https://cha-web-iota.vercel.app) on 25 December 2026, unless noted otherwise.
 
 ### Build and types
 
-- `npx tsc --noEmit` — passed with no errors
-- `npm run build` — passed (Next.js 15.5.31, compiled successfully, all routes generated)
+- `tsgo --noEmit` (TypeScript native preview) — passed with no errors after the latest changes. On this low-memory machine regular `tsc` / local `next build` hit Windows commit exhaustion (~0.7 GB free commit), so typechecking used `tsgo` and the production build was run on Vercel.
+- Vercel production build (`dpl_84G3vWRVJD9QkfzUURmAQwoBWKEq`) — passed (Next.js 15.5.31, build completed in 54 s, deployment READY and aliased).
+- Earlier baseline (before the latest image/theme/section changes): local `npx tsc --noEmit` passed and a local `npm run build` passed.
 
-### Production smoke test — `node scripts/smoke.mjs https://cha-web-iota.vercel.app` (`SMOKE_WRITE=1`)
+### Production smoke test — `node scripts/smoke.mjs https://cha-web-iota.vercel.app`
 
-24/24 checks passed:
+22/22 checks passed on the latest deployment:
 
-- All 9 public pages return 200 and contain their expected content (including placeholder labels and empty states)
+- All 9 public pages return 200 with expected content (including real school photos and the two school-section cards)
+- Home shows the real school logo asset and real school photographs
+- Day/night theme toggle is present and the pre-paint theme script is rendered
+- `/portal/login` loads and has the theme toggle
 - `/sitemap.xml` and `/robots.txt` correct
-- `/admin` (unauthenticated) redirects (307) to `/admin/login`
-- `/admin/login` renders
+- `/admin` (unauthenticated) redirects (307) to `/admin/login`; `/admin/login` renders
 - Unknown route returns 404
-- `/api/enquiries` rejects invalid payload (400)
-- `/api/enquiries` silently accepts honeypot submission (200, nothing stored)
-- Real admission enquiry stores successfully (200 + row confirmed via service role)
-- Real contact message stores successfully (200 + row confirmed)
-- Anonymous cannot read `admission_enquiries` or `contact_messages` (RLS)
-- Anonymous can read `site_settings` and published `content_blocks`
-- Test rows deleted after verification
+- `/api/enquiries` rejects invalid payload (400) and silently accepts honeypot submission (200, nothing stored)
+
+Earlier baseline: with `SMOKE_WRITE=1`, 24/24 checks also verified real admission enquiry/contact inserts, anonymous RLS inability to read inboxes and cleanup of temporary rows.
+
+### Section division verification — `node scripts/verify-divisions.mjs https://cha-web-iota.vercel.app`
+
+30/30 checks passed:
+
+- Home page: pre-paint theme script, day/night toggle, real logo asset, both school-section names
+- Section-scoped primary teacher (`primary.teacher@cha.com.ng`): can open Students; sees Primary 4 pupil (CHA/2026/001) and not High School pupil (CHA/2026/003); no section switcher; sees Primary and whole-school announcements but not High School-only announcement; timetable shows Primary 4 and hides JSS 2; cannot open `/portal/team` (307)
+- Whole-school school admin (`admin@cha.com.ng`): sees both sections by default and has the section switcher; with `cha_portal_division=nursery_primary` or `high_school` cookies sees only that section's students and announcements
+- Pinned section admins (`primary.admin@cha.com.ng`, `high.admin@cha.com.ng`): pinned to their section, no switcher; primary admin's team list includes the Primary teacher and excludes the High School teacher
+- REST write guards: section-scoped teacher cannot insert a High School assignment via REST (rejected with section message); a whole-school (`all`) row written by section staff is coerced to `division=nursery_primary`
+- `DEMO_ACCOUNTS.txt` exists with the demo emails; temporary test rows cleaned up
 
 ### Role & RLS verification — `node scripts/verify-roles.mjs`
 
@@ -155,9 +178,9 @@ All checks below were run and passed after the final deployment:
 - Content Editor is redirected away from `/admin/settings`, `/admin/enquiries` and `/admin/messages` (`?denied=manager`) and `/admin/users` (`?denied=super_admin`)
 - Temporary test editor was deleted afterwards
 
-### Portal verification — `node scripts/verify-portal.mjs` (final production deployment `dpl_4zDxAo4hTByLRqdJd5gM9W9gYz29` and local rebuilt server)
+### Portal verification — `node scripts/verify-portal.mjs` (latest production deployment `dpl_84G3vWRVJD9QkfzUURmAQwoBWKEq`; earlier also passed on `dpl_4zDxAo4hTByLRqdJd5gM9W9gYz29` and a locally rebuilt server)
 
-221/221 checks passed on both `https://cha-web-iota.vercel.app` and `http://localhost:3000`:
+221/221 checks passed on `https://cha-web-iota.vercel.app` after the latest changes (and earlier on the local rebuilt server):
 
 - Portal login and every portal page for `super_admin`, `school_admin`, `registrar`, `accountant`, `teacher`, `librarian`, parent and student accounts; unauthorised roles are redirected with `?denied=<feature>` and unauthenticated visitors go to `/portal/login`
 - Staff-only features (Payment settings, Team & accounts, Academic settings, Fee analytics, etc.) are denied to non-authorised roles; teacher access to `/portal/academics` and `/portal/tutor` is denied; study coach API allows only `parent`, `student`, `school_admin`, `super_admin`
@@ -181,16 +204,17 @@ Full interactive browser automation (clicking every form button, drag/drop, ligh
 
 Please change this password after first sign-in (Supabase Dashboard → Authentication → Users → update password) and store it in a password manager. Additional website CMS accounts can then be created from **Admin → Users & roles**; school portal accounts are created from **Portal → Team & accounts**.
 
+### Demo portal accounts
+
+`DEMO_ACCOUNTS.txt` (git-ignored, project root) lists 15 seeded demo accounts and their shared password (in the same git-ignored file): `superadmin@cha.com.ng` (super admin, all sections), `admin@cha.com.ng` (whole-school school admin), `primary.admin@cha.com.ng` and `high.admin@cha.com.ng` (section-pinned school admins), `registrar@`, `accountant@`, `librarian@` (all sections), `primary.teacher@` and `high.teacher@` (section teachers), `parent@` (children in both sections), `primary.parent@`, `high.parent@`, and `primary.student@` (Primary 4), `high.student@` (JSS 2), `high.student2@` (SS 1). These are demo-only; change or delete them before real school use.
+
 ## 7. Asset folders
 
 Prepared under `public/assets/` with a `README.txt` in each:
 
 `logo/`, `hero/`, `students/`, `classrooms/`, `facilities/`, `boarding/`, `activities/`, `gallery/`, `events/`
 
-Existing illustrative placeholders:
-
-- `public/assets/hero/placeholder-hero.svg`
-- `public/assets/gallery/placeholder-1.svg` … `placeholder-6.svg`
+Real school assets supplied from `G:\CHA Images` were optimised into `public/assets/cha/` (23 files: `logo.jpg`, `logo-alt.jpg`, `hero.jpg`, `about.jpg`, `campus-garden.jpg`, `campus-hands.jpg`, `campus-sculpture.jpg`, `campus-sculpture-2.jpg`, `campus-walkway.jpg`, `classroom-block.jpg`, `pupils-group.jpg`, `pupils-activity.jpg`, `pupils-cultural.jpg`, `pupil-cultural.jpg`, `pupils-mural.jpg`, `cultural-dance.jpg`, `anniversary-6.jpg`, `school-helicopter.jpg`, `pupil-art-1.jpg` … `pupil-art-5.jpg`) and registered in `src/lib/images.ts`. Seeded content blocks and 16 gallery rows use these paths (`public/assets/cha/...` or `/assets/cha/...` in DB). These are served locally, so no Supabase Storage upload is needed for seeded images. Original illustrative placeholders remain under `public/assets/{hero,gallery}/` only as fallbacks when an image URL is missing or set to a placeholder.
 
 ### Facebook page inspection
 
@@ -200,9 +224,9 @@ The public page `https://www.facebook.com/creativehandsacademy` was checked; wit
 
 | # | Item | Where to update |
 | --- | --- | --- |
-| 1 | Official school logo | Admin → Site settings → Branding |
-| 2 | Genuine photographs for hero, welcome, environment, boarding, about, gallery, programmes, activities, news | Respective managers; replace placeholders and untick “placeholder” |
-| 3 | Confirmed school levels / programmes, age ranges, curriculum and objectives | Admin → Programmes |
+| 1 | Official school logo — supplied and seeded from `CHA Images`; confirm it is the preferred logo/crop | Admin → Site settings → Branding |
+| 2 | Captions and photo consent for the supplied photographs; additional genuine photos for classrooms, boarding, events | Admin → Gallery + Website pages |
+| 3 | Confirmed school levels / programmes, age ranges, curriculum and objectives (sections now represented as Nursery & Primary and High/Secondary School) | Admin → Programmes |
 | 4 | Leadership/management names, roles, bios, photos | Admin → Leadership |
 | 5 | Confirmed student activities, clubs, sports, events | Admin → Student life + Website pages → Student Life |
 | 6 | Parent testimonials (with permission) | Admin → Testimonials |
@@ -218,31 +242,32 @@ The public page `https://www.facebook.com/creativehandsacademy` was checked; wit
 
 1. **Vercel GitHub integration not connected.** The repository `https://github.com/Cebener1/cha-web` now has `main` pushed (initial website/CMS release and full school portal) using the owner account `Cebener1`; the other authenticated accounts still have READ-only access. Production was deployed via CLI, so new pushes do not auto-deploy yet. Connect `Cebener1/cha-web` in Vercel Dashboard → cha-web → Settings → Git (or run `vercel git connect`) to enable automatic production deployments from `main`.
 2. **Vercel account mismatch to confirm.** Deployment was made with the logged-in CLI account `boapetglobal-9012`, not the `cashbacksnow+me@gmail.com` account named in the credentials file. If `boapetglobal-9012` is not the intended owner, transfer the project or redeploy under the correct Vercel account and update `NEXT_PUBLIC_SITE_URL`.
-3. **Custom domain not configured.** The site uses the Vercel subdomain `cha-web-iota.vercel.app`. Add the school's real domain in Vercel and update `NEXT_PUBLIC_SITE_URL`, then submit the sitemap in Google Search Console.
+3. **Custom domain `cha.com.ng` DNS is still pending.** The domain is attached to the Vercel project (`cha-web`), and `NEXT_PUBLIC_SITE_URL` (Production/Preview/Development) plus Supabase Auth Site URL/redirect allowlist point to `https://cha.com.ng`. However, public DNS returns `NXDOMAIN` and Vercel reports `invalid_configuration` because no registrar records are set. At the registrar either add `A  @  ->  76.76.21.21` (recommended; optionally `CNAME www -> cname.vercel-dns.com` and add `www.cha.com.ng` in Vercel) or change nameservers to `ns1.vercel-dns.com` / `ns2.vercel-dns.com`, then run `vercel domains verify cha.com.ng --scope boapetglobal-9012`. Until then the live URLs are `https://cha-web-iota.vercel.app/...`. Confirm the domain is registered/owned by the school; if not, register it or substitute the school's real domain and update env/auth settings.
 4. **No transactional email notifications.** New enquiries/messages are stored in the CMS only; staff must check the dashboard. Adding email notifications (e.g. Resend) would be a useful next enhancement.
 5. **Rate limiting is in-memory per instance.** Fine as a basic control; consider Vercel WAF or Upstash for stricter, shared limits if the site attracts abuse.
 6. **Rate limiting / testing IP note:** end-to-end tests used the same IP as this machine; the limits (6 per 10 minutes per route) were not exceeded during verification, but normal office NAT users share the same limit — if many parents submit from one school network this may need raising or replacing with a shared store.
 7. **Dev-server memory on this build machine.** `next dev` hit Node's default heap limit while compiling on this specific machine; production build and Vercel deployment are fine. Use `NODE_OPTIONS=--max-old-space-size=2048` locally if needed.
 8. **Server actions UI interactions** were verified by typecheck/build, RLS tests and authenticated page renders rather than full browser clicks (see §5).
-9. **Portal setup data is intentionally empty.** No classes, subjects, session/term, fee categories, students, staff, parents, results or fees were invented. Sign in as `super_admin` and follow `docs/PORTAL_GUIDE.md` §3 (Academic settings -> classes/subjects -> fee categories -> students/accounts -> content) using confirmed school data.
+9. **Portal data is demo data.** The live Supabase project is seeded with KOK-style demo data adapted for CHA across both sections (see §2 and `docs/PORTAL_GUIDE.md`). `scripts/seed-demo.mjs` can refresh it; `DEMO_ACCOUNTS.txt` (git-ignored) holds the 15 demo emails and shared password. Replace the demo records with confirmed school data and change or delete the demo accounts before real school use — particularly `superadmin@cha.com.ng`, which is a portal `super_admin` demo login.
 10. **Payment keys are Paystack test keys.** Online payments work with test keys; switch to live keys in Portal -> Payment settings (Super Admin only) or Vercel env and test a small live transaction before announcing online payments. Without online keys, staff can still record manual payments.
 11. **AI study coach uses a Gemini key with a daily quota.** Default 12 questions per user per day (`consume_tutor_question`), configurable via `TUTOR_DAILY_LIMIT` (max 50) and `GEMINI_MODEL`. Usage/quota should be reviewed with the school; without a key the coach falls back to offline guidance.
 12. **Assignment uploads are link-based.** Students can paste an external file link only when the assignment allows it; there is no binary upload UI yet.
-13. **Supabase Auth URL settings applied 25 Dec 2026:** Site URL `https://cha-web-iota.vercel.app`, redirect allowlist `https://cha-web-iota.vercel.app/**` and `http://localhost:3000/**`, public sign-up disabled (`disable_signup=true`). Update these when a custom domain is connected.
-14. **Verification cleanup:** `scripts/verify-portal.mjs` removes temporary users/data in `finally`; if a run is interrupted, delete leftover `pc.*@example.com` accounts/data as noted in `docs/DEPLOYMENT.md`.
+13. **Supabase Auth URL settings updated 25 Dec 2026:** Site URL `https://cha.com.ng`, redirect allowlist `https://cha.com.ng/**`, `https://www.cha.com.ng/**`, `https://cha-web-iota.vercel.app/**`, `https://cha-web-boapetglobal-9012.vercel.app/**` and `http://localhost:3000/**`, public sign-up disabled (`disable_signup=true`). Password sign-in on the live Vercel alias works now; custom-domain redirect links activate once `cha.com.ng` DNS is configured.
+14. **Verification cleanup:** `scripts/verify-portal.mjs` removes temporary users/data in `finally`; `scripts/verify-divisions.mjs` removes the temporary assignment row it creates. If a run is interrupted, delete leftover `pc.*@example.com` accounts/data as noted in `docs/DEPLOYMENT.md`.
+15. **Demo password handling:** the shared demo password is intentionally kept only in the git-ignored `DEMO_ACCOUNTS.txt`; `scripts/seed-demo.mjs` generates a random password if no file/env value exists and `scripts/verify-divisions.mjs` reads the file or `CHA_DEMO_PASSWORD`. Do not commit `DEMO_ACCOUNTS.txt` or publish the password.
 
 ## 10. Recommended next steps
 
 1. Share the live website and portal URLs with school management for review.
 2. Sign in to the CMS, change the admin password, and create website CMS staff accounts with appropriate roles. Create school portal accounts in **Portal → Team & accounts**.
-3. Upload the official logo and genuine photographs; replace gallery placeholders.
+3. Review the supplied logo/photographs and captions, confirm photo consent, and upload any additional genuine photos (classrooms, boarding, events) to replace remaining placeholders.
 4. Publish confirmed programmes, leadership profiles, activities, admissions/boarding details and the first news article.
 5. Provide confirmed contact email, social links and map embed.
-6. Portal onboarding using confirmed school data: set current session/term and add classes/subjects in **Portal -> Academic settings**, add **Fee categories**, create staff/parent/student accounts in **Portal -> Team & accounts**, enrol students and link parent/student logins in **Portal -> Students**, then add timetable/learning materials/assignments/reading/achievements/Character Builders/announcements as needed.
+6. Portal onboarding: replace the demo records with confirmed school data — set current session/term and add classes/subjects per section in **Portal -> Academic settings**, add **Fee categories**, review/remove demo accounts in **Portal -> Team & accounts**, enrol real students and link parent/student logins in **Portal -> Students**, then add timetable/learning materials/assignments/reading/achievements/Character Builders/announcements.
 7. Test Paystack with test keys, then switch to live keys in **Portal -> Payment settings**; record manual payments meanwhile.
 8. Connect `Cebener1/cha-web` to the Vercel project so pushes to `main` auto-deploy.
-9. Connect the school's domain and Google Search Console; submit `sitemap.xml`; update `NEXT_PUBLIC_SITE_URL` and Supabase Auth URL settings.
-10. Optional enhancements: email/SMS notifications for enquiries, messages, assignments and payments; direct binary file uploads; shared rate-limit store; automated password reset.
+9. Finish `cha.com.ng` DNS at the registrar (`A @ -> 76.76.21.21` or Vercel nameservers), run `vercel domains verify cha.com.ng`, then submit `https://cha.com.ng/sitemap.xml` in Google Search Console. If the school prefers another domain, update `NEXT_PUBLIC_SITE_URL`, Supabase Auth URLs and Vercel Domains.
+10. Optional enhancements: email/SMS notifications for enquiries, messages, assignments and payments; direct binary file uploads; shared rate-limit store; automated password reset; browser E2E tests.
 
 ## 11. Project references
 
@@ -252,4 +277,5 @@ The public page `https://www.facebook.com/creativehandsacademy` was checked; wit
 - `docs/PORTAL_GUIDE.md` — school portal role matrix, setup checklist, operations, finance/study coach, security and verification
 - `supabase/migrations/20261225000000_initial_schema.sql` — initial website/CMS database schema, RLS, storage and seed data
 - `supabase/migrations/20261225010000_portal_roles.sql`, `20261225010100_portal_schema.sql`, `20261225010200_portal_security.sql`, `20261225010300_portal_integrity.sql`, `20261225010400_portal_integrity_reward_cost.sql` - portal roles, schema/RLS, privilege guard, write-integrity hardening and reward-cost policy repair
-- `scripts/` — admin creation, smoke, role/admin-page verification and full portal verification (`verify-portal.mjs`)
+- `supabase/migrations/20261225010500_portal_divisions.sql`, `20261225010600_portal_records_division.sql`, `20261225010700_portal_subject_names.sql` - school-section columns/helpers/triggers, record division backfill/triggers and section-aware subject uniqueness
+- `scripts/` — admin creation, demo seeding (`seed-demo.mjs`), smoke, role/admin-page verification, section verification (`verify-divisions.mjs`) and full portal verification (`verify-portal.mjs`)

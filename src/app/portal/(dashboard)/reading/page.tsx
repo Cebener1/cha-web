@@ -5,7 +5,7 @@ import { ActionForm } from '@/components/admin/ActionForm';
 import { QuestionsBuilder } from '@/components/portal/QuestionsBuilder';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage, isFamilyRole } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { getAcademicOptions } from '@/lib/portal/data';
 import { parseQuestions, sanitiseQuestionsForStudent } from '@/lib/portal/grading';
 import { READING_CATEGORY_LABELS, formatPortalDateTime, fullName } from '@/lib/portal/utils';
@@ -153,7 +153,7 @@ export default async function ReadingPage({ searchParams }: { searchParams: Prom
   const family = isFamilyRole(role);
   const canEdit = canManage(role, 'reading');
   const params = await searchParams;
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { classes } = await getAcademicOptions(supabase);
 
   const [resourcesRes, submissionsRes, studentsRes] = await Promise.all([

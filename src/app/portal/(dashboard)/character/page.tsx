@@ -3,7 +3,7 @@ import { PortalPageHeader, Panel, Field, Badge, EmptyState, StatCard, Notice } f
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage, isFamilyRole } from '@/lib/portal/access';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { formatPortalDate, formatPortalDateTime, fullName } from '@/lib/portal/utils';
 import {
   deleteCharacterChallengeAction,
@@ -54,7 +54,7 @@ export default async function CharacterPage() {
   const role = session.profile.role;
   const family = isFamilyRole(role);
   const canEdit = canManage(role, 'character');
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
 
   const [challengesRes, entriesRes, nominationsRes, studentsRes] = await Promise.all([
     supabase.from('character_challenges').select('*').order('created_at', { ascending: false }).limit(200),

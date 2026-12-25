@@ -3,6 +3,8 @@ import { Poppins, Inter } from 'next/font/google';
 import './globals.css';
 import { getSettings } from '@/lib/content';
 import { getSiteUrl } from '@/lib/utils';
+import { DEFAULT_OG_IMAGE } from '@/lib/images';
+import { ThemeScript } from '@/components/theme/ThemeScript';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -47,13 +49,13 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: settings.school_name,
       title,
       description,
-      images: [{ url: settings.og_image_url || '/assets/hero/placeholder-hero.svg', alt: settings.school_name }],
+      images: [{ url: settings.og_image_url || DEFAULT_OG_IMAGE, alt: settings.school_name }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [settings.og_image_url || '/assets/hero/placeholder-hero.svg'],
+      images: [settings.og_image_url || DEFAULT_OG_IMAGE],
     },
     robots: {
       index: true,
@@ -71,7 +73,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${poppins.variable} ${inter.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${poppins.variable} ${inter.variable}`}>
+      <head>
+        <ThemeScript />
+      </head>
       <body>{children}</body>
     </html>
   );

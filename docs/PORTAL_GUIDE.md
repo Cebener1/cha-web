@@ -4,7 +4,8 @@ The Creative Hands Academy **School Portal** lives at `/portal` and shares the S
 
 - Students, parents, teachers, registrars, accountants, librarians, school administrators and super administrators sign in at **`/portal/login`**.
 - Website roles (`super_admin`, `website_admin`, `content_editor`) continue to use **`/admin/login`** for the public website CMS. A Super Administrator can use both areas.
-- The portal contains **no invented school data**. Classes, subjects, current session/term, fee categories and all records are entered by school staff in the portal. Empty states explain what to add next.
+- The portal contains demo data seeded with `scripts/seed-demo.mjs` for demonstration (KOK-style records adapted for CHA); real school records should replace the demo data before live use. Demo credentials are in `DEMO_ACCOUNTS.txt` (git-ignored; the shared password is listed there, never commit it).
+- The portal is split into two school sections — **Nursery & Primary** (`nursery_primary`) and **High/Secondary School** (`high_school`) — see below; whole-school staff and family accounts are `all`.
 
 > KOK-style feature set adapted for CHA as a **single-school** portal: the multi-school platform-owner layer, subscriptions, platform invoices and platform settings from the reference were deliberately left out. "Kingdom Builders" was adapted as CHA's **Character Builders** programme. No files outside this repository were used or modified in the reference project.
 
@@ -62,6 +63,20 @@ Access is enforced at **three layers**:
 
 Navigation, feature matrix and `canManage()` live in `src/lib/portal/access.ts`.
 
+### School sections (Nursery & Primary vs High/Secondary School)
+
+Every staff profile, student, class, subject, learning record and content row carries a `division` value: `nursery_primary` (Nursery & Primary), `high_school` (High/Secondary School) or `all`. Students are always in one of the two sections. Classes are classified by name (Nursery/Primary → `nursery_primary`; JSS/SS/High/Secondary → `high_school`, see `src/lib/portal/division-shared.ts`).
+
+| Account type | Division | Behaviour |
+| --- | --- | --- |
+| Section-scoped staff (e.g. Primary Teacher, High School Admin) | `nursery_primary` or `high_school` | Pinned to their section. No section switcher; students, announcements, timetable/learning content, results, attendance, fees, team list and other section-scoped lists show only that section. Attempts to read or write the other section via REST are rejected/coerced by database triggers. |
+| Whole-school staff (`super_admin`, school admin `all`, registrar, accountant, librarian) | `all` | See both sections by default. A section switcher in the portal header filters the view to **Nursery & Primary** or **High School** by setting the `cha_portal_division` cookie; "All sections" clears it. Team-management edits to staff role/active/section are still limited to Super Admin rules; section-scoped school admins can only manage staff in their own section. |
+| Family accounts (parent, student) | `all` | Never section-scoped by the switcher. RLS and server actions limit parents/students to their own linked children/record, which may be in either or both sections. |
+
+Implementation: `getPortalClient()` (`src/lib/portal/scoped-client.ts`) wraps the signed-in Supabase client and adds `.eq('division', ...)` filters for section-scoped staff on division-aware tables (`profiles`, content blocks/collections, `students`, `term_results`, `attendance_records`, `competition_scores`, and other portal tables with a `division` column). Database triggers (`enforce_division_scope()`) enforce section access on insert/update for authenticated users and coerce blank/`all` rows written by section-scoped staff to the actor's section. `guard_profile_division()` prevents non-super-admins from changing a profile's division. `src/lib/portal/division.ts` exposes the active section context used by layouts and pages.
+
+**Portal demo data:** the live Supabase project is seeded with KOK-style demo content for both sections — 15 demo accounts (staff, teachers, parents and students across sections), classes Nursery 1–2, Primary 1–6, JSS 1–3 and SS 1–3, subjects, linked pupils, fee categories/payments, announcements, timetable slots, learning materials, assignments, quizzes/CBTs, term results, attendance, library/reading items, badges/rewards, points, competitions/scores and Character Builders challenges. Re-run `node scripts/seed-demo.mjs` to refresh; it writes emails and the shared password to the git-ignored `DEMO_ACCOUNTS.txt` (set `CHA_DEMO_PASSWORD` to choose it, otherwise an existing value is reused or a random one is generated).
+
 ---
 
 ## 2. Signing in and creating accounts
@@ -72,6 +87,23 @@ Navigation, feature matrix and `canManage()` live in `src/lib/portal/access.ts`.
 - **Deactivate** an account from Team & accounts to block sign-in without deleting its history.
 - Passwords can be changed from **My profile** (`/portal/profile`) by any signed-in portal user.
 - There is no password-reset email flow configured. A school admin can set a new temporary password from Team & accounts.
+
+### Demo accounts
+
+`DEMO_ACCOUNTS.txt` in the project root (git-ignored, never commit it) lists the seeded demo logins and the shared password for all of them. Emails use the `@cha.com.ng` domain:
+
+| Role | Division | Email |
+| --- | --- | --- |
+| `super_admin` | all | `superadmin@cha.com.ng` |
+| `school_admin` (whole school) | all | `admin@cha.com.ng` |
+| `school_admin` (Nursery & Primary) | nursery_primary | `primary.admin@cha.com.ng` |
+| `school_admin` (High School) | high_school | `high.admin@cha.com.ng` |
+| `registrar` / `accountant` / `librarian` | all | `registrar@cha.com.ng`, `accountant@cha.com.ng`, `librarian@cha.com.ng` |
+| `teacher` | nursery_primary / high_school | `primary.teacher@cha.com.ng`, `high.teacher@cha.com.ng` |
+| `parent` | all | `parent@cha.com.ng` (children in both sections), `primary.parent@cha.com.ng`, `high.parent@cha.com.ng` |
+| `student` | all (linked to own class) | `primary.student@cha.com.ng` (Primary 4), `high.student@cha.com.ng` (JSS 2), `high.student2@cha.com.ng` (SS 1) |
+
+The demo password is for demonstration only. Before the portal is used for real school records, change or delete these accounts (Supabase Auth → Users, or `/portal/team`) and replace the demo records with confirmed school data.
 
 ### Linking parents and students to student records
 
@@ -86,7 +118,7 @@ Student records live in **Students** (`/portal/students`, managed by the registr
 ## 3. School setup checklist (first-time use)
 
 1. Sign in as `super_admin` or `school_admin`.
-2. **Academic settings** (`/portal/academics`): set the current session and term, then add the school's real **classes** and **subjects**. Do not guess levels; enter the classes the school actually runs.
+2. **Academic settings** (`/portal/academics`): set the current session/term, then add the school's real **classes** and **subjects**. New setup rows take the active section; whole-school staff switch section from the header before adding classes/subjects for a particular section. Class names determine the student's section automatically.
 3. **Fee categories** (`/portal/fee-categories`): add fee items with amounts, category type, optional class restriction, active flag and an optional **result gate percent**.
 4. **Payment settings** (`/portal/payment-settings`, Super Admin only): enter Paystack test keys first if online payments are wanted. Until enabled, families still see balances and the school records offline payments.
 5. **Students** (`/portal/students`): enrol students and link parent/student login accounts.
@@ -198,6 +230,9 @@ Migrations added for the portal (applied to `lwoibrgpzkxqcdadhinw`):
 - `supabase/migrations/20261225010200_portal_security.sql` - `guard_profile_privileges` trigger (blocks non-super-admins from changing privileged profile fields/roles/active flag) and a policy allowing portal admins to update portal profiles where appropriate.
 - `supabase/migrations/20261225010300_portal_integrity.sql` - removes direct student/family write policies on assignment submissions, assessment attempts, reading submissions, Character Builders entries and library loans, and replaces the family reward-redemption policy with a narrow pending/active/stock/cost-checked insert policy. Student/family writes are now performed by server actions using the service-role client after server-side validation.
 - `supabase/migrations/20261225010400_portal_integrity_reward_cost.sql` - repairs the reward-redemption insert policy so its cost check compares the reward's listed cost to the requested redemption cost using qualified columns (`r.cost = reward_redemptions.cost`).
+- `supabase/migrations/20261225010500_portal_divisions.sql` - adds `division` (`nursery_primary` | `high_school` | `all`) to profiles and division-aware content/portal tables, `my_division()` / `can_access_division(text)` helpers, `enforce_division_scope()` write triggers and `guard_profile_division()`; adds `school_motto` and `academic_year_label` to `portal_settings`.
+- `supabase/migrations/20261225010600_portal_records_division.sql` - adds `division` to `term_results`, `attendance_records` and `competition_scores` with backfill and write triggers.
+- `supabase/migrations/20261225010700_portal_subject_names.sql` - unique constraint on `subjects` becomes `(name, code)` so the same subject name can be offered in both sections.
 
 Portal tables:
 
@@ -209,7 +244,7 @@ Security summary:
 - Staff writes are restricted by role checks in policies (`is_portal_admin()`, `my_role() = 'teacher'`, role-specific writers) matching the feature matrix.
 - Family write paths are tightly constrained. RLS blocks direct browser writes for assignment submissions, assessment attempts, reading responses, Character Builders entries and library loans; those writes happen in server actions that validate role, linked student, class, availability/deadline and grading server-side, then use the service-role client. Reading responses and Character Builders reflections stay unique per resource/challenge and student. The only direct family insert policy is a narrow reward-redemption policy requiring `pending`, a linked student, and an active in-stock reward at its listed cost (repaired in migration `20261225010400_portal_integrity_reward_cost.sql`); server actions set cost/status from the reward row and also use the service-role client.
 - `payment_settings` has RLS enabled with no policies for authenticated users; only the server-side service-role client can read/write it. `portal_settings`/academic config writes are admin-only.
-- `guard_profile_privileges` trigger prevents any non-super-admin from promoting themselves, changing `active`, or altering another user's privileged fields.
+- `guard_profile_privileges` trigger prevents any non-super-admin from promoting themselves, changing `active`, or altering another user's privileged fields. `guard_profile_division` separately prevents non-super-admins from changing a profile's school section, and `enforce_division_scope` triggers reject (or coerce to the actor's section) writes outside a section-scoped staff member's assigned section even via direct REST calls.
 - Server actions validate inputs with server-side form helpers and re-check permissions before writing. Writes that use the service-role client are only reached after those checks. The service-role key is never imported into client code.
 - Rate limiting: public `/api/enquiries` and `/api/contact` keep their existing in-memory limiters; the study coach is limited atomically in the database per user per day; Paystack initialization is authenticated and tied to a linked student.
 
@@ -248,7 +283,10 @@ npm run typecheck
 node scripts/smoke.mjs https://cha-web-iota.vercel.app
 node scripts/verify-roles.mjs
 node scripts/verify-admin-pages.mjs https://cha-web-iota.vercel.app
+node scripts/verify-divisions.mjs https://cha-web-iota.vercel.app
 ```
+
+`verify-divisions.mjs` signs in with the seeded demo accounts and checks: pre-paint theme script + day/night toggle on the public site, real logo asset, both section names on the home page; a section-scoped primary teacher only sees Primary students/announcements/timetable and cannot open team management; a whole-school admin sees both sections by default and is filtered via the `cha_portal_division` cookie; a pinned section admin stays in its section and has no switcher; team list scoping; and database write triggers (section-scoped teacher insert blocked via REST; `all` row coerced to actor's section). It cleans up the temporary rows it creates. `smoke.mjs` and `verify-divisions.mjs` are read-only against production apart from those cleaned-up test rows; `verify-portal.mjs` creates and removes its own temporary users/records.
 
 ---
 
@@ -258,4 +296,5 @@ node scripts/verify-admin-pages.mjs https://cha-web-iota.vercel.app
 - Account recovery uses temporary passwords set by school admins; no automated reset email is configured.
 - Assignment submission file uploads are link-based (`file_url`, optional, when the assignment allows it); there is no direct binary upload UI yet. A storage-backed upload can be added later.
 - Notifications (new assignment, result published, reward requested) are in-portal only; no email/SMS service is wired up.
-- Supabase Auth Site URL (`https://cha-web-iota.vercel.app`), redirect allowlist (production + `http://localhost:3000/**`) and disabled public sign-up are configured; update them when a custom domain is connected.
+- Supabase Auth Site URL is `https://cha.com.ng`, and the redirect allowlist includes `https://cha.com.ng/**`, `https://www.cha.com.ng/**`, `https://cha-web-iota.vercel.app/**`, `https://cha-web-boapetglobal-9012.vercel.app/**` and `http://localhost:3000/**`, with public sign-up disabled. Public DNS for `cha.com.ng` is still pending at the registrar; until it is configured use `https://cha-web-iota.vercel.app`.
+- Demo portal accounts and data are seeded in the live Supabase project. Replace them with confirmed school records and change/remove the demo accounts listed in `DEMO_ACCOUNTS.txt` before real use.

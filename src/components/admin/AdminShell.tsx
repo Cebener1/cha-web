@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { ADMIN_NAV, ROLE_LABELS, roleCanAccess } from '@/lib/defaults';
 import { createClient } from '@/lib/supabase/client';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { cn } from '@/lib/utils';
 import type { AppRole } from '@/lib/types';
 import { LayoutGrid } from 'lucide-react';
@@ -75,7 +76,7 @@ export function AdminShell({
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
+      <div className="sticky top-0 z-40 flex h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 lg:hidden">
         <div className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-blue font-heading text-[11px] font-extrabold text-white">
             CHA
@@ -90,6 +91,7 @@ export function AdminShell({
         >
           <Menu className="h-5 w-5" />
         </button>
+        <ThemeToggle />
       </div>
 
       {open ? (
@@ -171,6 +173,7 @@ export function AdminShell({
               <span className="rounded-full bg-brand-blueSoft px-3 py-1 text-xs font-semibold text-brand-blue">
                 {ROLE_LABELS[profile.role]}
               </span>
+              <ThemeToggle />
               {profile.role === 'super_admin' ? (
                 <Link
                   href="/portal"

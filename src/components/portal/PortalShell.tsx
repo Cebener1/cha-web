@@ -40,6 +40,9 @@ import {
 import { PORTAL_NAV, PORTAL_ROLE_LABELS, canAccessFeature, isPortalRole, type PortalNavItem, type PortalRole } from '@/lib/portal/access';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
+import { DivisionSwitcher } from '@/components/portal/DivisionSwitcher';
+import { DIVISION_LABELS, DIVISION_SHORT_LABELS, type Division } from '@/lib/portal/division-shared';
 
 const ICONS: Record<string, typeof LayoutDashboard> = {
   'layout-dashboard': LayoutDashboard,
@@ -82,9 +85,13 @@ const GROUP_ORDER: PortalNavItem['group'][] = [
 
 export function PortalShell({
   profile,
+  division = 'all',
+  canSwitchDivision = false,
   children,
 }: {
   profile: { full_name: string | null; email: string | null; role: string };
+  division?: Division;
+  canSwitchDivision?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -122,15 +129,23 @@ export function PortalShell({
             CHA
           </span>
           <span className="font-heading text-sm font-bold text-slate-900">School Portal</span>
+          {division !== 'all' ? (
+            <span className="rounded-full bg-brand-goldSoft px-2 py-0.5 text-[10px] font-bold text-brand-blue">
+              {DIVISION_SHORT_LABELS[division]}
+            </span>
+          ) : null}
         </div>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700"
-          aria-label="Open portal menu"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700"
+            aria-label="Open portal menu"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
       {open ? (
@@ -149,6 +164,14 @@ export function PortalShell({
               >
                 <X className="h-4 w-4" />
               </button>
+            </div>
+            <div className="border-b border-white/10 px-4 py-3">
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-blue-200/60">School section</p>
+              {canSwitchDivision ? (
+                <DivisionSwitcher active={division} tone="dark" />
+              ) : (
+                <p className="text-xs font-semibold text-white">{DIVISION_LABELS[division]}</p>
+              )}
             </div>
             <SidebarNav nav={nav} pathname={pathname} />
             <div className="border-t border-white/10 p-4">
@@ -178,6 +201,14 @@ export function PortalShell({
               <p className="font-heading text-sm font-bold leading-tight">School Portal</p>
               <p className="text-[11px] text-blue-200">Creative Hands Academy</p>
             </div>
+          </div>
+          <div className="border-b border-white/10 px-4 py-3">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-blue-200/60">School section</p>
+            {canSwitchDivision ? (
+              <DivisionSwitcher active={division} tone="dark" />
+            ) : (
+              <p className="text-xs font-semibold text-white">{DIVISION_LABELS[division]}</p>
+            )}
           </div>
           <SidebarNav nav={nav} pathname={pathname} />
           <div className="border-t border-white/10 p-4">
@@ -209,9 +240,15 @@ export function PortalShell({
               <p className="text-xs text-slate-500">Creative Hands Academy school portal</p>
             </div>
             <div className="flex items-center gap-3">
+              {division !== 'all' ? (
+                <span className="rounded-full bg-brand-goldSoft px-3 py-1 text-xs font-bold text-brand-blue">
+                  {DIVISION_SHORT_LABELS[division]}
+                </span>
+              ) : null}
               <span className="rounded-full bg-brand-blueSoft px-3 py-1 text-xs font-semibold text-brand-blue">
                 {roleLabel}
               </span>
+              <ThemeToggle />
               {role === 'super_admin' ? (
                 <Link
                   href="/admin"

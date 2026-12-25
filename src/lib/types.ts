@@ -19,6 +19,7 @@ export interface Profile {
   title?: string | null;
   avatar_url?: string | null;
   active?: boolean;
+  division?: 'nursery_primary' | 'high_school' | 'all' | null;
   created_at: string;
   updated_at: string;
 }

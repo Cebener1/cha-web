@@ -31,13 +31,13 @@ async function get(path) {
 }
 
 const pages = [
-  ['/', ['Creative Hands Academy', 'Where Creativity Meets Excellence', 'Temporary illustrative image']],
+  ['/', ['Creative Hands Academy', 'Where Creativity Meets Excellence', 'Nursery', 'High School', 'cha-theme']],
   ['/about', ['About Creative Hands Academy', 'Leadership profiles coming soon']],
   ['/academics', ['Academics', 'Programmes coming soon']],
   ['/admissions', ['Admissions', 'Start an Enquiry']],
-  ['/boarding', ['Boarding Facilities', 'Temporary illustrative image']],
+  ['/boarding', ['Boarding Facilities']],
   ['/student-life', ['Student Life', 'Explore our activities']],
-  ['/gallery', ['Gallery', 'illustrative placeholders']],
+  ['/gallery', ['Gallery', 'Campus garden walkway']],
   ['/news', ['Announcements', 'announcements coming soon']],
   ['/contact', ['Contact Us', 'Send']],
 ];
@@ -50,6 +50,19 @@ for (const [path, needles] of pages) {
   } catch (err) {
     check(`GET ${path}`, false, err.message);
   }
+}
+
+try {
+  const home = await get('/');
+  check('Home shows real school logo', home.text.includes('/assets/cha/logo.jpg'));
+  check('Home shows school sections', home.text.includes('Nursery') && home.text.includes('High School'));
+  check('Day/night theme toggle present', home.text.includes('cha-theme') && /Switch to (night|day) mode/.test(home.text));
+  check('Home uses real school photos', home.text.includes('/assets/cha/hero.jpg'));
+  const portalLogin = await get('/portal/login');
+  check('Portal login page loads', portalLogin.status === 200 && portalLogin.text.includes('School Portal Sign In'));
+  check('Portal login has theme toggle', portalLogin.text.includes('cha-theme'));
+} catch (err) {
+  check('Theme and section smoke checks', false, err.message);
 }
 
 try {

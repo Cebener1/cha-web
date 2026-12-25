@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { requirePortalFeatureAction, requirePortalManageAction } from '@/lib/portal/auth';
 import { isFamilyRole } from '@/lib/portal/access';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { checked, int, optionalStr, str } from '@/lib/portal/form';
 import { autoGrade, parseQuestions } from '@/lib/portal/grading';
 import type { ActionState } from '@/lib/types';
@@ -60,7 +60,7 @@ export async function saveLibraryItemAction(_prev: ActionState, fd: FormData): P
     description: optionalStr(fd, 'description'),
     link: safeLink(link),
   };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const result = id
     ? await supabase.from('library_items').update(payload).eq('id', id)
     : await supabase.from('library_items').insert(payload);
@@ -74,7 +74,7 @@ export async function deleteLibraryItemAction(_prev: ActionState, fd: FormData):
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing library item.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('library_items').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the library item.') };
   revalidatePath('/portal/library');
@@ -89,7 +89,7 @@ export async function requestLoanAction(_prev: ActionState, fd: FormData): Promi
   const student_id = str(fd, 'student_id');
   if (!item_id || !student_id) return { ok: false, message: 'Select a student before requesting this item.' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { data: student } = await supabase.from('students').select('id, class_name').eq('id', student_id).maybeSingle();
   if (!student) return { ok: false, message: 'This student is not linked to your account.' };
   const { data: item } = await supabase.from('library_items').select('id, title, available, class_name').eq('id', item_id).maybeSingle();
@@ -218,7 +218,7 @@ export async function saveReadingResourceAction(_prev: ActionState, fd: FormData
     questions,
     published: checked(fd, 'published'),
   };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const result = id
     ? await supabase.from('reading_resources').update(payload).eq('id', id)
     : await supabase.from('reading_resources').insert({ ...payload, created_by: session.user.id });
@@ -232,7 +232,7 @@ export async function deleteReadingResourceAction(_prev: ActionState, fd: FormDa
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing reading resource.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('reading_resources').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the reading resource.') };
   revalidatePath('/portal/reading');
@@ -247,7 +247,7 @@ export async function submitReadingAction(_prev: ActionState, fd: FormData): Pro
   const student_id = str(fd, 'student_id');
   if (!resource_id || !student_id) return { ok: false, message: 'Missing reading resource or student.' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { data: student } = await supabase.from('students').select('id, class_name').eq('id', student_id).maybeSingle();
   if (!student) return { ok: false, message: 'This student record is not linked to your account.' };
   const { data: resourceData } = await supabase.from('reading_resources').select('*').eq('id', resource_id).maybeSingle();

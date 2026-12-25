@@ -4,7 +4,9 @@
 
 | Item | Value |
 | --- | --- |
-| Production URL (canonical) | https://cha-web-iota.vercel.app |
+| Production URL (live alias) | https://cha-web-iota.vercel.app |
+| Custom domain (canonical once DNS is configured) | https://cha.com.ng — attached to the Vercel project; **public DNS pending** (registrar has no NS/A records; resolves NXDOMAIN) |
+| Latest production deployment | `dpl_84G3vWRVJD9QkfzUURmAQwoBWKEq` (also aliased to `cha-web-boapetglobal-9012.vercel.app` and `cha.com.ng`) |
 | Vercel project | `boapetglobal-9012/cha-web` (https://vercel.com/boapetglobal-9012/cha-web) |
 | Vercel CLI scope | `boapetglobal-9012` |
 | Supabase project | `CHa` — ref `lwoibrgpzkxqcdadhinw` (region eu-west-1) |
@@ -12,18 +14,18 @@
 | GitHub repo target | https://github.com/Cebener1/cha-web |
 | Local project | `G:\CHA\cha-web` |
 
-The same deployment is also aliased to `cha-web-boapetglobal-9012.vercel.app`. That team-scoped alias currently redirects through Vercel SSO/Deployment Protection, so share **`cha-web-iota.vercel.app`** publicly. `cha-web.vercel.app` belongs to an unrelated project and is **not** ours.
+The same deployment is also aliased to `cha-web-boapetglobal-9012.vercel.app`. That team-scoped alias currently redirects through Vercel SSO/Deployment Protection, so share **`cha-web-iota.vercel.app`** publicly until `cha.com.ng` DNS is live. `cha-web.vercel.app` belongs to an unrelated project and is **not** ours.
 
 ## 2. Environment variables on Vercel
 
-These are configured for both Production and Preview environments:
+These are configured for Production, Preview and Development environments:
 
 | Name | Type | Value |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Config (public) | `https://lwoibrgpzkxqcdadhinw.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Config (public) | Supabase anon key (in `.env.local` / Supabase dashboard) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Secret (server-only) | Supabase service-role key |
-| `NEXT_PUBLIC_SITE_URL` | Config (public) | `https://cha-web-iota.vercel.app` |
+| `NEXT_PUBLIC_SITE_URL` | Config (public) | `https://cha.com.ng` (canonical; the live alias `cha-web-iota.vercel.app` still works) |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | Config (public) | WhatsApp fallback number |
 | `PAYSTACK_SECRET_KEY` | Secret (server-only) | Paystack secret key (optional; DB Payment settings override it) |
 | `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` | Config (public) | Paystack public key for the same mode (optional) |
@@ -33,7 +35,7 @@ These are configured for both Production and Preview environments:
 
 The last five variables are optional for the school portal. Paystack and Gemini keys are already configured for Production and Preview in Vercel (and locally in `.env.local`, which is git-ignored); `GEMINI_MODEL` and `TUTOR_DAILY_LIMIT` are optional overrides and use their defaults unless set. Paystack keys saved in the portal's **Payment settings** page (Super Admin only) take precedence over the environment fallback when enabled. If a key needs rotation, update it in Vercel (and in Payment settings if that is the active source, or disable DB settings to fall back to env) and redeploy.
 
-If the site is moved to a custom domain (e.g. `https://creativehandsacademy.org`), update `NEXT_PUBLIC_SITE_URL` and redeploy so canonical tags, JSON-LD, sitemap, robots and share links use the new domain.
+If the canonical URL changes again (e.g. moving from `cha.com.ng` to another domain), update `NEXT_PUBLIC_SITE_URL` in Vercel and `.env.local` and redeploy so canonical tags, JSON-LD, sitemap, robots and share links use the new domain. The app falls back to `https://cha.com.ng` when `NEXT_PUBLIC_SITE_URL` is unset.
 
 To set variables again via CLI:
 
@@ -67,7 +69,7 @@ The Vercel CLI is signed in as **`boapetglobal-9012`**, whereas the email associ
 
 ## 4. GitHub status and how to push
 
-`G:\CHA\cha-web` is a local Git repository with branch `main`, remote `origin` set to `https://github.com/Cebener1/cha-web.git`, and two commits on `main` (the initial website/CMS release and the full school portal). The working tree is clean and `main` is pushed to `origin/main`.
+`G:\CHA\cha-web` is a local Git repository with branch `main`, remote `origin` set to `https://github.com/Cebener1/cha-web.git`, and three commits on `main` (initial website/CMS release, full school portal, and the real-images / day-night theme / school-sections / demo-data / domain update). `main` is pushed to `origin/main`; the working tree is clean except for git-ignored secrets and logs.
 
 GitHub CLI is currently signed in as **`Cebener1`** (owner, active) and the push succeeded. The other accounts authenticated on this machine (`cbners-dev`, `AyorBam`, `IamAYB-me`, `Mrviralmarx`, `MrStephen-collab`, `sheunfadey`, `boapetglobal`, `mrwrightorwrong`, `temmy-boop`) remain READ-only on this repository, so switch back to the owner account before pushing:
 
@@ -90,16 +92,17 @@ Vercel production is currently deployed from the local CLI, not from GitHub. Con
 
 - `.env` / `.env.local`
 - `ADMIN_CREDENTIALS.txt` (initial admin password)
+- `DEMO_ACCOUNTS.txt` (demo portal credentials; git-ignored, never commit or publish its password)
 - `.vercel/` (linked project metadata)
 - `vercel-deploy.log`
 
-All are in `.gitignore`.
+All are in `.gitignore`. Demo data is seeded by `node scripts/seed-demo.mjs`; before real school use, change or remove the 15 `*@cha.com.ng` demo accounts (see section 5).
 
 ## 5. Supabase operations
 
 ### Applying schema changes
 
-The initial migration and the five portal migrations (`20261225010000_portal_roles.sql`, `20261225010100_portal_schema.sql`, `20261225010200_portal_security.sql`, `20261225010300_portal_integrity.sql`, `20261225010400_portal_integrity_reward_cost.sql`) have already been applied:
+The initial migration, the five portal migrations (`20261225010000_portal_roles.sql`, `20261225010100_portal_schema.sql`, `20261225010200_portal_security.sql`, `20261225010300_portal_integrity.sql`, `20261225010400_portal_integrity_reward_cost.sql`) and the section/enhancement migrations (`20261225010500_portal_divisions.sql`, `20261225010600_portal_records_division.sql`, `20261225010700_portal_subject_names.sql`) have already been applied to `CHa` (recorded in `supabase_migrations.schema_migrations`):
 
 ```powershell
 supabase link --project-ref lwoibrgpzkxqcdadhinw
@@ -119,13 +122,15 @@ Enable/verify Supabase project backups in the Supabase Dashboard (Database → B
 ### Auth settings
 
 - Email/password sign-in is used for staff and portal accounts; public self-registration is disabled in Supabase Auth (`disable_signup = true`). Accounts are created only by a Super Administrator, a School Administrator (portal staff roles), or `scripts/create-admin.mjs`.
-- Auth URL settings are configured: Site URL `https://cha-web-iota.vercel.app`, Redirect URLs `https://cha-web-iota.vercel.app/**` and `http://localhost:3000/**`. Update these in Supabase Dashboard -> Authentication -> URL Configuration if a custom domain is connected or local testing uses another port.
+- Auth URL settings are configured: Site URL `https://cha.com.ng`, Redirect URLs `https://cha.com.ng/**`, `https://www.cha.com.ng/**`, `https://cha-web-iota.vercel.app/**`, `https://cha-web-boapetglobal-9012.vercel.app/**` and `http://localhost:3000/**`. Update these in Supabase Dashboard -> Authentication -> URL Configuration if the domain changes or local testing uses another port. Email/password and magic-link redirects point to `cha.com.ng` once its DNS is live; until then staff sign in through the `cha-web-iota.vercel.app` alias (password sign-in does not depend on the redirect allowlist).
 - Auth emails are not used by the app; `email_confirm: true` is set when creating users. Portal accounts (staff, parents, students) follow the same email/password sign-in at `/portal/login`.
 - Portal accounts are created by a Super Administrator (Admin -> Users & roles or Portal Team & accounts) or a School Administrator (Portal Team & accounts). Parents/students see a student only after the student record is linked in Portal -> Students.
 
 ### School portal operations
 
-- **Migrations:** the five portal migrations are applied to `CHa`. If you recreate the project, run `supabase db push --include-all` and then `node scripts/verify-portal.mjs http://localhost:3000` against a local production build.
+- **Migrations:** the initial migration, five portal migrations and three section migrations (`20261225010500_portal_divisions.sql`, `20261225010600_portal_records_division.sql`, `20261225010700_portal_subject_names.sql`) are applied to `CHa`. If you recreate the project, run `supabase db push --include-all` and then `node scripts/verify-portal.mjs http://localhost:3000` and `node scripts/verify-divisions.mjs http://localhost:3000` against a running instance.
+- **School sections:** `nursery_primary` = Nursery & Primary, `high_school` = High/Secondary School, `all` = whole-school staff/family accounts. Section-scoped staff are pinned to their section in the app (`getPortalClient()`) and in the database (`enforce_division_scope()` triggers on inserts/updates). Whole-school staff switch sections with the header control, which sets the `cha_portal_division` cookie. Existing staff default to `all`; demo staff include examples of each type. To assign a section, edit the staff account in `/portal/team` (Super Admin or whole-school School Admin only).
+- **Demo data:** `node scripts/seed-demo.mjs` seeds/refreshes the demo portal content and 15 demo accounts (emails and shared password listed in git-ignored `DEMO_ACCOUNTS.txt`). The script is idempotent for existing demo records and writes credentials only to `DEMO_ACCOUNTS.txt`; the password is never hardcoded in the script (set `CHA_DEMO_PASSWORD` or let it reuse/generate one). Demo gallery images are seeded in Supabase (16 real photos) and seeded content blocks point at `public/assets/cha/*`. Review or remove demo accounts/data before using the portal for real school records.
 - **Payment settings:** `/portal/payment-settings` (Super Administrator only) stores Paystack keys in `payment_settings`, a table with RLS enabled and no client policies. Only the server (service-role key) reads it. Environment variables `PAYSTACK_SECRET_KEY` / `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` act as a fallback only when the database settings are disabled. Use test keys first; the callback verifies status, amount, currency and metadata server-side.
 - **Study coach:** `/api/portal/tutor` uses `GEMINI_API_KEY` (model default `gemini-3.5-flash-lite`, fallbacks tried if the model is unavailable). The daily limit is enforced atomically in Postgres via `consume_tutor_question` (default 12). Without a key the route returns offline study guidance. No chat history is stored.
 - **Result fee gate:** `/portal/academics` sets `portal_settings.result_gate_percent` (0 = off); `/portal/fee-categories` can also set per-category gate percentages. It withholds family result viewing when the percentage of billed fees paid is below the configured gate (global or the category-specific gate).
@@ -145,12 +150,24 @@ Bucket `media` (public read, staff write, 8 MB, JPG/PNG/WebP/GIF/SVG). Uploaded 
 - Supabase Dashboard → Authentication → Users → choose user → Reset password / Update password.
 - Or via CLI: edit and re-run `node scripts/create-admin.mjs <email> <new-password> "Name"` for a Super Admin (it updates an existing user's password if the email exists and ensures the profile role is `super_admin`).
 
-## 6. Custom domain
+## 6. Custom domain (`cha.com.ng`)
 
-1. Vercel Dashboard → cha-web → Settings → Domains → add the domain and follow DNS instructions (A / CNAME records).
-2. Update `NEXT_PUBLIC_SITE_URL` in Vercel to `https://<domain>` and redeploy.
-3. Optionally keep `cha-web-iota.vercel.app` as a redirect.
-4. Update the site URL in Google Search Console and submit the new sitemap (`/sitemap.xml`).
+Current status (25 Dec 2026): `cha.com.ng` has been added to the Vercel project `boapetglobal-9012/cha-web`, and `NEXT_PUBLIC_SITE_URL` (Production/Preview/Development) and Supabase Auth URLs use it. **Public DNS is not configured yet:** Google/Cloudflare DoH return `NXDOMAIN` for `cha.com.ng`, and `vercel domains inspect cha.com.ng --scope boapetglobal-9012` reports no current nameservers and `invalid_configuration`. Vercel's own nameservers (`ns1.vercel-dns.com`, `ns2.vercel-dns.com`) already answer for the zone once queried directly, but the `.com.ng` parent zone does not delegate to them.
+
+To finish the connection at the domain's registrar / DNS provider (Vercel does not control the `.ng` registration), do **one** of:
+
+1. **Recommended — A record:** create `A  @  ->  76.76.21.21` (and optionally `CNAME  www  ->  cname.vercel-dns.com`, then add `www.cha.com.ng` in Vercel → Settings → Domains), or
+2. **Nameservers:** change the domain's nameservers at the registrar to `ns1.vercel-dns.com` and `ns2.vercel-dns.com`.
+
+Then verify:
+
+```powershell
+vercel domains verify cha.com.ng --scope boapetglobal-9012
+nslookup cha.com.ng
+curl.exe -I https://cha.com.ng
+```
+
+After DNS resolves, `https://cha.com.ng`, `https://www.cha.com.ng` (if added) and `https://cha-web-iota.vercel.app` all serve the same deployment; Vercel provisions the TLS certificate automatically. Update Google Search Console and submit `https://cha.com.ng/sitemap.xml`. If the domain is not owned/registered by the school, either register it or use the school's real domain and update `NEXT_PUBLIC_SITE_URL`, Supabase Auth URLs, Vercel Domains and this doc accordingly.
 
 ## 7. Troubleshooting
 
@@ -162,3 +179,6 @@ Bucket `media` (public read, staff write, 8 MB, JPG/PNG/WebP/GIF/SVG). Uploaded 
 | Admin page redirects to `/admin?denied=…` | The role is not allowed for that page (e.g. Content Editor opening Settings/Users). Sign in with a manager or Super Admin account. |
 | “Programmes coming soon” / “Leadership profiles coming soon” on the site | Honest empty state — add and publish programmes/profiles in the CMS. |
 | Build fails with heap error locally | `$env:NODE_OPTIONS='--max-old-space-size=2048'; npm run build` |
+| `cha.com.ng` returns NXDOMAIN / “no such host” | DNS is not configured at the registrar yet — add `A @ 76.76.21.21` or set the nameservers to `ns1.vercel-dns.com` / `ns2.vercel-dns.com`, then run `vercel domains verify cha.com.ng --scope boapetglobal-9012`. Use `cha-web-iota.vercel.app` meanwhile. |
+| Portal staff see records from the wrong school section | Check the staff account's section in `/portal/team` (Nursery & Primary, High School or whole school) and the active section badge in the portal header. Whole-school staff switch sections from the header; `cha_portal_division` cookie holds the choice. |
+| Theme toggle not remembered | The preference is stored in `localStorage` under `cha-theme`; clear site data to reset to the system `prefers-color-scheme`. |

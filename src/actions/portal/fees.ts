@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { requirePortalManageAction, requirePortalSuperAdminAction } from '@/lib/portal/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createClient } from '@/lib/supabase/server';
+import { getPortalClient } from '@/lib/portal/scoped-client';
 import { num, optionalStr, str } from '@/lib/portal/form';
 import type { ActionState } from '@/lib/types';
 
@@ -42,7 +42,7 @@ export async function createFeeCategoryAction(_prev: ActionState, fd: FormData):
   const payload = categoryPayload(fd);
   const invalid = validateCategory(payload);
   if (invalid) return { ok: false, message: invalid };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('fee_categories').insert(payload);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not add the fee category.') };
   revalidatePath('/portal/fee-categories');
@@ -58,7 +58,7 @@ export async function updateFeeCategoryAction(_prev: ActionState, fd: FormData):
   const payload = categoryPayload(fd);
   const invalid = validateCategory(payload);
   if (invalid) return { ok: false, message: invalid };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('fee_categories').update(payload).eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not update the fee category.') };
   revalidatePath('/portal/fee-categories');
@@ -71,7 +71,7 @@ export async function deleteFeeCategoryAction(_prev: ActionState, fd: FormData):
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing fee category.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('fee_categories').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the fee category.') };
   revalidatePath('/portal/fee-categories');
@@ -90,7 +90,7 @@ export async function recordPaymentAction(_prev: ActionState, fd: FormData): Pro
   if (amount <= 0) return { ok: false, message: 'Enter a payment amount greater than zero.' };
   if (!METHODS.includes(method)) return { ok: false, message: 'Select a payment method.' };
 
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { data: settings } = await supabase.from('portal_settings').select('current_session, current_term').eq('id', 1).maybeSingle();
   const reference = optionalStr(fd, 'reference') ?? `CHA-${method.toUpperCase().slice(0, 3)}-${Date.now().toString(36).toUpperCase()}`;
   const paidAt = paid_at_raw && /^\d{4}-\d{2}-\d{2}$/.test(paid_at_raw) ? new Date(`${paid_at_raw}T12:00:00`).toISOString() : new Date().toISOString();
@@ -122,7 +122,7 @@ export async function deletePaymentAction(_prev: ActionState, fd: FormData): Pro
   if (error) return { ok: false, message: error };
   const id = str(fd, 'id');
   if (!id) return { ok: false, message: 'Missing payment.' };
-  const supabase = await createClient();
+  const supabase = await getPortalClient();
   const { error: dbError } = await supabase.from('payments').delete().eq('id', id);
   if (dbError) return { ok: false, message: friendly(dbError, 'Could not delete the payment.') };
   revalidatePath('/portal/fees');
