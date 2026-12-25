@@ -242,7 +242,7 @@ All initial content is provisional and editable from the CMS. The following item
 
 Deployed to Vercel (project `boapetglobal-9012/cha-web`): https://cha-web-iota.vercel.app
 
-GitHub repo target: https://github.com/Cebener1/cha-web — **push is pending** because every GitHub account available on this machine has READ-only permission on that repository. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#4-github-status-and-how-to-push) for exactly how to finish the push once write access is granted.
+GitHub repo: https://github.com/Cebener1/cha-web — `main` pushed (owner account `Cebener1`). Vercel is currently deployed via CLI; connect the repo in Vercel for automatic deploys. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#4-github-status-and-how-to-push).
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for environment variables, redeploying, custom domains, Supabase migration steps and GitHub instructions.
 

@@ -11,7 +11,7 @@ A complete, premium school website, CMS and **school portal** for **Creative Han
 - **School portal:** https://cha-web-iota.vercel.app/portal/login
 - **Vercel project:** `boapetglobal-9012/cha-web`
 - **Source:** `G:\CHA\cha-web` (local Git repository, branch `main`)
-- **GitHub:** https://github.com/Cebener1/cha-web — push blocked by repository permissions (see §9)
+- **GitHub:** https://github.com/Cebener1/cha-web — `main` pushed as owner `Cebener1` (automatic Vercel deploys not connected yet)
 
 `G:\KOK\kok-portal` was used only as a read-only reference for portal/CMS patterns and left untouched (still clean at commit `8668b2c`). No files in `G:\KOK` were modified.
 
@@ -216,7 +216,7 @@ The public page `https://www.facebook.com/creativehandsacademy` was checked; wit
 
 ## 9. Blockers and pending items
 
-1. **GitHub push blocked.** The repo `Cebener1/cha-web` is empty and present on GitHub, but all nine GitHub accounts authenticated on this machine have only READ permission (verified again on 25 Dec 2026). The local repository has two commits on `main` (initial website/CMS release and full school portal) with remote `origin` set and a clean working tree. To finish: grant write/collaborator access to a usable account, or push to a repo under an account with write access (exact commands in `docs/DEPLOYMENT.md` §4). After pushing, connect the GitHub repo to Vercel for automatic deploys if desired.
+1. **Vercel GitHub integration not connected.** The repository `https://github.com/Cebener1/cha-web` now has `main` pushed (initial website/CMS release and full school portal) using the owner account `Cebener1`; the other authenticated accounts still have READ-only access. Production was deployed via CLI, so new pushes do not auto-deploy yet. Connect `Cebener1/cha-web` in Vercel Dashboard → cha-web → Settings → Git (or run `vercel git connect`) to enable automatic production deployments from `main`.
 2. **Vercel account mismatch to confirm.** Deployment was made with the logged-in CLI account `boapetglobal-9012`, not the `cashbacksnow+me@gmail.com` account named in the credentials file. If `boapetglobal-9012` is not the intended owner, transfer the project or redeploy under the correct Vercel account and update `NEXT_PUBLIC_SITE_URL`.
 3. **Custom domain not configured.** The site uses the Vercel subdomain `cha-web-iota.vercel.app`. Add the school's real domain in Vercel and update `NEXT_PUBLIC_SITE_URL`, then submit the sitemap in Google Search Console.
 4. **No transactional email notifications.** New enquiries/messages are stored in the CMS only; staff must check the dashboard. Adding email notifications (e.g. Resend) would be a useful next enhancement.
@@ -240,7 +240,7 @@ The public page `https://www.facebook.com/creativehandsacademy` was checked; wit
 5. Provide confirmed contact email, social links and map embed.
 6. Portal onboarding using confirmed school data: set current session/term and add classes/subjects in **Portal -> Academic settings**, add **Fee categories**, create staff/parent/student accounts in **Portal -> Team & accounts**, enrol students and link parent/student logins in **Portal -> Students**, then add timetable/learning materials/assignments/reading/achievements/Character Builders/announcements as needed.
 7. Test Paystack with test keys, then switch to live keys in **Portal -> Payment settings**; record manual payments meanwhile.
-8. Resolve GitHub write access and push the repository; connect Vercel to GitHub.
+8. Connect `Cebener1/cha-web` to the Vercel project so pushes to `main` auto-deploy.
 9. Connect the school's domain and Google Search Console; submit `sitemap.xml`; update `NEXT_PUBLIC_SITE_URL` and Supabase Auth URL settings.
 10. Optional enhancements: email/SMS notifications for enquiries, messages, assignments and payments; direct binary file uploads; shared rate-limit store; automated password reset.
 

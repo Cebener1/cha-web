@@ -55,9 +55,9 @@ vercel deploy --prod --yes --scope boapetglobal-9012
 
 The build normally runs `next build` on Vercel. Locally, if the build runs out of memory, set `$env:NODE_OPTIONS='--max-old-space-size=2048'` before `npm run build`.
 
-### Continuous deployment from GitHub (recommended once push works)
+### Continuous deployment from GitHub (recommended)
 
-Once the code is in `Cebener1/cha-web`, connect the repo to the Vercel project (Vercel Dashboard → cha-web → Settings → Git → Connect Git Repository, or `vercel git connect`). Every push to `main` will then deploy to production and pull requests will get preview URLs.
+The code is now pushed to `Cebener1/cha-web`. Connect the repo to the Vercel project (Vercel Dashboard → cha-web → Settings → Git → Connect Git Repository, or `vercel git connect`). Every push to `main` will then deploy to production and pull requests will get preview URLs.
 
 Alternatively, deploy from the Vercel dashboard or CLI after pulling from GitHub.
 
@@ -67,30 +67,24 @@ The Vercel CLI is signed in as **`boapetglobal-9012`**, whereas the email associ
 
 ## 4. GitHub status and how to push
 
-`G:\CHA\cha-web` is a local Git repository with branch `main`, remote `origin` set to `https://github.com/Cebener1/cha-web.git`, and two commits on `main` (the initial website/CMS release and the full school portal); the working tree is clean.
+`G:\CHA\cha-web` is a local Git repository with branch `main`, remote `origin` set to `https://github.com/Cebener1/cha-web.git`, and two commits on `main` (the initial website/CMS release and the full school portal). The working tree is clean and `main` is pushed to `origin/main`.
 
-**Current blocker:** all nine GitHub accounts authenticated on this machine (`cbners-dev`, `AyorBam`, `IamAYB-me`, `Mrviralmarx`, `MrStephen-collab`, `sheunfadey`, `boapetglobal`, `mrwrightorwrong`, `temmy-boop`) have only **READ** permission on `Cebener1/cha-web`. Pushing returns a 403. The repository is public and empty.
+GitHub CLI is currently signed in as **`Cebener1`** (owner, active) and the push succeeded. The other accounts authenticated on this machine (`cbners-dev`, `AyorBam`, `IamAYB-me`, `Mrviralmarx`, `MrStephen-collab`, `sheunfadey`, `boapetglobal`, `mrwrightorwrong`, `temmy-boop`) remain READ-only on this repository, so switch back to the owner account before pushing:
 
-To finish, do **one** of the following:
+```powershell
+gh auth switch -u Cebener1
+cd G:\CHA\cha-web
+git push
+```
 
-1. Sign in as the repo owner (`Cebener1`) or add a collaborator with write access, e.g. from the owner account: GitHub → repo → Settings → Collaborators → add the account you want to use with **Write** permission; then run:
-   ```powershell
-   gh auth switch -u <account-with-write>
-   cd G:\CHA\cha-web
-   git push -u origin main
-   ```
-2. Or create a new empty repository under an account that has push access (for example `boapetglobal/cha-web`) and:
-   ```powershell
-   cd G:\CHA\cha-web
-   git remote set-url origin https://github.com/<owner>/<repo>.git
-   git push -u origin main
-   ```
-3. Or push using the owner's credentials/SSH or a Personal Access Token with `repo` scope for the owner:
-   ```powershell
-   git push https://<owner>:<token>@github.com/Cebener1/cha-web.git main
-   ```
+If the repository ownership changes or you prefer a different remote, either grant a usable account **Write** access in GitHub → repo → Settings → Collaborators, or point `origin` at another repository and push:
 
-After pushing, connect the repository in Vercel if you want automatic deploys.
+```powershell
+git remote set-url origin https://github.com/<owner>/<repo>.git
+git push -u origin main
+```
+
+Vercel production is currently deployed from the local CLI, not from GitHub. Connect the repository in Vercel Dashboard → cha-web → Settings → Git (or run `vercel git connect`) to make pushes to `main` deploy automatically.
 
 ### Never commit
 
