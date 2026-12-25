@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Temporary illustrative campus grounds placeholder">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FC4FF"/><stop offset="0.6" stop-color="#EAF4FF"/><stop offset="1" stop-color="#B8E0A8"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g)"/>
+  <circle cx="640" cy="120" r="62" fill="#FFD65C"/>
+  <g fill="#FFFFFF" opacity="0.9">
+    <ellipse cx="180" cy="140" rx="70" ry="28"/>
+    <ellipse cx="230" cy="122" rx="54" ry="24"/>
+    <ellipse cx="430" cy="100" rx="60" ry="24"/>
+  </g>
+  <rect x="0" y="390" width="800" height="210" fill="#8FC77A"/>
+  <path d="M270 600c60-120 200-120 260 0z" fill="#E9DFC9"/>
+  <g transform="translate(280 220)">
+    <rect x="0" y="110" width="240" height="130" rx="20" fill="#FFFFFF"/>
+    <rect x="56" y="54" width="128" height="70" rx="16" fill="#EAF1FF"/>
+    <path d="M28 66L120 0l92 66" fill="#F5B400"/>
+    <rect x="104" y="180" width="36" height="60" rx="8" fill="#12308F"/>
+  </g>
+  <g fill="#2F7D3B">
+    <circle cx="140" cy="360" r="52"/><rect x="132" y="360" width="16" height="70" rx="8"/>
+    <circle cx="670" cy="350" r="58"/><rect x="662" y="350" width="16" height="80" rx="8"/>
+  </g>
+  <rect x="70" y="510" width="660" height="56" rx="28" fill="#04113B" opacity="0.72"/>
+  <text x="400" y="546" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">Temporary illustrative image — not an actual school photograph</text>
+</svg>

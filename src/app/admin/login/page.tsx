@@ -1,0 +1,82 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { ArrowLeft, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { LoginForm } from '@/components/admin/LoginForm';
+import { getSession } from '@/lib/auth';
+
+export const metadata: Metadata = {
+  title: 'Admin Login',
+  robots: { index: false, follow: false },
+};
+
+export const dynamic = 'force-dynamic';
+
+export default async function AdminLoginPage() {
+  const session = await getSession();
+  if (session) redirect('/admin');
+
+  return (
+    <div className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
+      <section className="relative hidden overflow-hidden bg-hero-glow p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.16)_1px,transparent_1px)] [background-size:28px_28px]" />
+        <div className="pointer-events-none absolute -right-20 top-24 h-80 w-80 rounded-full bg-brand-gold/20 blur-3xl" />
+        <div className="relative">
+          <Link href="/" className="inline-flex items-center gap-3">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-gold to-brand-orange font-heading text-sm font-extrabold text-brand-blueDark">
+              CHA
+            </span>
+            <span>
+              <span className="block font-heading text-base font-bold text-white">Creative Hands Academy</span>
+              <span className="text-xs uppercase tracking-[0.18em] text-brand-gold">Oye-Ekiti, Ekiti State</span>
+            </span>
+          </Link>
+        </div>
+        <div className="relative max-w-lg">
+          <span className="eyebrow bg-white/15 text-brand-gold">Website CMS</span>
+          <h1 className="mt-5 text-4xl font-extrabold leading-tight text-white">
+            Manage the Creative Hands Academy website with confidence.
+          </h1>
+          <p className="mt-4 text-base leading-8 text-blue-100/90">
+            Update school information, publish news, manage gallery photographs, review admission enquiries and keep
+            families informed — all from one secure dashboard.
+          </p>
+          <ul className="mt-8 space-y-3 text-sm text-blue-100/90">
+            {['Edit every page without touching code', 'Upload official photos and logo', 'Review admission enquiries securely', 'Role-based access for your team'].map((item) => (
+              <li key={item} className="flex items-center gap-2.5">
+                <CheckCircle2 className="h-4 w-4 text-brand-gold" /> {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="relative text-xs text-blue-100/60">© {new Date().getFullYear()} Creative Hands Academy.</p>
+      </section>
+
+      <section className="flex items-center justify-center bg-slate-50 px-5 py-12 sm:px-8">
+        <div className="w-full max-w-md">
+          <div className="mb-6 flex items-center justify-between lg:hidden">
+            <Link href="/" className="flex items-center gap-2.5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-blue font-heading text-xs font-extrabold text-white">
+                CHA
+              </span>
+              <span className="font-heading text-sm font-bold text-brand-ink">Creative Hands Academy</span>
+            </Link>
+          </div>
+          <div className="card p-7 sm:p-8">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-blueSoft text-brand-blue">
+              <ShieldCheck className="h-6 w-6" />
+            </span>
+            <h2 className="mt-4 text-2xl font-bold">Admin Sign In</h2>
+            <p className="mb-6 mt-1 text-sm text-brand-muted">
+              Welcome back. Sign in with your Creative Hands Academy staff account.
+            </p>
+            <LoginForm />
+          </div>
+          <Link href="/" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-blue transition hover:gap-3">
+            <ArrowLeft className="h-4 w-4" /> Back to website
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}

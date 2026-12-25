@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Temporary illustrative creative activities placeholder">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5B400"/><stop offset="1" stop-color="#F47B20"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g)"/>
+  <rect x="100" y="90" width="600" height="360" rx="34" fill="#FFFFFF"/>
+  <circle cx="260" cy="200" r="58" fill="#12308F"/>
+  <circle cx="380" cy="250" r="58" fill="#F47B20" opacity="0.9"/>
+  <circle cx="500" cy="190" r="58" fill="#F5B400"/>
+  <rect x="190" y="330" width="420" height="24" rx="12" fill="#D7E3FB"/>
+  <rect x="190" y="374" width="300" height="24" rx="12" fill="#E8EEFB"/>
+  <g transform="translate(560 340) rotate(18)">
+    <rect width="32" height="150" rx="12" fill="#12308F"/>
+    <path d="M0 150h32l-16 34z" fill="#FFE0BD"/>
+    <path d="M9 170h14l-7 14z" fill="#13203D"/>
+  </g>
+  <rect x="70" y="510" width="660" height="56" rx="28" fill="#04113B" opacity="0.72"/>
+  <text x="400" y="546" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">Temporary illustrative image — not an actual school photograph</text>
+</svg>

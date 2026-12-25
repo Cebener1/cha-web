@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Temporary illustrative classroom placeholder">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A1E5C"/><stop offset="1" stop-color="#12308F"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g)"/>
+  <rect x="90" y="70" width="620" height="300" rx="26" fill="#EAF1FF"/>
+  <rect x="110" y="90" width="580" height="260" rx="18" fill="#FFFFFF"/>
+  <g stroke="#12308F" stroke-width="10" stroke-linecap="round" opacity="0.8">
+    <path d="M160 160h190"/><path d="M160 210h300"/><path d="M160 260h230"/>
+  </g>
+  <circle cx="560" cy="180" r="52" fill="#F5B400"/>
+  <path d="M530 180l20 20 40-44" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#F47B20">
+    <rect x="120" y="420" width="160" height="28" rx="14"/>
+    <rect x="330" y="420" width="160" height="28" rx="14"/>
+    <rect x="540" y="420" width="140" height="28" rx="14"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.85">
+    <rect x="140" y="448" width="16" height="80" rx="8"/>
+    <rect x="244" y="448" width="16" height="80" rx="8"/>
+    <rect x="350" y="448" width="16" height="80" rx="8"/>
+    <rect x="454" y="448" width="16" height="80" rx="8"/>
+    <rect x="560" y="448" width="16" height="80" rx="8"/>
+    <rect x="644" y="448" width="16" height="80" rx="8"/>
+  </g>
+  <rect x="70" y="510" width="660" height="56" rx="28" fill="#04113B" opacity="0.72"/>
+  <text x="400" y="546" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">Temporary illustrative image — not an actual school photograph</text>
+</svg>
