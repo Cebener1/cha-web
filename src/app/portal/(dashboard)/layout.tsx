@@ -9,7 +9,7 @@ export default async function PortalDashboardLayout({ children }: { children: Re
   const division = await getDivisionContext(profile);
   return (
     <PortalShell
-      profile={{ full_name: profile.full_name, email: profile.email, role: profile.role }}
+      profile={{ full_name: profile.full_name, email: profile.email, role: profile.role, avatar_url: profile.avatar_url ?? null }}
       division={division.active}
       canSwitchDivision={division.canSwitch}
     >

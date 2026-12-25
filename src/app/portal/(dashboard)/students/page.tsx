@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { GraduationCap, Search, Trash2, UserPlus, Users } from 'lucide-react';
-import { PortalPageHeader, Panel, Field, Badge, EmptyState, StatCard } from '@/components/portal/ui';
+import { ArrowRight, GraduationCap, Search, Trash2, UserPlus, Users } from 'lucide-react';
+import { PortalPageHeader, Panel, Field, Badge, EmptyState, StatCard, Notice } from '@/components/portal/ui';
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage } from '@/lib/portal/access';
@@ -12,10 +12,12 @@ import {
   deleteStudentAction,
   linkGuardianAction,
   linkStudentLoginAction,
+  promoteStudentsAction,
   unlinkGuardianAction,
   unlinkStudentLoginAction,
   updateStudentAction,
 } from '@/actions/portal/students';
+import { nextSessionLabel, promotionTarget } from '@/lib/portal/promotion';
 import type { PortalProfile, PortalStudent, StudentGuardian } from '@/lib/portal/types';
 
 export const dynamic = 'force-dynamic';
@@ -121,13 +123,26 @@ export default async function StudentsPage({
   if (classFilter) query = query.eq('class_name', classFilter);
   if (statusFilter && Object.keys(STUDENT_STATUS_LABELS).includes(statusFilter)) query = query.eq('status', statusFilter);
 
-  const [studentsRes, linksRes, parentsRes, studentAccountsRes] = await Promise.all([
+  const [
+    studentsRes,
+    linksRes,
+    parentsRes,
+    studentAccountsRes,
+    activeStudentsRes,
+  ] = await Promise.all([
     query,
     canEdit ? supabase.from('student_guardians').select('*') : Promise.resolve({ data: [] }),
     canEdit ? supabase.from('profiles').select('id, full_name, email, role').eq('role', 'parent').order('full_name', { ascending: true }) : Promise.resolve({ data: [] }),
     canEdit ? supabase.from('profiles').select('id, full_name, email, role').eq('role', 'student').order('full_name', { ascending: true }) : Promise.resolve({ data: [] }),
+    canEdit ? supabase.from('students').select('*').eq('status', 'active').order('class_name', { ascending: true }).order('surname', { ascending: true }) : Promise.resolve({ data: [] }),
   ]);
   const students = (studentsRes.data ?? []) as PortalStudent[];
+  const activeStudents = (activeStudentsRes.data ?? []) as PortalStudent[];
+  const promotable = activeStudents
+    .map((student) => ({ student, target: promotionTarget(student.class_name) }))
+    .filter((entry) => entry.target && entry.target.fromDivision === entry.student.division);
+  const notPromotable = activeStudents.length - promotable.length;
+  const suggestedSession = nextSessionLabel(settings.current_session);
   const links = (linksRes.data ?? []) as StudentGuardian[];
   const parents = (parentsRes.data ?? []) as PortalProfile[];
   const studentAccounts = (studentAccountsRes.data ?? []) as PortalProfile[];
@@ -186,6 +201,114 @@ export default async function StudentsPage({
         </details>
       ) : null}
 
+      {canEdit ? (
+        <details className="group/promo mb-6 rounded-2xl border border-brand-blue/15 bg-gradient-to-br from-brand-blueSoft/50 via-white to-white shadow-sm">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 sm:px-5 [&::-webkit-details-marker]:hidden">
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-blue text-white">
+                <GraduationCap className="h-4 w-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-heading text-sm font-bold text-slate-900">Promote students to the next class</span>
+                <span className="mt-0.5 block text-[11px] leading-5 text-slate-500">
+                  End-of-session promotion. Primary 6 moves into JSS 1; SS 3 is marked Graduated. One promotion per student per session.
+                </span>
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-2">
+              <Badge tone="blue">{promotable.length} eligible</Badge>
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-slate-500 ring-1 ring-slate-200 transition group-open/promo:rotate-180 group-open/promo:text-brand-blue">
+                <ArrowRight className="h-4 w-4" />
+              </span>
+            </span>
+          </summary>
+          <div className="border-t border-brand-blue/10 p-4 sm:p-5">
+            {promotable.length === 0 ? (
+              <Notice tone="amber">
+                No active student is in a class on the promotion progression for this section. Add classes such as Nursery 1, Primary 1, JSS 1 or SS 1 to their records first.
+              </Notice>
+            ) : (
+              <ActionForm
+                action={promoteStudentsAction}
+                submitLabel="Promote selected students"
+                confirmText="Promote the selected students into the target session? Each selected student moves one class up and their promotion history is recorded. This cannot be undone from this form."
+              >
+                <div className="grid gap-3 sm:grid-cols-[220px_1fr] sm:items-end">
+                  <Field
+                    label="Promote into session *"
+                    htmlFor="promotion-target-session"
+                    hint={settings.current_session ? `Current session is ${settings.current_session}.` : 'One promotion per student per session is enforced.'}
+                  >
+                    <input
+                      id="promotion-target-session"
+                      name="target_session"
+                      required
+                      maxLength={80}
+                      defaultValue={suggestedSession || ''}
+                      placeholder="e.g. 2027/2028"
+                      pattern="\d{4}/\d{4}"
+                      className="admin-input font-semibold"
+                    />
+                  </Field>
+                  <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[11px] leading-5 text-slate-500">
+                    <span className="font-semibold text-slate-700">Progression:</span> Nursery 1 → Nursery 2 → Primary 1 → … → Primary 6 → JSS 1 → JSS 2 → JSS 3 → SS 1 → SS 2 → SS 3 → Graduated.
+                    {notPromotable > 0 ? <> {notPromotable} active student{notPromotable === 1 ? ' is' : 's are'} not on the progression and will be skipped.</> : null}
+                  </div>
+                </div>
+
+                <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                  <table className="w-full min-w-[640px] text-left text-xs">
+                    <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      <tr>
+                        <th className="w-10 px-3 py-2.5">
+                          <span className="sr-only">Select</span>
+                        </th>
+                        <th className="px-3 py-2.5">Student</th>
+                        <th className="px-3 py-2.5">Current class</th>
+                        <th className="px-3 py-2.5">Promotes to</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {promotable.map(({ student, target }) => (
+                        <tr key={student.id} className="transition hover:bg-brand-blueSoft/30">
+                          <td className="px-3 py-2.5">
+                            <input
+                              type="checkbox"
+                              name="student_ids"
+                              value={student.id}
+                              aria-label={`Select ${fullName(student)}`}
+                              className="h-4 w-4 accent-brand-blue"
+                            />
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <span className="block font-semibold text-slate-800">{fullName(student)}</span>
+                            <span className="block font-mono text-[10px] text-slate-400">{student.admission_no}</span>
+                          </td>
+                          <td className="px-3 py-2.5 text-slate-600">{student.class_name}</td>
+                          <td className="px-3 py-2.5">
+                            {target!.outcome === 'Graduated' ? (
+                              <Badge tone="gold">Graduated</Badge>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+                                {target!.toClass}
+                                {target!.toDivision !== target!.fromDivision ? <Badge tone="blue">High School</Badge> : null}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="mt-2 text-[11px] leading-5 text-slate-500">
+                  Nothing changes until you submit. Students already promoted for the target session, or who are not active, are skipped safely.
+                </p>
+              </ActionForm>
+            )}
+          </div>
+        </details>
+      ) : null}
+
       {students.length === 0 ? (
         <Panel>
           <EmptyState icon={<GraduationCap className="h-5 w-5" />} title="No students found" description={q || classFilter || statusFilter ? 'Try clearing the filters or searching for a different name.' : canEdit ? 'Enrol your first student using the form above.' : 'No student records are available yet.'} />
@@ -194,6 +317,8 @@ export default async function StudentsPage({
         <div className="space-y-4">
           {students.map((student) => {
             const studentLinks = links.filter((l) => l.student_id === student.id);
+            const history = Array.isArray(student.promotion_history) ? student.promotion_history : [];
+            const lastHistory = history.length > 0 ? history[history.length - 1] : null;
             return (
               <article key={student.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -207,6 +332,14 @@ export default async function StudentsPage({
                     <p className="mt-1 text-xs text-slate-500">
                       Guardian: {student.guardian_name || '—'}{student.guardian_phone ? ` · ${student.guardian_phone}` : ''}{student.guardian_email ? ` · ${student.guardian_email}` : ''}
                     </p>
+                    {lastHistory ? (
+                      <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                        <GraduationCap className="h-3.5 w-3.5" />
+                        {lastHistory.outcome === 'Graduated'
+                          ? `Graduated (${lastHistory.session})`
+                          : `Promoted ${lastHistory.fromClass} → ${lastHistory.toClass} (${lastHistory.session})`}
+                      </p>
+                    ) : null}
                     {studentLinks.length > 0 || student.profile_id ? (
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Portal accounts:</span>

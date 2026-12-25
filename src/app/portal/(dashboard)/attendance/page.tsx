@@ -221,7 +221,7 @@ export default async function AttendancePage({
         </Panel>
       )}
 
-      <Panel title="Recent attendance records" description="Latest 40 entries recorded across the school." className="mt-6">
+      <Panel title="Recent attendance records" description="Latest 40 entries recorded across the school." className="mt-6" collapsible>
         {recent.length === 0 ? (
           <p className="text-sm text-slate-500">No attendance has been recorded yet. Mark your first register above.</p>
         ) : (

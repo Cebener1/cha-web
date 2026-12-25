@@ -53,27 +53,41 @@
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold/40 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply relative isolate inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-gold/40 disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.97];
+  }
+
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 28%, rgba(255, 255, 255, 0.34) 48%, transparent 64%);
+    transform: translateX(-135%);
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn:hover::after {
+    transform: translateX(135%);
   }
 
   .btn-primary {
-    @apply btn bg-brand-blue text-white shadow-soft hover:-translate-y-0.5 hover:bg-brand-blueDark;
+    @apply btn bg-gradient-to-r from-brand-blue to-brand-blueMid text-white shadow-soft hover:-translate-y-0.5 hover:from-brand-blueDark hover:to-brand-blue hover:shadow-card;
   }
 
   .btn-gold {
-    @apply btn bg-brand-gold text-brand-blueDark shadow-gold hover:-translate-y-0.5 hover:bg-[#ffc21f];
+    @apply btn bg-gradient-to-r from-brand-gold to-[#ffc83d] text-brand-blueDark shadow-gold hover:-translate-y-0.5 hover:from-[#ffc21f] hover:to-brand-gold hover:shadow-[0_18px_38px_-14px_rgba(245,180,0,0.7)];
   }
 
   .btn-outline {
-    @apply btn border-2 border-brand-blue/20 bg-white text-brand-blue hover:border-brand-blue hover:bg-brand-blueSoft;
+    @apply btn border-2 border-brand-blue/20 bg-white text-brand-blue hover:-translate-y-0.5 hover:border-brand-blue hover:bg-brand-blueSoft hover:shadow-soft;
   }
 
   .btn-ghost-light {
-    @apply btn border border-white/30 bg-white/10 text-white backdrop-blur hover:bg-white/20;
+    @apply btn border border-white/30 bg-white/10 text-white backdrop-blur hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/20;
   }
 
   .btn-danger {
-    @apply btn bg-red-600 text-white hover:bg-red-700;
+    @apply btn bg-red-600 text-white hover:-translate-y-0.5 hover:bg-red-700 hover:shadow-[0_14px_30px_-14px_rgba(220,38,38,0.7)];
   }
 
   .btn-sm {
@@ -376,12 +390,109 @@
 .dark .text-orange-700 { color: #fdba74; }
 .dark .text-teal-700 { color: #5eead4; }
 
-/* Respect reduced-motion for hover transforms and the sheen sweep. */
-@media (prefers-reduced-motion: reduce) {
-  .card:hover, .admin-card:hover, .hover-lift:hover, .press:active {
+/* ==========================================================================
+   UI/UX polish: disclosures, page transitions, image zoom, mobile nav
+   ========================================================================== */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.page-enter {
+  animation: cha-fade 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.img-zoom {
+  overflow: hidden;
+}
+.img-zoom img {
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+}
+.img-zoom:hover img {
+  transform: scale(1.06);
+}
+
+.side-link {
+  position: relative;
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease, padding-left 0.25s ease;
+}
+.side-link:hover {
+  transform: translateX(2px);
+}
+
+.mobile-safe-bottom {
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.tap-highlight-none {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dark .bg-white\/50,
+.dark .bg-white\/60,
+.dark .bg-white\/70 {
+  background-color: rgba(13, 26, 58, 0.72);
+}
+.dark .bg-slate-50\/60,
+.dark .bg-slate-50\/70,
+.dark .bg-slate-50\/80 {
+  background-color: rgba(8, 18, 38, 0.72);
+}
+.dark .bg-brand-blueSoft\/40,
+.dark .bg-brand-blueSoft\/50,
+.dark .bg-brand-blueSoft\/60,
+.dark .bg-brand-blueSoft\/70 {
+  background-color: rgba(29, 70, 184, 0.2);
+}
+.dark .bg-brand-goldSoft\/50,
+.dark .bg-brand-goldSoft\/60 {
+  background-color: rgba(245, 180, 0, 0.12);
+}
+.dark .ring-slate-200\/70 {
+  --tw-ring-color: rgba(148, 163, 184, 0.22);
+}
+
+@keyframes cha-fade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
     transform: none;
   }
-  .card-sheen::after { display: none; }
+}
+
+@keyframes cha-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.float-soft {
+  animation: cha-float 6s ease-in-out infinite;
+}
+
+/* Touch devices should not get sticky hover transforms. */
+@media (hover: none) {
+  .card:hover,
+  .admin-card:hover,
+  .hover-lift:hover {
+    transform: none;
+  }
+}
+
+/* Respect reduced-motion for hover transforms, sheen sweeps and animations. */
+@media (prefers-reduced-motion: reduce) {
+  .card:hover, .admin-card:hover, .hover-lift:hover, .press:active, .btn:active {
+    transform: none;
+  }
+  .card-sheen::after,
+  .btn::after { display: none; }
   .stagger-in > * { animation: none; }
-  .banner-grad { animation: none; }
+  .banner-grad,
+  .page-enter,
+  .float-soft { animation: none; }
+  .img-zoom:hover img { transform: none; }
 }

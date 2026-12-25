@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Menu, Phone, X } from 'lucide-react';
+import { ArrowUpRight, LogIn, Menu, Phone, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import type { SiteSettings } from '@/lib/types';
@@ -62,6 +62,9 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
               </a>
             ) : null}
             {settings.phone_secondary ? <span className="text-blue-100">{settings.phone_secondary}</span> : null}
+            <Link href="/portal/login" className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-semibold text-white transition hover:border-brand-gold hover:bg-brand-gold hover:text-brand-blueDark">
+              <LogIn className="h-3.5 w-3.5" /> Portal login
+            </Link>
           </div>
         </div>
       </div>
@@ -107,6 +110,9 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          <Link href="/portal/login" className="btn-outline btn-sm hidden md:inline-flex">
+            <LogIn className="h-3.5 w-3.5" /> Portal
+          </Link>
           <Link href="/admissions#enquiry" className="btn-gold btn-sm hidden sm:inline-flex">
             Enquire <ArrowUpRight className="h-4 w-4" />
           </Link>
@@ -172,7 +178,10 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
                     </a>
                   ) : null}
                 </div>
-                <Link href="/admissions#enquiry" onClick={() => setOpen(false)} className="btn-gold mt-2 w-full">
+                <Link href="/portal/login" onClick={() => setOpen(false)} className="btn-primary w-full">
+                  <LogIn className="h-4 w-4" /> School Portal login
+                </Link>
+                <Link href="/admissions#enquiry" onClick={() => setOpen(false)} className="btn-gold w-full">
                   Apply for Admission
                 </Link>
               </div>

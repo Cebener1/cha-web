@@ -7,7 +7,7 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
   const { profile } = await requireStaff();
   return (
     <AdminShell
-      profile={{ full_name: profile.full_name, email: profile.email, role: profile.role }}
+      profile={{ full_name: profile.full_name, email: profile.email, role: profile.role, avatar_url: profile.avatar_url ?? null }}
     >
       {children}
     </AdminShell>

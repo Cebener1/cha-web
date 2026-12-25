@@ -98,7 +98,7 @@ function ProgressDetail({ data }: { data: StudentProgress }) {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Panel title="Published results" description="Subject averages from the most recent published term results.">
+        <Panel title="Published results" description="Subject averages from the most recent published term results." collapsible>
           {trend.length === 0 ? (
             <p className="text-sm text-slate-500">No term results have been published yet.</p>
           ) : (
@@ -123,7 +123,7 @@ function ProgressDetail({ data }: { data: StudentProgress }) {
           )}
         </Panel>
 
-        <Panel title="Recent activity" description="Latest points entries and assignments for this student.">
+        <Panel title="Recent activity" description="Latest points entries and assignments for this student." collapsible>
           <ul className="space-y-2">
             {data.gradedAssignments.slice(0, 4).map((submission) => (
               <li key={submission.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs">
@@ -289,7 +289,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
         </div>
       ) : null}
 
-      <Panel title="All students" description="Select View to open a student's detailed progress profile.">
+      <Panel title="All students" description="Select View to open a student's detailed progress profile." collapsible>
         {rows.length === 0 ? (
           <EmptyState icon={<BarChart3 className="h-5 w-5" />} title="No students yet" description="Enrol students to start tracking progress." />
         ) : (

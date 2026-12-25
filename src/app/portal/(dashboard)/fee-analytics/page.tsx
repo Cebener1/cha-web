@@ -61,7 +61,7 @@ export default async function FeeAnalyticsPage() {
       {categories.filter((c) => c.is_active).length === 0 ? <div className="mb-6"><Notice tone="amber">No active fee categories are configured, so billed totals are zero. Add fee categories to see meaningful analytics.</Notice></div> : null}
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <Panel title="Collection by class" description="Active students grouped by their current class.">
+        <Panel title="Collection by class" description="Active students grouped by their current class." collapsible>
           {classRows.length === 0 ? <p className="text-sm text-slate-500">No active students yet.</p> : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-left text-xs">
@@ -85,7 +85,7 @@ export default async function FeeAnalyticsPage() {
           )}
         </Panel>
 
-        <Panel title="Collection by fee category" description="Billed = applicable active students × fee amount. Paid shows payments tagged to each category.">
+        <Panel collapsible title="Collection by fee category" description="Billed = applicable active students × fee amount. Paid shows payments tagged to each category.">
           {categoryRows.length === 0 ? <p className="text-sm text-slate-500">No fee categories yet.</p> : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[600px] text-left text-xs">
@@ -110,7 +110,7 @@ export default async function FeeAnalyticsPage() {
           )}
         </Panel>
 
-        <Panel title="Payments by method" description="Confirmed payments only. Pending and failed online transactions are excluded from collected totals.">
+        <Panel title="Payments by method" description="Confirmed payments only. Pending and failed online transactions are excluded from collected totals." collapsible>
           <div className="space-y-3">
             {methodRows.map((row) => {
               const totalCompleted = methodRows.reduce((sum, r) => sum + r.total, 0);
@@ -129,7 +129,7 @@ export default async function FeeAnalyticsPage() {
           <p className="mt-4 text-[11px] text-slate-500">Pending online payments: {pendingCount} · Failed online payments: {failedCount}</p>
         </Panel>
 
-        <Panel title="Largest outstanding balances" description="Active students with the highest unpaid balances.">
+        <Panel title="Largest outstanding balances" description="Active students with the highest unpaid balances." collapsible>
           {topDebtors.length === 0 ? <p className="text-sm text-slate-500">No outstanding balances among active students.</p> : (
             <div className="space-y-2">
               {topDebtors.map(({ student, summary }) => (

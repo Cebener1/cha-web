@@ -37,7 +37,8 @@ export type PortalFeature =
   | 'character'
   | 'progress'
   | 'tutor'
-  | 'academics';
+  | 'academics'
+  | 'owner';
 
 export type PortalNavItem = {
   href: string;
@@ -106,9 +107,10 @@ const ALL_FEATURES: PortalFeature[] = [
   'progress',
   'tutor',
   'academics',
+  'owner',
 ];
 
-const SCHOOL_ADMIN_FEATURES = ALL_FEATURES.filter((f) => f !== 'payment-settings');
+const SCHOOL_ADMIN_FEATURES = ALL_FEATURES.filter((f) => f !== 'payment-settings' && f !== 'owner');
 
 const REGISTRAR_FEATURES: PortalFeature[] = [
   'dashboard',
@@ -210,7 +212,7 @@ export function canAccessFeature(role: string | null | undefined, feature: Porta
 export function canManage(role: string | null | undefined, feature: PortalFeature): boolean {
   if (!isPortalRole(role)) return false;
   if (role === 'super_admin') return true;
-  if (role === 'school_admin') return feature !== 'payment-settings';
+  if (role === 'school_admin') return feature !== 'payment-settings' && feature !== 'owner';
   switch (feature) {
     case 'admissions':
     case 'messages':
@@ -273,6 +275,7 @@ export const PORTAL_NAV: PortalNavItem[] = [
 
   { href: '/portal/messages', label: 'Contact messages', icon: 'mail', feature: 'messages', group: 'Administration' },
   { href: '/portal/team', label: 'Team & accounts', icon: 'users', feature: 'team', group: 'Administration' },
+  { href: '/portal/owner', label: 'Owner console', icon: 'building-2', feature: 'owner', group: 'Administration' },
   { href: '/portal/profile', label: 'My profile', icon: 'user-round', feature: 'profile', group: 'Account' },
 ];
 

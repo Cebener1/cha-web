@@ -49,6 +49,16 @@ export const ROLE_LABELS: Record<string, string> = {
   student: 'Student',
 };
 
+export const ADMIN_NAV_GROUPS = ['Website', 'Communications', 'Administration'] as const;
+export type AdminNavGroup = (typeof ADMIN_NAV_GROUPS)[number];
+
+/** Group used by the collapsible Admin CMS sidebar. Dashboard is pinned separately. */
+export function adminNavGroup(href: string): AdminNavGroup {
+  if (href === '/admin/enquiries' || href === '/admin/messages') return 'Communications';
+  if (href === '/admin/settings' || href === '/admin/users') return 'Administration';
+  return 'Website';
+}
+
 export const ADMIN_NAV = [
   { href: '/admin', label: 'Dashboard', icon: 'layout-dashboard', minRole: 'content_editor' },
   { href: '/admin/pages/home', label: 'Website pages', icon: 'file-text', minRole: 'content_editor' },

@@ -15,7 +15,7 @@ The Creative Hands Academy **School Portal** lives at `/portal` and shares the S
 
 | Role | Purpose |
 | --- | --- |
-| `super_admin` | Existing CMS Super Administrator. Full access to the CMS and every portal area, including **Payment settings**, **Team & accounts**, **Academic settings** |
+| `super_admin` | Existing CMS Super Administrator. Full access to the CMS and every portal area, including **Owner console**, **Payment settings**, **Team & accounts**, **Academic settings** |
 | `school_admin` | Runs the school portal: everything except **Payment settings** (Paystack keys are Super Admin only) |
 | `registrar` | Admissions, student records, results, progress, announcements, contact messages, fee categories (view), fee analytics |
 | `accountant` | Fees & payments, fee categories, fee analytics, students (view), announcements |
@@ -51,6 +51,7 @@ The Creative Hands Academy **School Portal** lives at `/portal` and shares the S
 | Fee categories | yes | yes | view | yes | - | - | - |
 | Fee analytics | yes | yes | yes | yes | - | - | - |
 | Payment settings | yes | - | - | - | - | - | - |
+| Owner console (`/portal/owner`) | yes | - | - | - | - | - | - |
 | Contact messages | yes | yes | yes | - | - | - | - |
 | Team & accounts | yes | yes | - | - | - | - | - |
 | My profile | yes | yes | yes | yes | yes | yes | yes |
@@ -132,6 +133,7 @@ Student records live in **Students** (`/portal/students`, managed by the registr
 ### Students and admissions
 
 - **Students** (`/portal/students`): search/filter students, add or edit records, update status (`active`, `graduated`, `transferred`, `withdrawn`, `suspended`), manage guardian links and linked login accounts, view a student summary. Teachers, accountants and other non-registrar roles have read-only access where the matrix allows.
+- **Promotion to the next class** (from `/portal/students`, super admin / school admin / registrar): open the collapsible **Promote students to the next class** panel, confirm the target session (defaults to the next academic session), tick the active students and submit. The server function derives the destination from the class progression (`Nursery 1 ? Nursery 2 ? Primary 1 ? Primary 6 ? JSS 1 ? JSS 2 ? JSS 3 ? SS 1 ? SS 2 ? SS 3 ? Graduated`). Primary 6 moves into the High School section; SS 3 is marked `graduated` with a graduation date and keeps its records. Section-scoped staff can only promote pupils currently in their own section; the same pupil can only be promoted once per session; pupils not on the progression or not active are skipped and reported. Each student card shows the latest promotion entry from `promotion_history`.
 - **Admissions** (`/portal/admissions`): work the admission enquiry inbox submitted from the public website: status workflow, view enquiry details, contact by email/phone, delete. Website admins/super admins also see these in the CMS.
 - **Contact messages** (`/portal/messages`): public contact-form messages for registrars, school admins and super admins; status workflow (new, read, replied, closed), reply by email, delete.
 
@@ -144,7 +146,7 @@ Student records live in **Students** (`/portal/students`, managed by the registr
 
 ### Learning
 
-- **Learning materials** (`/portal/lms`): publish files/links/text notes per class/subject; families see published materials for their children's classes only.
+- **Learning materials** (`/portal/lms`): staff publish notes, videos, practice tests, quizzes, CBT resources and assignments per class/subject with an optional link and/or uploaded file (PDF, Word, PowerPoint, Excel, text, JPG/PNG/WebP up to 10 MB; uploads are validated server-side and written to the public `media` bucket under `learning/` with the service role). The page has type tabs with counts, search and class filter, collapsible create/edit forms and modern cards. Families only see published materials for their linked children's classes plus all-class materials, and never see drafts.
 - **Assignments** (`/portal/assignments` and `/portal/assignments/[id]`): teachers create assignments (instructions, subject, class, due date, points, optional external file link and objective/short-answer/essay questions). Students submit from their own account; families see the published assignment and, for students, the submit form when open. Teachers review submissions and enter scores/feedback. Auto-marking applies to objective questions; the page allows students to resubmit and replace answers before the deadline.
 - **Weekly quizzes** (`/portal/quizzes`, `/portal/quizzes/[id]`) and **CBT tests** (`/portal/cbt`, `/portal/cbt/[id]`): share the same assessment engine (`src/components/portal/AssessmentViews.tsx`).
   - Teachers/admins manage the question paper, duration, pass mark, attempts allowed, open/close window and publish state.
@@ -176,8 +178,9 @@ Student records live in **Students** (`/portal/students`, managed by the registr
 ### Administration and account
 
 - **Announcements** (`/portal/announcements`): school administrators, super administrators, registrars and teachers can publish notice drafts/scheduled posts by audience (Everyone, Parents, Students, Staff) and optional class filter; all portal roles can read announcements relevant to them (families see published notices for Everyone or their role and class only). Staff with permission can edit/delete.
-- **Team & accounts** (`/portal/team`): list/search portal users, create accounts, change role/name/phone/title, reset temporary password, activate/deactivate, delete. `school_admin` and `super_admin` only.
-- **My profile** (`/portal/profile`): view own details and change password.
+- **Team & accounts** (`/portal/team`): list/search portal users, filter by group (Staff, Parents, Students), create accounts, change role/name/phone/title, reset temporary password, activate/deactivate, delete. `school_admin` and `super_admin` only. Super admins also get a link to Website CMS accounts (`/admin/users`).
+- **Software Owner console** (`/portal/owner`, Super Administrator only): platform overview (tenants, active subscriptions, MRR, invoices collected/outstanding, active students); school tenant registry (name, short name, sections, contact/admin details, plan Basic/Starter/Premium/Professional, subscription status Active/Trial/Past due/Suspended, monthly fee, Paystack mode flag, next renewal, active and maintenance flags); per-tenant feature overrides (follow plan / enabled / disabled) across 24 portal features; subscription invoices (record, mark Paid/Pending, delete); platform support/billing-mode settings and notice; and the most recent owner audit entries. The tables live in Supabase with RLS restricted to `super_admin`, server actions use `requirePortalSuperAdminAction` + service role, and no payment secret is stored in the console. Plan-level feature suggestions are guidance in `src/lib/portal/platform.ts`; overrides and subscription status are recorded for rollout/billing control rather than enforced at runtime against school features yet.
+- **My profile** (`/portal/profile`): view own details and summary, upload/remove a profile photo (JPG/PNG/WebP/GIF up to 2 MB, stored under `avatars/` in the `media` bucket with the service role after session validation), and change password in collapsible security panels. The avatar appears in the portal/admin header and team lists.
 
 ---
 
@@ -233,10 +236,14 @@ Migrations added for the portal (applied to `lwoibrgpzkxqcdadhinw`):
 - `supabase/migrations/20261225010500_portal_divisions.sql` - adds `division` (`nursery_primary` | `high_school` | `all`) to profiles and division-aware content/portal tables, `my_division()` / `can_access_division(text)` helpers, `enforce_division_scope()` write triggers and `guard_profile_division()`; adds `school_motto` and `academic_year_label` to `portal_settings`.
 - `supabase/migrations/20261225010600_portal_records_division.sql` - adds `division` to `term_results`, `attendance_records` and `competition_scores` with backfill and write triggers.
 - `supabase/migrations/20261225010700_portal_subject_names.sql` - unique constraint on `subjects` becomes `(name, code)` so the same subject name can be offered in both sections.
+- `supabase/migrations/20261225010800_portal_promotion_engine.sql` - adds `promotion_history jsonb`, `last_promoted_session`, `last_promotion_at` and `graduated_at` to `students`, and the `promote_students(p_student_ids uuid[], p_target_session text)` function (authenticated execute only; checks role `super_admin`/`school_admin`/`registrar`, checks each pupil's section against the caller's section, validates the session format, normalises class spellings such as `SSS 1`/`SS 1`/`KG`, derives the next class, skips ineligible pupils, updates atomically and returns `{ok, session, updated, skipped}`).
+- `supabase/migrations/20261225010900_portal_owner_console.sql` - creates `platform_schools`, `platform_invoices`, `platform_school_features`, `platform_audit` and `platform_settings`, seeds the Creative Hands Academy tenant and owner settings row, adds `updated_at` triggers and `super_admin`-only RLS on every table.
 
 Portal tables:
 
-`portal_settings`, `classes`, `subjects`, `students`, `student_guardians`, `fee_categories`, `payments`, `learning_materials`, `assignments`, `assignment_submissions`, `assessments` (kind `quiz`/`cbt`), `assessment_attempts`, `term_results`, `attendance_records`, `timetable_slots`, `portal_announcements`, `library_items`, `library_loans`, `reading_resources`, `reading_submissions`, `point_entries`, `badges`, `student_badges`, `rewards`, `reward_redemptions`, `competitions`, `competition_scores`, `character_challenges`, `character_entries`, `character_nominations`, `tutor_usage`, `payment_settings`.
+`portal_settings`, `classes`, `subjects`, `students` (including `promotion_history`, `last_promoted_session`, `last_promotion_at`, `graduated_at`), `student_guardians`, `fee_categories`, `payments`, `learning_materials`, `assignments`, `assignment_submissions`, `assessments` (kind `quiz`/`cbt`), `assessment_attempts`, `term_results`, `attendance_records`, `timetable_slots`, `portal_announcements`, `library_items`, `library_loans`, `reading_resources`, `reading_submissions`, `point_entries`, `badges`, `student_badges`, `rewards`, `reward_redemptions`, `competitions`, `competition_scores`, `character_challenges`, `character_entries`, `character_nominations`, `tutor_usage`, `payment_settings`.
+
+Software Owner console tables (Super Administrator only): `platform_schools`, `platform_invoices`, `platform_school_features`, `platform_audit`, `platform_settings`.
 
 Security summary:
 

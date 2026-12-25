@@ -13,6 +13,22 @@ import type { Assessment, Assignment, LearningQuestion } from '@/lib/portal/type
 const MATERIAL_TYPES = ['note', 'video', 'assignment', 'quiz', 'practice_test', 'cbt'];
 const QUESTION_TYPES = ['multiple_choice', 'true_false', 'fill_gap', 'short_answer', 'calculation', 'essay'];
 
+/** Accepted learning resource attachments (uploaded server-side to the media bucket). */
+const LEARNING_FILE_TYPES: Record<string, string> = {
+  'application/pdf': 'pdf',
+  'application/msword': 'doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'application/vnd.ms-powerpoint': 'ppt',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
+  'application/vnd.ms-excel': 'xls',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+  'text/plain': 'txt',
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+const MAX_LEARNING_FILE_BYTES = 10 * 1024 * 1024;
+
 function friendly(error: { code?: string; message?: string } | null, fallback: string) {
   if (!error) return fallback;
   if (error.code === '23505') return 'This record already exists.';
@@ -54,10 +70,38 @@ export async function saveLearningMaterialAction(_prev: ActionState, fd: FormDat
   const id = optionalStr(fd, 'id');
   const title = str(fd, 'title');
   const material_type = str(fd, 'material_type');
-  const link = optionalStr(fd, 'link');
+  let link = optionalStr(fd, 'link');
   if (title.length < 2 || title.length > 180) return { ok: false, message: 'Enter a title (2–180 characters).' };
   if (!MATERIAL_TYPES.includes(material_type)) return { ok: false, message: 'Select a valid material type.' };
   if (link && !safeLink(link)) return { ok: false, message: 'Links must start with http://, https:// or /.' };
+
+  // Optional file attachment: validated here, then written with the service
+  // role (staff signed in through the portal cannot write to the shared media
+  // bucket directly under the hardened storage policies).
+  const resourceFile = fd.get('resource_file');
+  if (resourceFile instanceof File && resourceFile.size > 0) {
+    const ext = LEARNING_FILE_TYPES[resourceFile.type];
+    if (!ext) return { ok: false, message: 'Attach a PDF, Word, PowerPoint, Excel, text or image file.' };
+    if (resourceFile.size > MAX_LEARNING_FILE_BYTES) return { ok: false, message: 'Attachment is too large. Maximum size is 10 MB.' };
+    try {
+      const bytes = new Uint8Array(await resourceFile.arrayBuffer());
+      const admin = createAdminClient();
+      const path = `learning/${session.user.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { data: uploaded, error: uploadError } = await admin.storage.from('media').upload(path, bytes, {
+        contentType: resourceFile.type,
+        cacheControl: '31536000',
+        upsert: false,
+      });
+      if (uploadError || !uploaded) {
+        console.error('saveLearningMaterialAction upload failed:', uploadError?.message);
+        return { ok: false, message: 'Could not upload the attachment. Please try again or paste a resource link instead.' };
+      }
+      link = admin.storage.from('media').getPublicUrl(uploaded.path).data.publicUrl;
+    } catch (uploadException) {
+      console.error('saveLearningMaterialAction upload exception:', uploadException);
+      return { ok: false, message: 'Could not upload the attachment. Please try a smaller file or paste a resource link.' };
+    }
+  }
 
   const payload = {
     title,

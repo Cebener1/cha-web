@@ -26,8 +26,24 @@ export interface PortalStudent {
   status: StudentStatus;
   profile_id: string | null;
   notes: string | null;
+  promotion_history?: PromotionHistoryEntry[];
+  last_promoted_session?: string | null;
+  last_promotion_at?: string | null;
+  graduated_at?: string | null;
   created_at?: string;
   updated_at?: string;
+}
+
+export interface PromotionHistoryEntry {
+  session: string;
+  at?: string;
+  fromClass?: string;
+  toClass?: string;
+  fromDivision?: string;
+  toDivision?: string;
+  outcome?: 'Promoted' | 'Graduated';
+  by?: string;
+  byEmail?: string;
 }
 
 export interface StudentGuardian {
@@ -401,4 +417,68 @@ export interface PortalProfile {
   avatar_url?: string | null;
   active?: boolean;
   created_at?: string;
+}
+
+export type PlatformPlan = 'Basic' | 'Starter' | 'Premium' | 'Professional';
+export type PlatformSubscription = 'Active' | 'Trial' | 'Past due' | 'Suspended';
+export type PlatformInvoiceStatus = 'Paid' | 'Pending' | 'Failed';
+
+export interface PlatformSchool {
+  id: string;
+  name: string;
+  short_name: string;
+  division: string;
+  admin_name: string;
+  admin_email: string;
+  phone: string;
+  address: string;
+  plan: PlatformPlan;
+  subscription: PlatformSubscription;
+  monthly_fee: number;
+  student_count: number;
+  active: boolean;
+  maintenance: boolean;
+  paystack_mode: 'test' | 'live';
+  last_payment_at: string | null;
+  next_renewal: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface PlatformInvoice {
+  id: string;
+  school_id: string;
+  school_name: string;
+  amount: number;
+  period: string;
+  reference: string;
+  status: PlatformInvoiceStatus;
+  paid_at: string | null;
+  created_at?: string;
+}
+
+export interface PlatformSchoolFeature {
+  school_id: string;
+  feature: string;
+  enabled: boolean;
+  updated_at?: string;
+}
+
+export interface PlatformAuditEntry {
+  id: string;
+  at: string;
+  actor: string;
+  actor_email: string;
+  action: string;
+  scope: string;
+  tone: 'emerald' | 'red' | 'sky' | 'amber';
+}
+
+export interface PlatformSettings {
+  id: 'owner';
+  mode: 'test' | 'live';
+  support_email: string;
+  support_phone: string;
+  notice: string;
+  updated_at?: string;
 }

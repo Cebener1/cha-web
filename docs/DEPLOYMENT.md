@@ -102,7 +102,7 @@ All are in `.gitignore`. Demo data is seeded by `node scripts/seed-demo.mjs`; be
 
 ### Applying schema changes
 
-The initial migration, the five portal migrations (`20261225010000_portal_roles.sql`, `20261225010100_portal_schema.sql`, `20261225010200_portal_security.sql`, `20261225010300_portal_integrity.sql`, `20261225010400_portal_integrity_reward_cost.sql`) and the section/enhancement migrations (`20261225010500_portal_divisions.sql`, `20261225010600_portal_records_division.sql`, `20261225010700_portal_subject_names.sql`) have already been applied to `CHa` (recorded in `supabase_migrations.schema_migrations`):
+The initial migration, the five portal migrations (`20261225010000_portal_roles.sql`, `20261225010100_portal_schema.sql`, `20261225010200_portal_security.sql`, `20261225010300_portal_integrity.sql`, `20261225010400_portal_integrity_reward_cost.sql`), the section/enhancement migrations (`20261225010500_portal_divisions.sql`, `20261225010600_portal_records_division.sql`, `20261225010700_portal_subject_names.sql`), the promotion engine (`20261225010800_portal_promotion_engine.sql`) and the Software Owner console (`20261225010900_portal_owner_console.sql`) have already been applied to `CHa` (recorded in `supabase_migrations.schema_migrations`):
 
 ```powershell
 supabase link --project-ref lwoibrgpzkxqcdadhinw
@@ -110,6 +110,10 @@ supabase db push --remote lwoibrgpzkxqcdadhinw --include-all --yes
 ```
 
 To create a new migration locally: `supabase migration new <name>` and add SQL, then `supabase db push`.
+
+- `20261225010800_portal_promotion_engine.sql` adds `promotion_history`, `last_promoted_session`, `last_promotion_at` and `graduated_at` to `students`, plus `public.promote_students(uuid[], text)` (authenticated execute, role + section checked, atomic, one promotion per student per session; SS 3 is marked `graduated`).
+- `20261225010900_portal_owner_console.sql` adds `platform_schools`, `platform_invoices`, `platform_school_features`, `platform_audit` and `platform_settings`, seeds the Creative Hands Academy tenant, and restricts every table to `super_admin` through RLS. If the linked Supabase project's migration history is out of step, these files can also be run through the Supabase Management API `database/query` endpoint (as was done for this release) and recorded in `supabase_migrations.schema_migrations`.
+- Server Actions upload request bodies are capped at 12 MB in `next.config.ts` (`experimental.serverActions.bodySizeLimit`) to allow the 10 MB learning-material attachment limit; profile avatars are capped at 2 MB.
 
 ### Database password
 

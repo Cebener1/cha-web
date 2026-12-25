@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Facebook, Instagram, MapPin, Phone, Mail, Youtube, Twitter, MessageCircle, LockKeyhole } from 'lucide-react';
+import { Facebook, Instagram, MapPin, Phone, Mail, Youtube, Twitter, MessageCircle, LockKeyhole, LogIn } from 'lucide-react';
 import type { SiteSettings } from '@/lib/types';
 import { telHref, whatsappHref } from '@/lib/utils';
 
@@ -12,6 +12,8 @@ const QUICK_LINKS = [
   { href: '/gallery', label: 'Gallery' },
   { href: '/news', label: 'News & Events' },
   { href: '/contact', label: 'Contact Us' },
+  { href: '/portal/login', label: 'School Portal' },
+  { href: '/admin/login', label: 'Website Admin' },
 ];
 
 export function SiteFooter({ settings }: { settings: SiteSettings }) {
@@ -132,8 +134,11 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
           <p>
             © {year} {settings.school_name}. All rights reserved.
           </p>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-2">
             <span>{settings.footer_text}</span>
+            <Link href="/portal/login" className="inline-flex items-center gap-1.5 rounded-full border border-brand-gold/50 bg-brand-gold/10 px-3 py-1.5 font-semibold text-brand-gold transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-gold hover:text-brand-blueDark">
+              <LogIn className="h-3.5 w-3.5" /> Portal
+            </Link>
             <Link href="/admin/login" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 transition hover:border-brand-gold hover:text-brand-gold">
               <LockKeyhole className="h-3.5 w-3.5" /> Admin
             </Link>

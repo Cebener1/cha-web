@@ -49,7 +49,7 @@ export default async function TutorPage() {
       <TutorChat />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Panel title="Getting the best from your study coach" description="Simple habits that make learning stick.">
+        <Panel title="Getting the best from your study coach" description="Simple habits that make learning stick." collapsible>
           <ul className="space-y-3">
             {TIPS.map((tip) => (
               <li key={tip} className="flex items-start gap-2.5 text-xs leading-6 text-slate-600">
@@ -60,7 +60,7 @@ export default async function TutorPage() {
           </ul>
         </Panel>
 
-        <Panel title="What to ask" description="Examples of suitable schoolwork questions.">
+        <Panel title="What to ask" description="Examples of suitable schoolwork questions." collapsible defaultOpen={false}>
           <div className="flex flex-wrap gap-2">
             {['Mathematics', 'English', 'Basic Science', 'Reading comprehension', 'Social studies', 'Study skills', 'Exam revision'].map((subject) => (
               <Badge key={subject} tone="blue">{subject}</Badge>

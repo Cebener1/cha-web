@@ -97,7 +97,7 @@ export default async function PortalDashboardPage({
             )}
           </Panel>
 
-          <Panel title="Latest announcements" actions={<Link href="/portal/announcements" className="text-xs font-semibold text-brand-blue hover:underline">View all</Link>}>
+          <Panel title="Latest announcements" actions={<Link href="/portal/announcements" className="text-xs font-semibold text-brand-blue hover:underline">View all</Link>} collapsible>
             {announcements.length === 0 ? (
               <p className="text-sm text-slate-500">No announcements for you yet. Check back soon.</p>
             ) : (
@@ -114,7 +114,7 @@ export default async function PortalDashboardPage({
           </Panel>
         </div>
 
-        <Panel title="Quick links" className="mt-6">
+        <Panel title="Quick links" className="mt-6" collapsible>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {quickLinks.map((item) => (
               <Link key={item.href} href={item.href} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand-blue hover:bg-brand-blueSoft/50 hover:text-brand-blue">
@@ -237,7 +237,7 @@ export default async function PortalDashboardPage({
           ) : null}
         </Panel>
 
-        <Panel title="Latest announcements" actions={<Link href="/portal/announcements" className="text-xs font-semibold text-brand-blue hover:underline">View all</Link>}>
+        <Panel collapsible title="Latest announcements" actions={<Link href="/portal/announcements" className="text-xs font-semibold text-brand-blue hover:underline">View all</Link>}>
           {announcements.length === 0 ? (
             <p className="text-sm text-slate-500">No announcements yet.</p>
           ) : (
@@ -256,7 +256,7 @@ export default async function PortalDashboardPage({
 
       {can('attendance') ? (
         <div className="mt-6">
-          <Panel title="Daily attendance shortcut" description="Mark attendance for a class in a few clicks.">
+          <Panel title="Daily attendance shortcut" description="Mark attendance for a class in a few clicks." collapsible defaultOpen={false}>
             <Link href="/portal/attendance" className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blueDark">
               <CalendarCheck className="h-4 w-4" /> Open attendance register
             </Link>

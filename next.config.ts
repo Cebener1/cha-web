@@ -1,6 +1,11 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Avatar uploads are capped in the server action at 2 MB; leave headroom for
+    // multipart form overhead so a valid photo is never rejected by the runtime.
+    serverActions: { bodySizeLimit: '12mb' },
+  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: '**.supabase.co' },

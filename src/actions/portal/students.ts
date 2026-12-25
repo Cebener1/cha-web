@@ -121,6 +121,62 @@ export async function deleteStudentAction(_prev: ActionState, fd: FormData): Pro
   return { ok: true, message: 'Student record deleted.' };
 }
 
+export async function promoteStudentsAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const { session, error } = await requirePortalManageAction('students');
+  if (error || !session) return { ok: false, message: error ?? 'Not allowed.' };
+
+  const rawIds = fd.getAll('student_ids').map((value) => String(value).trim()).filter(Boolean);
+  const ids = Array.from(new Set(rawIds));
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (ids.length === 0) return { ok: false, message: 'Select at least one active student to promote.' };
+  if (ids.length > 1000) return { ok: false, message: 'Select 1000 students or fewer for one promotion.' };
+  if (ids.some((id) => !UUID.test(id))) return { ok: false, message: 'One of the selected students is not valid. Refresh and try again.' };
+
+  const target_session = str(fd, 'target_session').replace(/\s+/g, '');
+  if (!target_session || target_session.length > 80) return { ok: false, message: 'Enter the session to promote into, e.g. 2027/2028.' };
+  if (!/^\d{4}\/\d{4}$/.test(target_session)) return { ok: false, message: 'Enter the target session in the format 2027/2028.' };
+
+  // The database function re-checks the caller's role and section, derives the
+  // destination class from the canonical progression, skips ineligible pupils
+  // and records promotion history atomically.
+  const supabase = await getPortalClient();
+  const { data, error: rpcError } = await supabase.rpc('promote_students', {
+    p_student_ids: ids,
+    p_target_session: target_session,
+  });
+  if (rpcError) {
+    console.error('promoteStudentsAction failed', rpcError.message);
+    if (/not allowed/i.test(rpcError.message)) return { ok: false, message: 'Your account is not allowed to promote these students in their school section.' };
+    if (/authentication required/i.test(rpcError.message)) return { ok: false, message: 'Your session has expired. Sign in again and retry the promotion.' };
+    if (/function|schema cache/i.test(rpcError.message)) return { ok: false, message: 'The promotion service is not available yet. Apply the latest database migration and try again.' };
+    return { ok: false, message: rpcError.message || 'Could not promote the selected students.' };
+  }
+
+  const result = (data ?? {}) as {
+    ok?: boolean;
+    updated?: Array<{ outcome?: string }>;
+    skipped?: Array<{ reason?: string }>;
+  };
+  if (!result.ok) return { ok: false, message: 'The promotion service did not confirm the changes. Please retry.' };
+
+  const updated = Array.isArray(result.updated) ? result.updated : [];
+  const skipped = Array.isArray(result.skipped) ? result.skipped : [];
+  const graduated = updated.filter((row) => row.outcome === 'Graduated').length;
+  const promoted = updated.length - graduated;
+  const skippedNote = skipped.length > 0 ? ` Skipped ${skipped.length}: ${skipped.slice(0, 3).map((row) => row.reason ?? 'not eligible').join('; ')}${skipped.length > 3 ? '…' : ''}.` : '';
+
+  revalidatePath('/portal/students');
+  revalidatePath('/portal');
+  revalidatePath('/portal/results');
+  if (updated.length === 0) {
+    return { ok: true, message: `No students were moved for ${target_session}.${skippedNote}` };
+  }
+  return {
+    ok: true,
+    message: `Promotion saved for ${target_session}: ${promoted} promoted${graduated > 0 ? `, ${graduated} graduated` : ''}.${skippedNote}`,
+  };
+}
+
 export async function linkGuardianAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const { error } = await requirePortalManageAction('students');
   if (error) return { ok: false, message: error };
@@ -262,6 +318,7 @@ export async function convertAdmissionAction(_prev: ActionState, fd: FormData): 
     first_name,
     surname,
     class_name,
+    division: divisionForClass(class_name),
     gender: optionalStr(fd, 'gender'),
     date_of_birth: validDate(optionalStr(fd, 'date_of_birth')),
     session_of_admission: optionalStr(fd, 'session_of_admission') ?? settings?.current_session ?? null,
