@@ -42,7 +42,29 @@ export const loginSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters.'),
 });
 
-export const roleSchema = z.enum(['super_admin', 'website_admin', 'content_editor']);
+export const ROLE_VALUES = [
+  'super_admin',
+  'website_admin',
+  'content_editor',
+  'school_admin',
+  'registrar',
+  'accountant',
+  'teacher',
+  'librarian',
+  'parent',
+  'student',
+] as const;
+
+export const roleSchema = z.enum(ROLE_VALUES);
+export const portalRoleSchema = z.enum([
+  'school_admin',
+  'registrar',
+  'accountant',
+  'teacher',
+  'librarian',
+  'parent',
+  'student',
+]);
 
 export const newsSchema = z.object({
   slug: z

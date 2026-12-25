@@ -21,7 +21,12 @@ export const dynamic = 'force-dynamic';
 
 const STATUSES: { value: string; label: string; badge: string }[] = [
   { value: 'new', label: 'New', badge: 'bg-brand-goldSoft text-brand-blue' },
-  { value: 'contacted', label: 'Contacted', badge: 'bg-emerald-50 text-emerald-700' },
+  { value: 'contacted', label: 'Contacted', badge: 'bg-blue-50 text-blue-700' },
+  { value: 'under_review', label: 'Under Review', badge: 'bg-indigo-50 text-indigo-700' },
+  { value: 'assessment', label: 'Assessment', badge: 'bg-purple-50 text-purple-700' },
+  { value: 'offered', label: 'Offered', badge: 'bg-emerald-50 text-emerald-700' },
+  { value: 'accepted', label: 'Accepted', badge: 'bg-emerald-100 text-emerald-800' },
+  { value: 'declined', label: 'Declined', badge: 'bg-red-50 text-red-700' },
   { value: 'closed', label: 'Closed', badge: 'bg-slate-100 text-slate-500' },
 ];
 
@@ -32,7 +37,7 @@ export default async function AdminEnquiriesPage({
 }) {
   await requireManager();
   const { status: statusParam } = await searchParams;
-  const filter = ['new', 'contacted', 'closed'].includes(statusParam ?? '') ? (statusParam as string) : '';
+  const filter = STATUSES.some((item) => item.value === statusParam) ? (statusParam as string) : '';
 
   const supabase = await createClient();
   const { data } = await supabase.from('admission_enquiries').select('*').order('created_at', { ascending: false });
@@ -40,9 +45,7 @@ export default async function AdminEnquiriesPage({
   const enquiries = filter ? all.filter((item) => item.status === filter) : all;
   const counts: Record<string, number> = {
     all: all.length,
-    new: all.filter((item) => item.status === 'new').length,
-    contacted: all.filter((item) => item.status === 'contacted').length,
-    closed: all.filter((item) => item.status === 'closed').length,
+    ...Object.fromEntries(STATUSES.map((item) => [item.value, all.filter((e) => e.status === item.value).length])),
   };
 
   return (
@@ -55,9 +58,7 @@ export default async function AdminEnquiriesPage({
       <div className="mb-5 flex flex-wrap gap-2">
         {[
           { key: '', label: 'All' },
-          { key: 'new', label: 'New' },
-          { key: 'contacted', label: 'Contacted' },
-          { key: 'closed', label: 'Closed' },
+          ...STATUSES.map((item) => ({ key: item.value, label: item.label })),
         ].map((tab) => (
           <Link
             key={tab.key || 'all'}

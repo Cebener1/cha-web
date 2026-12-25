@@ -31,14 +31,18 @@ const ROLES = [
 export default async function AdminUsersPage() {
   const session = await requireSuperAdmin();
   const supabase = await createClient();
-  const { data } = await supabase.from('profiles').select('*').order('created_at', { ascending: true });
+  const { data } = await supabase
+    .from('profiles')
+    .select('*')
+    .in('role', ['super_admin', 'website_admin', 'content_editor'])
+    .order('created_at', { ascending: true });
   const profiles = (data ?? []) as Profile[];
 
   return (
     <div>
       <AdminPageHeader
         title="Users & Roles"
-        description="Create staff accounts and control what each person can access. Only Super Administrators can manage users."
+        description="Create website CMS accounts and control what each person can access. School portal accounts (teachers, registrars, parents, students, etc.) are managed in School Portal → Team & accounts."
       />
 
       <div className="mb-6 grid gap-4 lg:grid-cols-3">
@@ -87,7 +91,7 @@ export default async function AdminUsersPage() {
       </details>
 
       <h2 className="mb-3 font-heading text-lg font-bold text-slate-900">
-        Staff accounts <span className="text-sm font-normal text-slate-500">({profiles.length})</span>
+        Website CMS accounts <span className="text-sm font-normal text-slate-500">({profiles.length})</span>
       </h2>
 
       <div className="space-y-4">

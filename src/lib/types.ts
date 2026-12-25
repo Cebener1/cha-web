@@ -1,10 +1,24 @@
-export type AppRole = 'super_admin' | 'website_admin' | 'content_editor';
+export type AppRole =
+  | 'super_admin'
+  | 'website_admin'
+  | 'content_editor'
+  | 'school_admin'
+  | 'registrar'
+  | 'accountant'
+  | 'teacher'
+  | 'librarian'
+  | 'parent'
+  | 'student';
 
 export interface Profile {
   id: string;
   email: string | null;
   full_name: string | null;
   role: AppRole;
+  phone?: string | null;
+  title?: string | null;
+  avatar_url?: string | null;
+  active?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -140,7 +154,7 @@ export interface Testimonial {
   updated_at?: string;
 }
 
-export type EnquiryStatus = 'new' | 'contacted' | 'closed';
+export type EnquiryStatus = 'new' | 'contacted' | 'under_review' | 'assessment' | 'offered' | 'accepted' | 'declined' | 'closed';
 
 export interface AdmissionEnquiry {
   id: string;
@@ -151,7 +165,9 @@ export interface AdmissionEnquiry {
   intended_class: string | null;
   message: string | null;
   status: EnquiryStatus;
+  admin_notes?: string | null;
   created_at: string;
+  updated_at?: string;
 }
 
 export type MessageStatus = 'new' | 'read' | 'replied' | 'closed';

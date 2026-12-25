@@ -4,8 +4,9 @@ import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, Eye, EyeOff, Loader2, LockKeyhole, LogIn } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { isCmsRole, isPortalRole } from '@/lib/portal/access';
 
-export function LoginForm() {
+export function LoginForm({ mode = 'admin' }: { mode?: 'admin' | 'portal' }) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -32,15 +33,28 @@ export function LoginForm() {
         setLoading(false);
         return;
       }
-      // Confirm the user has a staff profile before entering the admin area.
       const { data: profile } = await supabase.from('profiles').select('role').eq('id', data.user.id).maybeSingle();
-      if (!profile) {
-        await supabase.auth.signOut();
-        setError('This account does not have access to the admin area. Contact the school administrator.');
-        setLoading(false);
-        return;
+      const role = profile?.role as string | undefined;
+      if (mode === 'admin') {
+        if (!isCmsRole(role)) {
+          await supabase.auth.signOut();
+          setError('This account uses the School Portal. Please sign in at /portal/login.');
+          setLoading(false);
+          return;
+        }
+        router.push('/admin');
+      } else {
+        if (isPortalRole(role)) {
+          router.push('/portal');
+        } else if (isCmsRole(role)) {
+          router.push('/admin');
+        } else {
+          await supabase.auth.signOut();
+          setError('This account does not have portal access. Contact the school administrator.');
+          setLoading(false);
+          return;
+        }
       }
-      router.push('/admin');
       router.refresh();
     } catch {
       setError('Unable to sign in right now. Please check your connection and try again.');
@@ -101,14 +115,24 @@ export function LoginForm() {
           </>
         ) : (
           <>
-            <LogIn className="h-4 w-4" /> Sign In to Admin
+            {mode === 'portal' ? (
+            <>
+              <LogIn className="h-4 w-4" /> Sign In to School Portal
+            </>
+          ) : (
+            <>
+              <LogIn className="h-4 w-4" /> Sign In to Admin
+            </>
+          )}
           </>
         )}
       </button>
 
       <p className="flex items-start gap-2 text-xs leading-6 text-brand-muted">
         <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-blue" />
-        This area is for authorised Creative Hands Academy staff. Admin accounts are created by a Super Administrator.
+        {mode === 'portal'
+          ? 'This area is for Creative Hands Academy staff, students and parents with portal accounts. Contact the school office if you need access.'
+          : 'This area is for authorised Creative Hands Academy staff. Admin accounts are created by a Super Administrator.'}
       </p>
     </form>
   );

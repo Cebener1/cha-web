@@ -135,7 +135,7 @@ Click **Save Website Settings**. Saving requires a manager role.
 
 ## 14. Users & roles (Super Admin only)
 
-**Users & roles** explains the three roles and lists all staff accounts.
+**Users & roles** explains the three website CMS roles (`super_admin`, `website_admin`, `content_editor`) and lists website CMS accounts. School portal accounts (teachers, registrars, parents, students, etc.) are managed in `/portal/team` (**Team & accounts**); see [PORTAL_GUIDE.md](PORTAL_GUIDE.md).
 
 - **Create a new staff account** – enter email, full name, a temporary password (8+ characters) and role. Share the password securely; the user can change it later via Supabase Auth.
 - **Edit an account** – change the full name and role, then **Save Changes**.

@@ -24,6 +24,14 @@ These are configured for both Production and Preview environments:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Config (public) | Supabase anon key (in `.env.local` / Supabase dashboard) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Secret (server-only) | Supabase service-role key |
 | `NEXT_PUBLIC_SITE_URL` | Config (public) | `https://cha-web-iota.vercel.app` |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Config (public) | WhatsApp fallback number |
+| `PAYSTACK_SECRET_KEY` | Secret (server-only) | Paystack secret key (optional; DB Payment settings override it) |
+| `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` | Config (public) | Paystack public key for the same mode (optional) |
+| `GEMINI_API_KEY` | Secret (server-only) | Google Gemini key for the AI Study Coach (optional; offline guidance without it) |
+| `GEMINI_MODEL` | Config (public/server) | Optional model override (default `gemini-3.5-flash-lite`) |
+| `TUTOR_DAILY_LIMIT` | Config | Optional daily study-coach limit per user (default 12, max 50) |
+
+The last five variables are optional for the school portal. Paystack and Gemini keys are already configured for Production and Preview in Vercel (and locally in `.env.local`, which is git-ignored); `GEMINI_MODEL` and `TUTOR_DAILY_LIMIT` are optional overrides and use their defaults unless set. Paystack keys saved in the portal's **Payment settings** page (Super Admin only) take precedence over the environment fallback when enabled. If a key needs rotation, update it in Vercel (and in Payment settings if that is the active source, or disable DB settings to fall back to env) and redeploy.
 
 If the site is moved to a custom domain (e.g. `https://creativehandsacademy.org`), update `NEXT_PUBLIC_SITE_URL` and redeploy so canonical tags, JSON-LD, sitemap, robots and share links use the new domain.
 
@@ -59,7 +67,7 @@ The Vercel CLI is signed in as **`boapetglobal-9012`**, whereas the email associ
 
 ## 4. GitHub status and how to push
 
-`G:\CHA\cha-web` is a local Git repository with branch `main`, remote `origin` set to `https://github.com/Cebener1/cha-web.git`, and a complete initial commit.
+`G:\CHA\cha-web` is a local Git repository with branch `main`, remote `origin` set to `https://github.com/Cebener1/cha-web.git`, and two commits on `main` (the initial website/CMS release and the full school portal); the working tree is clean.
 
 **Current blocker:** all nine GitHub accounts authenticated on this machine (`cbners-dev`, `AyorBam`, `IamAYB-me`, `Mrviralmarx`, `MrStephen-collab`, `sheunfadey`, `boapetglobal`, `mrwrightorwrong`, `temmy-boop`) have only **READ** permission on `Cebener1/cha-web`. Pushing returns a 403. The repository is public and empty.
 
@@ -97,7 +105,7 @@ All are in `.gitignore`.
 
 ### Applying schema changes
 
-The initial migration has already been applied:
+The initial migration and the five portal migrations (`20261225010000_portal_roles.sql`, `20261225010100_portal_schema.sql`, `20261225010200_portal_security.sql`, `20261225010300_portal_integrity.sql`, `20261225010400_portal_integrity_reward_cost.sql`) have already been applied:
 
 ```powershell
 supabase link --project-ref lwoibrgpzkxqcdadhinw
@@ -116,9 +124,19 @@ Enable/verify Supabase project backups in the Supabase Dashboard (Database → B
 
 ### Auth settings
 
-- Email/password sign-in is used for staff accounts; public users cannot self-register. Admin accounts are created only by a Super Administrator or `scripts/create-admin.mjs`.
-- Optional hardening: in Supabase Dashboard → Authentication → Sign In / Providers, disable "Allow new users to sign up" to prevent anyone creating an auth user directly with the anon key. Such a user would still have no access to admin pages unless a profile exists (and RLS would grant them nothing until a manager grants a role), but turning signups off is safer.
-- Auth emails are not used by the app; `email_confirm: true` is set when creating users.
+- Email/password sign-in is used for staff and portal accounts; public self-registration is disabled in Supabase Auth (`disable_signup = true`). Accounts are created only by a Super Administrator, a School Administrator (portal staff roles), or `scripts/create-admin.mjs`.
+- Auth URL settings are configured: Site URL `https://cha-web-iota.vercel.app`, Redirect URLs `https://cha-web-iota.vercel.app/**` and `http://localhost:3000/**`. Update these in Supabase Dashboard -> Authentication -> URL Configuration if a custom domain is connected or local testing uses another port.
+- Auth emails are not used by the app; `email_confirm: true` is set when creating users. Portal accounts (staff, parents, students) follow the same email/password sign-in at `/portal/login`.
+- Portal accounts are created by a Super Administrator (Admin -> Users & roles or Portal Team & accounts) or a School Administrator (Portal Team & accounts). Parents/students see a student only after the student record is linked in Portal -> Students.
+
+### School portal operations
+
+- **Migrations:** the five portal migrations are applied to `CHa`. If you recreate the project, run `supabase db push --include-all` and then `node scripts/verify-portal.mjs http://localhost:3000` against a local production build.
+- **Payment settings:** `/portal/payment-settings` (Super Administrator only) stores Paystack keys in `payment_settings`, a table with RLS enabled and no client policies. Only the server (service-role key) reads it. Environment variables `PAYSTACK_SECRET_KEY` / `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` act as a fallback only when the database settings are disabled. Use test keys first; the callback verifies status, amount, currency and metadata server-side.
+- **Study coach:** `/api/portal/tutor` uses `GEMINI_API_KEY` (model default `gemini-3.5-flash-lite`, fallbacks tried if the model is unavailable). The daily limit is enforced atomically in Postgres via `consume_tutor_question` (default 12). Without a key the route returns offline study guidance. No chat history is stored.
+- **Result fee gate:** `/portal/academics` sets `portal_settings.result_gate_percent` (0 = off); `/portal/fee-categories` can also set per-category gate percentages. It withholds family result viewing when the percentage of billed fees paid is below the configured gate (global or the category-specific gate).
+- **Account linking:** after creating parent/student accounts in Team & accounts, a registrar/school admin links them from `/portal/students` (parent links via `student_guardians`; student login via `students.profile_id`). A student login can be linked to one student record.
+- **Cleanup of verification data:** `scripts/verify-portal.mjs` removes its temporary users and rows in a `finally` block. If it is interrupted (Ctrl+C/kill), leftover `pc.*@example.com` accounts and records may remain; delete them in Supabase Dashboard -> Authentication -> Users and the relevant portal tables (records with `PC-` in admission numbers or `PC ` name prefixes).
 
 ### Storage
 

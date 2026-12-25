@@ -39,6 +39,13 @@ export const ROLE_LABELS: Record<string, string> = {
   super_admin: 'Super Administrator',
   website_admin: 'Website Administrator',
   content_editor: 'Content Editor',
+  school_admin: 'School Administrator',
+  registrar: 'Registrar',
+  accountant: 'Accountant',
+  teacher: 'Teacher',
+  librarian: 'Librarian',
+  parent: 'Parent / Guardian',
+  student: 'Student',
 };
 
 export const ADMIN_NAV = [

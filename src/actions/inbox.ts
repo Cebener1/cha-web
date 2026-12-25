@@ -9,7 +9,7 @@ function str(fd: FormData, key: string) {
   return String(fd.get(key) ?? '').trim();
 }
 
-const ENQUIRY_STATUSES = ['new', 'contacted', 'closed'] as const;
+const ENQUIRY_STATUSES = ['new', 'contacted', 'under_review', 'assessment', 'offered', 'accepted', 'declined', 'closed'] as const;
 const MESSAGE_STATUSES = ['new', 'read', 'replied', 'closed'] as const;
 
 export async function updateEnquiryStatusAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { LoginForm } from '@/components/admin/LoginForm';
 import { getSession } from '@/lib/auth';
+import { isCmsRole } from '@/lib/portal/access';
 
 export const metadata: Metadata = {
   title: 'Admin Login',
@@ -14,7 +15,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminLoginPage() {
   const session = await getSession();
-  if (session) redirect('/admin');
+  if (session) redirect(isCmsRole(session.profile.role) ? '/admin' : '/portal');
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
@@ -70,11 +71,16 @@ export default async function AdminLoginPage() {
             <p className="mb-6 mt-1 text-sm text-brand-muted">
               Welcome back. Sign in with your Creative Hands Academy staff account.
             </p>
-            <LoginForm />
+            <LoginForm mode="admin" />
           </div>
-          <Link href="/" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-blue transition hover:gap-3">
-            <ArrowLeft className="h-4 w-4" /> Back to website
-          </Link>
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-blue transition hover:gap-3">
+              <ArrowLeft className="h-4 w-4" /> Back to website
+            </Link>
+            <Link href="/portal/login" className="text-sm font-semibold text-brand-muted transition hover:text-brand-blue">
+              School portal sign in
+            </Link>
+          </div>
         </div>
       </section>
     </div>

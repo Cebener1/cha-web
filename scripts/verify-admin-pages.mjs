@@ -97,7 +97,7 @@ async function main() {
     ['/admin/enquiries', ['Admission Enquiries']],
     ['/admin/messages', ['Contact Messages']],
     ['/admin/settings', ['Website Settings', 'School Information']],
-    ['/admin/users', ['Create a new staff account', 'Staff accounts']],
+    ['/admin/users', ['Create a new staff account', 'Website CMS accounts']],
   ];
   for (const [path, needles] of adminPages) {
     const res = await get(path, superSession.cookie);

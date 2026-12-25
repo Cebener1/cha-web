@@ -25,6 +25,7 @@ import { ADMIN_NAV, ROLE_LABELS, roleCanAccess } from '@/lib/defaults';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 import type { AppRole } from '@/lib/types';
+import { LayoutGrid } from 'lucide-react';
 
 const ICONS: Record<string, typeof LayoutDashboard> = {
   'layout-dashboard': LayoutDashboard,
@@ -170,6 +171,14 @@ export function AdminShell({
               <span className="rounded-full bg-brand-blueSoft px-3 py-1 text-xs font-semibold text-brand-blue">
                 {ROLE_LABELS[profile.role]}
               </span>
+              {profile.role === 'super_admin' ? (
+                <Link
+                  href="/portal"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand-blueSoft px-3.5 py-2 text-xs font-semibold text-brand-blue transition hover:bg-brand-blue hover:text-white"
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" /> School portal
+                </Link>
+              ) : null}
               <Link
                 href="/"
                 target="_blank"

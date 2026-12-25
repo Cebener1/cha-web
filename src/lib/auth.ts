@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import type { AppRole, Profile } from '@/lib/types';
 
+export const CMS_ROLES: AppRole[] = ['super_admin', 'website_admin', 'content_editor'];
+
 export interface SessionInfo {
   user: { id: string; email?: string | null };
   profile: Profile;
@@ -23,6 +25,7 @@ export async function getSession(): Promise<SessionInfo | null> {
 export async function requireStaff() {
   const session = await getSession();
   if (!session) redirect('/admin/login');
+  if (!CMS_ROLES.includes(session.profile.role)) redirect('/portal');
   return session;
 }
 
@@ -44,6 +47,9 @@ export async function requireSuperAdmin() {
 export async function requireStaffAction(): Promise<{ session: SessionInfo; error: null } | { session: null; error: string }> {
   const session = await getSession();
   if (!session) return { session: null, error: 'You must be signed in.' };
+  if (!CMS_ROLES.includes(session.profile.role)) {
+    return { session: null, error: 'You do not have permission to perform this action.' };
+  }
   return { session, error: null };
 }
 
@@ -66,6 +72,17 @@ export async function requireSuperAdminAction(): Promise<{ session: SessionInfo;
 }
 
 export function isRoleAtLeast(role: AppRole, min: AppRole) {
-  const order: Record<AppRole, number> = { content_editor: 1, website_admin: 2, super_admin: 3 };
+  const order: Record<AppRole, number> = {
+    student: 0,
+    parent: 0,
+    teacher: 0,
+    librarian: 0,
+    accountant: 0,
+    registrar: 0,
+    school_admin: 0,
+    content_editor: 1,
+    website_admin: 2,
+    super_admin: 3,
+  };
   return order[role] >= order[min];
 }
