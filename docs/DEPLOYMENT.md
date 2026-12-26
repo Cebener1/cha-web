@@ -57,6 +57,8 @@ vercel deploy --prod --yes --scope boapetglobal-9012
 
 The build normally runs `next build` on Vercel. Locally, if the build runs out of memory, set `$env:NODE_OPTIONS='--max-old-space-size=2048'` before `npm run build`.
 
+**Latest production deployment (26 December 2026):** `dpl_26VjrYtPaySMU5MPdhdMQTGcHWhF` for commit `cf0e3ad`, READY and aliased to `https://cha-web-iota.vercel.app`. This portal UX/performance round (linked dashboard cards, CBT one-question paging, compact mobile portal and `inputMode` keyboards, clearer payment callback, request caching and route loading skeletons) changed application code only; no new environment variables or SQL migrations were required. See `docs/PROJECT_REPORT.md` for the full deployment history.
+
 ### Continuous deployment from GitHub (recommended)
 
 The code is now pushed to `Cebener1/cha-web`. Connect the repo to the Vercel project (Vercel Dashboard → cha-web → Settings → Git → Connect Git Repository, or `vercel git connect`). Every push to `main` will then deploy to production and pull requests will get preview URLs.
@@ -110,6 +112,8 @@ supabase db push --remote lwoibrgpzkxqcdadhinw --include-all --yes
 ```
 
 To create a new migration locally: `supabase migration new <name>` and add SQL, then `supabase db push`.
+
+The latest portal SQL (through `20261225011000_portal_promotion_section_bridge.sql`) was also added and run successfully in Supabase on 26 December 2026; the live `verify-portal.mjs`, `verify-roles.mjs` and `verify-owner-promotion.mjs` checks passed afterwards. The subsequent UI/performance code release (`cf0e3ad`) added no schema changes and needs no SQL to deploy.
 
 - `20261225010800_portal_promotion_engine.sql` adds `promotion_history`, `last_promoted_session`, `last_promotion_at` and `graduated_at` to `students`, plus `public.promote_students(uuid[], text)` (authenticated execute, role + section checked, atomic, one promotion per student per session; SS 3 is marked `graduated`).
 - `20261225010900_portal_owner_console.sql` adds `platform_schools`, `platform_invoices`, `platform_school_features`, `platform_audit` and `platform_settings`, seeds the Creative Hands Academy tenant, and restricts every table to `super_admin` through RLS. If the linked Supabase project's migration history is out of step, these files can also be run through the Supabase Management API `database/query` endpoint (as was done for this release) and recorded in `supabase_migrations.schema_migrations`.
