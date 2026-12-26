@@ -6,7 +6,7 @@
 | --- | --- |
 | Production URL (live alias) | https://cha-web-iota.vercel.app |
 | Custom domain (canonical once DNS is configured) | https://cha.com.ng — attached to the Vercel project; **public DNS pending** (registrar has no NS/A records; resolves NXDOMAIN) |
-| Latest production deployment | `dpl_BAKCangeK88h6qF9pnXjrmuWQKQu` (commit `2151d36`, 26 Dec 2026; Paystack callback host fix; earlier `dpl_CVCSW2T7Eo3XEPBpGpqftdvnYKaC` for `c70ce86`; also aliased to `cha-web-boapetglobal-9012.vercel.app` and reserved for `cha.com.ng`) |
+| Latest production deployment | `dpl_2pZshe7jzdKkvb4FGMaTifXyvYDh` (commit `6668134`, 26 Dec 2026; callback duplicate-reference fix; earlier `dpl_BAKCangeK88h6qF9pnXjrmuWQKQu` for `2151d36` and `dpl_CVCSW2T7Eo3XEPBpGpqftdvnYKaC` for `c70ce86`; also aliased to `cha-web-boapetglobal-9012.vercel.app` and reserved for `cha.com.ng`) |
 | Vercel project | `boapetglobal-9012/cha-web` (https://vercel.com/boapetglobal-9012/cha-web) |
 | Vercel CLI scope | `boapetglobal-9012` |
 | Supabase project | `CHa` — ref `lwoibrgpzkxqcdadhinw` (region eu-west-1) |
