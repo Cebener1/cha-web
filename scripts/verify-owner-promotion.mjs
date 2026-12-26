@@ -1,7 +1,9 @@
 // Verifies the Software Owner console, promotion engine and enhanced LMS/profile
 // pages against a running app. Requires the seeded demo accounts in the
-// git-ignored DEMO_ACCOUNTS.txt and .env.local. Read-only for demo records:
-// creates temporary students, promotes only those, and removes them in finally.
+// git-ignored DEMO_ACCOUNTS.txt and .env.local; the Super Administrator login is
+// read from ADMIN_CREDENTIALS.txt (or ADMIN_EMAIL / ADMIN_PASSWORD) with the
+// shared demo password as fallback. Read-only for demo records: creates
+// temporary students, promotes only those, and removes them in finally.
 
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -33,6 +35,24 @@ function resolveDemoPassword() {
   return null;
 }
 const PASSWORD = resolveDemoPassword();
+function resolveAdminPassword(email) {
+  if (process.env.ADMIN_EMAIL?.trim().toLowerCase() === email.toLowerCase() && process.env.ADMIN_PASSWORD) {
+    return process.env.ADMIN_PASSWORD;
+  }
+  const creds = resolve(process.cwd(), 'ADMIN_CREDENTIALS.txt');
+  if (!existsSync(creds)) return null;
+  const text = readFileSync(creds, 'utf8');
+  const adminEmail = text.match(/^Email:\s*(.+)$/m)?.[1]?.trim();
+  const adminPassword = text.match(/^Password:\s*(.+)$/m)?.[1]?.trim();
+  return adminEmail?.toLowerCase() === email.toLowerCase() && adminPassword ? adminPassword : null;
+}
+function passwordFor(email) {
+  if (email.toLowerCase() === 'superadmin@cha.com.ng') {
+    const adminPassword = resolveAdminPassword(email);
+    if (adminPassword) return adminPassword;
+  }
+  return PASSWORD;
+}
 if (!url || !anonKey || !serviceKey) {
   console.error('Missing Supabase env vars.');
   process.exit(1);
@@ -60,7 +80,7 @@ async function cookieFor(email) {
       },
     },
   });
-  const { error } = await supabase.auth.signInWithPassword({ email, password: PASSWORD });
+  const { error } = await supabase.auth.signInWithPassword({ email, password: passwordFor(email) });
   if (error) throw new Error(`sign-in ${email}: ${error.message}`);
   return Array.from(jar.entries())
     .map(([name, value]) => `${name}=${value}`)
@@ -78,7 +98,7 @@ async function page(path, cookie) {
 
 async function userClient(email) {
   const supabase = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { error } = await supabase.auth.signInWithPassword({ email, password: PASSWORD });
+  const { error } = await supabase.auth.signInWithPassword({ email, password: passwordFor(email) });
   if (error) throw new Error(`sign-in ${email}: ${error.message}`);
   return supabase;
 }
