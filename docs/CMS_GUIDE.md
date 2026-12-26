@@ -20,7 +20,7 @@ The dashboard shows the number of new enquiries/messages, news, gallery images, 
 
 **Website pages** in the sidebar covers every public page:
 
-- **Homepage** – hero, welcome, educational philosophy, why choose us, programmes heading, learning environment, boarding, student life heading, gallery heading, news heading, testimonials heading, CTA (call-to-action) and contact cards
+- **Homepage** - hero slider (managed with the slide editor described below), welcome, educational philosophy, why choose us, programmes heading, learning environment, boarding, student life heading, gallery heading, news heading, testimonials heading, CTA (call-to-action) and contact cards
 - **About Us** – introduction, story, mission, vision, core values, educational philosophy, leadership heading
 - **Academics intro** – page heading and introduction (programmes are added under **Programmes**)
 - **Admissions** – introduction, application process steps, requirements, FAQs and help note
@@ -34,8 +34,17 @@ Each section is a collapsible card. Click it to open the editor:
 - **Section Image** – upload a photo or paste an image URL/path. The school's real logo and photographs supplied from `G:\CHA Images` are already seeded for the main sections (hero, welcome, learning environment, boarding, about and the 16-photo gallery); you can replace them with new uploads. A clearly labelled illustrative placeholder is shown only when an image field is empty or still points to a placeholder file.
 - **Items / Cards** – used by sections that show cards, steps or FAQs (for example “Why choose us”, the admissions process, requirements, FAQs and core values). Add items at the bottom of the list, edit them inline, reorder with the arrows or remove them. The hint under the list explains what the items look like on the website.
 - **CTA button hint:** In the Homepage `cta` section, Item 1 is the primary button (title = button label, text = link such as `/admissions#enquiry`) and Item 2 is the call button (title = label, text = `tel:08060915447`).
-- **Sort Order** – lower numbers appear first.
-- **Show this section on the public website** – untick to hide the section without deleting it.
+- **Sort Order** - lower numbers appear first.
+- **Show this section on the public website** - untick to hide the section without deleting it.
+
+**Homepage hero slides (typing slider):** the `hero` section on **Homepage** opens a dedicated slide editor instead of the generic title/subtitle fields. Each slide card has:
+
+- **Slide picture** - upload or paste the image shown on the right of the hero while that slide is active.
+- **Headline (typed first)** - the large heading typed out letter by letter.
+- **Supporting text (typed after the headline)** - the short paragraph typed once the headline finishes.
+- **Typing speed (ms per letter)** - lower is faster (10-250 ms, default 45).
+- **Hold after typing (seconds)** - how long the completed slide stays before the picture and text switch to the next slide (0.8-30 s, default 4.5 s).
+- Use the up/down arrows to reorder slides and the bin icon to remove one; **Add slide** appends a new slide. Slide 1 opens the homepage and its headline/text/picture are also mirrored to the section's fallback fields. With two or more slides the hero rotates automatically; with one slide the text types out once and stays. The first slide's HTML is server-rendered so search engines and test scripts see the real headline and photo, while the homepage's School JSON-LD keeps the legacy `/assets/cha/logo.jpg` reference; visitors who prefer reduced motion see completed slides without typing and use the dots to switch manually. Dots, a pause/play control and an `01 / 03` counter appear on the hero.
 
 Click **Save Section**. The public website updates immediately.
 
@@ -50,7 +59,7 @@ Every image field has an upload area:
 
 You can also paste an existing URL or `public/assets/...` path into the field under the upload box. **Remove** clears the image. Removing an image in the CMS does not delete the file from Storage.
 
-The site already uses genuine school photographs supplied by the school: 23 optimised files (logo, hero, campus, pupils, cultural and classroom artwork photos) live in `public/assets/cha/` and are registered in `src/lib/images.ts`. The real logo is set in **Site settings → Branding**, section images are set in Website pages, and 16 real photos were seeded into the gallery (the six illustrative placeholder gallery rows were removed).
+The site already uses genuine school photographs supplied by the school: 24 optimised files (transparent `logo.png`, legacy `logo.jpg`, hero, campus, pupils, cultural and classroom artwork photos) live in `public/assets/cha/` and are registered in `src/lib/images.ts`. The real transparent logo is set in **Site settings -> Branding** (`/assets/cha/logo.png`), section images are set in Website pages, the hero slides use `hero.jpg`, `pupils-cultural.jpg` and `pupils-mural.jpg`, and 16 real photos were seeded into the gallery (the six illustrative placeholder gallery rows were removed).
 
 Use genuine school photographs with permission. Do not upload photos of students without the school's consent. Captions should describe only what is visible or what the school has confirmed; do not assign official dates, event names or facility claims to a photo unless the school confirms them. Keep image files reasonably compressed (WebP/JPG around 1600 px wide is usually plenty).
 
@@ -128,8 +137,8 @@ The school is not automatically emailed about new enquiries — check this page 
 
 **Site settings** contains:
 
-- **School Information** – school name, tagline, full address, primary/secondary phone, email, WhatsApp number (international format, digits only e.g. `2348060915447`), footer note.
-- **Branding & Logo** – upload the official logo (used in header/footer/loader) and the social sharing image (Open Graph, recommended 1200×630).
+- **School Information** – school name, tagline (defaults to the long "Nurturing creativity, building strong character, and inspiring academic excellence..." footer tagline), full address, primary/secondary phone, email, WhatsApp number (international format, digits only e.g. `2348060915447`), footer note.
+- **Branding & Logo** – upload the official transparent logo (used in the public header/footer/loader, portal login, admin login and portal sidebar on dark backgrounds with no white box; default `/assets/cha/logo.png`; the legacy `logo.jpg` is kept for School JSON-LD and old links) and the social sharing image (Open Graph, recommended 1200×630).
 - **Social Media & Map** – Facebook, Instagram, X/Twitter, YouTube URLs and the Google Maps embed URL.
 - **SEO & Social Preview** – default SEO title and meta description (aim for 150–160 characters).
 
