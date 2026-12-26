@@ -4,6 +4,7 @@ import { PortalPageHeader, Panel, Field, Badge, EmptyState, StatCard, Notice } f
 import { ActionForm } from '@/components/admin/ActionForm';
 import { PayNowButton } from '@/components/portal/PayNowButton';
 import { PaymentRecordFields, type PaymentCategoryOption, type PaymentStudentOption } from '@/components/portal/PaymentRecordFields';
+import { StudentBalanceList, type StudentBalanceItem } from '@/components/portal/StudentBalanceList';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage, isFamilyRole } from '@/lib/portal/access';
 import { getPortalClient } from '@/lib/portal/scoped-client';
@@ -53,7 +54,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
     supabase.from('fee_categories').select('*').order('created_at', { ascending: true }),
     supabase.from('payments').select('*').order('paid_at', { ascending: false }).limit(1500),
     getPortalSettings(supabase),
-    family ? resolvePaymentConfig() : Promise.resolve(null),
+    resolvePaymentConfig(),
   ]);
   const allStudents = (studentsRes.data ?? []) as PortalStudent[];
   const categories = (categoriesRes.data ?? []) as FeeCategory[];
@@ -252,6 +253,17 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
     amount: Number(category.amount || 0),
     className: category.class_name ?? null,
   }));
+  const balanceRows: StudentBalanceItem[] = filteredSummaries.map(({ student, summary }) => ({
+    id: student.id,
+    name: fullName(student),
+    className: student.class_name ?? '',
+    admissionNo: student.admission_no,
+    balance: summary.balance,
+    paid: summary.paid,
+    total: summary.total,
+    percentPaid: summary.percentPaid,
+  }));
+  const paystackEnabled = Boolean(config?.enabled);
 
   return (
     <div>
@@ -424,7 +436,14 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
       </details>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_1fr]">
-        <Panel title="Student balances" description="Active students only. Filter by name, admission number or class.">
+        <Panel
+          title="Student balances"
+          description={
+            paystackEnabled
+              ? 'Active students only. Filter by name, admission number or class. Hover an owing student to make a Paystack payment.'
+              : 'Active students only. Filter by name, admission number or class.'
+          }
+        >
           <form method="get" className="mb-4 flex gap-2">
             <input name="q" defaultValue={q} className="admin-input" placeholder="Search students…" aria-label="Search students" />
             <button type="submit" className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-blueDark"><Search className="h-4 w-4" /> Search</button>
@@ -432,24 +451,8 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
           {filteredSummaries.length === 0 ? (
             <p className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500">{q ? 'No students match your search.' : 'No active students yet.'}</p>
           ) : (
-            <div className="max-h-[640px] space-y-2 overflow-y-auto pr-1">
-              {filteredSummaries.map(({ student, summary }) => (
-                <div key={student.id} className="rounded-xl border border-slate-200 p-3.5">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-semibold text-slate-800">{fullName(student)}</p>
-                      <p className="text-[11px] text-slate-500">{student.class_name} · {student.admission_no}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className={`text-sm font-bold ${summary.balance > 0 ? 'text-brand-orange' : 'text-emerald-600'}`}>{summary.balance > 0 ? `${formatNaira(summary.balance)} owing` : 'Paid in full'}</p>
-                      <p className="text-[11px] text-slate-500">{formatNaira(summary.paid)} of {formatNaira(summary.total)}</p>
-                    </div>
-                  </div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                    <div className={`h-full rounded-full ${summary.percentPaid >= 100 ? 'bg-emerald-500' : 'bg-brand-blue'}`} style={{ width: `${summary.percentPaid}%` }} />
-                  </div>
-                </div>
-              ))}
+            <div className="max-h-[640px] overflow-y-auto pr-1">
+              <StudentBalanceList students={balanceRows} paymentsEnabled={paystackEnabled} />
             </div>
           )}
         </Panel>

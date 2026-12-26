@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { canManage } from '@/lib/portal/access';
+import { getDivisionContext } from '@/lib/portal/division';
 import { getPortalSettings } from '@/lib/portal/data';
 import { summariseStudentFees } from '@/lib/portal/fees';
 import { paystackInitialize, resolvePaymentConfig } from '@/lib/portal/payments';
@@ -10,15 +13,54 @@ import type { FeeCategory, Payment, PortalStudent } from '@/lib/portal/types';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Receipt email for a staff-initiated payment: prefer a linked parent/guardian
+ * account, then the guardian email stored on the student record.
+ */
+async function resolveStudentReceiptEmail(supabase: SupabaseClient, student: PortalStudent): Promise<string | null> {
+  const { data: links } = await supabase
+    .from('student_guardians')
+    .select('profile_id')
+    .eq('student_id', student.id)
+    .limit(6);
+  const ids = ((links ?? []) as { profile_id?: string | null }[])
+    .map((row) => String(row.profile_id ?? '').trim())
+    .filter(Boolean);
+
+  if (ids.length) {
+    const { data: guardians } = await supabase.from('profiles').select('email, role').in('id', ids);
+    const valid = ((guardians ?? []) as { email?: string | null; role?: string | null }[])
+      .map((row) => ({ email: String(row.email ?? '').trim(), role: row.role ?? '' }))
+      .filter((row) => EMAIL_PATTERN.test(row.email));
+    const parent = valid.find((row) => row.role === 'parent');
+    if (parent) return parent.email;
+    if (valid[0]) return valid[0].email;
+  }
+
+  const onRecord = String(student.guardian_email ?? '').trim();
+  return EMAIL_PATTERN.test(onRecord) ? onRecord : null;
+}
+
 export async function POST(request: Request) {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ message: 'Please sign in to continue.' }, { status: 401 });
-  const { data: profile } = await supabase.from('profiles').select('role, email, full_name').eq('id', user.id).maybeSingle();
-  if (!profile || !['parent', 'student'].includes(profile.role)) {
-    return NextResponse.json({ message: 'Only parents and students can pay fees online.' }, { status: 403 });
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role, email, full_name, division')
+    .eq('id', user.id)
+    .maybeSingle();
+  const role = profile?.role as string | undefined;
+  const familyPayer = role === 'parent' || role === 'student';
+  // Super admins, school admins and accountants (role managers of fees) may
+  // start a Paystack payment on behalf of an owing student from Student balances.
+  const staffPayer = canManage(role, 'fees');
+  if (!profile || (!familyPayer && !staffPayer)) {
+    return NextResponse.json({ message: 'Only parents, students and the accounts team can pay fees online.' }, { status: 403 });
   }
 
   let body: { student_id?: string; category_id?: string | null };
@@ -32,10 +74,21 @@ export async function POST(request: Request) {
   const categoryId = body?.category_id ? String(body.category_id).trim() : null;
   if (!studentId) return NextResponse.json({ message: 'Select a student.' }, { status: 400 });
 
-  // RLS ensures the student is linked to this parent/student account.
+  // RLS ensures the student is linked to this parent/student account; staff
+  // with fees access can read students, so enforce the active school section.
   const { data: studentData } = await supabase.from('students').select('*').eq('id', studentId).maybeSingle();
   const student = studentData as PortalStudent | null;
   if (!student) return NextResponse.json({ message: 'Student record not found or not linked to your account.' }, { status: 404 });
+
+  if (staffPayer) {
+    const ctx = await getDivisionContext(profile as { role?: string | null; division?: string | null });
+    if (ctx.active !== 'all' && student.division !== ctx.active) {
+      return NextResponse.json(
+        { message: 'This student is not in the school section you are currently viewing. Switch section and try again.' },
+        { status: 403 },
+      );
+    }
+  }
 
   const config = await resolvePaymentConfig();
   if (!config.enabled) {
@@ -63,8 +116,20 @@ export async function POST(request: Request) {
   if (amount <= 0) return NextResponse.json({ message: 'There is no outstanding balance to pay.' }, { status: 400 });
   if (amount > 10_000_000) return NextResponse.json({ message: 'Amount exceeds the online payment limit. Please visit the school office.' }, { status: 400 });
 
-  const email = (profile.email || user.email || '').trim();
-  if (!email) return NextResponse.json({ message: 'Your account has no email address for payment receipts.' }, { status: 400 });
+  let email = '';
+  if (staffPayer) {
+    const receiptEmail = await resolveStudentReceiptEmail(supabase, student);
+    email = (receiptEmail || profile.email || user.email || '').trim();
+    if (!email) {
+      return NextResponse.json(
+        { message: 'No email address is available for the payment receipt. Add a guardian email to the student record and try again.' },
+        { status: 400 },
+      );
+    }
+  } else {
+    email = (profile.email || user.email || '').trim();
+    if (!email) return NextResponse.json({ message: 'Your account has no email address for payment receipts.' }, { status: 400 });
+  }
 
   const admin = createAdminClient();
   const reference = `CHA-PS-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
@@ -81,7 +146,10 @@ export async function POST(request: Request) {
       status: 'pending',
       gateway: 'paystack',
       gateway_reference: null,
-      notes: 'Online payment initiated via Paystack.',
+      recorded_by: staffPayer ? user.id : null,
+      notes: staffPayer
+        ? 'Online payment initiated by school staff via Paystack.'
+        : 'Online payment initiated via Paystack.',
     })
     .select('*')
     .single();
