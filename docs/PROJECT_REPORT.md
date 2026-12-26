@@ -9,7 +9,7 @@ A complete, premium school website, CMS and **school portal** for **Creative Han
 - **Live website:** https://cha-web-iota.vercel.app (custom domain `https://cha.com.ng` attached to Vercel and set as canonical, but public DNS is still pending — see §9)
 - **Admin CMS:** https://cha-web-iota.vercel.app/admin/login
 - **School portal:** https://cha-web-iota.vercel.app/portal/login
-- **Latest production deployment:** `dpl_26VjrYtPaySMU5MPdhdMQTGcHWhF` (26 Dec 2026, commit `cf0e3ad`; earlier `dpl_2pZshe7jzdKkvb4FGMaTifXyvYDh` for `6668134`, `dpl_BAKCangeK88h6qF9pnXjrmuWQKQu` for `2151d36` and `dpl_CVCSW2T7Eo3XEPBpGpqftdvnYKaC` for commits `af7952f`, `c70ce86`)
+- **Latest production deployment:** `dpl_DztXCSBXuhYhoTLbjSRvuws1Memh` (26 Dec 2026, commit `f73c6d4`, real school logo favicon; earlier `dpl_26VjrYtPaySMU5MPdhdMQTGcHWhF` for `cf0e3ad`, `dpl_2pZshe7jzdKkvb4FGMaTifXyvYDh` for `6668134`, `dpl_BAKCangeK88h6qF9pnXjrmuWQKQu` for `2151d36` and `dpl_CVCSW2T7Eo3XEPBpGpqftdvnYKaC` for commits `af7952f`, `c70ce86`)
 - **Vercel project:** `boapetglobal-9012/cha-web`
 - **Source:** `G:\CHA\cha-web` (local Git repository, branch `main`)
 - **GitHub:** https://github.com/Cebener1/cha-web — `main` pushed as owner `Cebener1` (automatic Vercel deploys not connected yet)
@@ -114,6 +114,8 @@ A full KOK-style single-school portal adapted for CHA on the same Supabase proje
 27. **Clearer payment success page** - `/portal/payment/callback` renders a distinct white `Outcome` card with a tone-coloured ring/pill (**Confirmed**, **Not completed** or **Pending**), large heading, the amount in naira for verified payments, a readable wrapped message, a separate **Payment reference** block in monospace with `break-all select-all`, and a full-width **Back to fees & payments** button. Success messages no longer embed the reference inside prose; a previously confirmed payment says it has already been credited and thanks the payer. Repeated `reference`/`trxref` parameters from Paystack continue to be handled via `firstParam`, and the callback origin-host fix remains in place.
 
 28. **Faster page navigation** - request-level lookups are deduplicated with React `cache()`: `getSession`, the server Supabase client, `getPortalClient`, `getSettings` and `getDivisionContext`, so the layout and page share one auth/profile/settings lookup per request. The staff dashboard starts announcements and all count/finance queries together in one `Promise.all` instead of waiting on sequential round-trips. Every portal dashboard route and admin route now has a `loading.tsx` skeleton (`RouteLoading` components) plus a small `layout.tsx` auth guard, giving immediate navigation feedback on click and enabling Next.js production prefetch of dynamic routes while preserving the same role redirects. No new database migration was required for this round (the latest portal SQL migrations remain the `2026122501xxxx` files listed below; the user also re-applied the latest SQL successfully).
+
+29. **Real school logo favicon** (commit `f73c6d4`) - replaced the placeholder `src/app/icon.svg` with icons generated from the real transparent school logo `public/assets/cha/logo.png`: `src/app/favicon.ico` (16/32/48/64px multi-size), `src/app/icon.png` (256px browser icon) and `src/app/apple-icon.png` (180px on a white tile for iOS). Next.js emits the icon/apple-touch link tags on every public, portal and admin page; all three files return 200 with the correct content types on production deployment `dpl_DztXCSBXuhYhoTLbjSRvuws1Memh`.
 
 ### Backend
 

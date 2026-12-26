@@ -57,7 +57,7 @@ vercel deploy --prod --yes --scope boapetglobal-9012
 
 The build normally runs `next build` on Vercel. Locally, if the build runs out of memory, set `$env:NODE_OPTIONS='--max-old-space-size=2048'` before `npm run build`.
 
-**Latest production deployment (26 December 2026):** `dpl_26VjrYtPaySMU5MPdhdMQTGcHWhF` for commit `cf0e3ad`, READY and aliased to `https://cha-web-iota.vercel.app`. This portal UX/performance round (linked dashboard cards, CBT one-question paging, compact mobile portal and `inputMode` keyboards, clearer payment callback, request caching and route loading skeletons) changed application code only; no new environment variables or SQL migrations were required. See `docs/PROJECT_REPORT.md` for the full deployment history.
+**Latest production deployment (26 December 2026):** `dpl_DztXCSBXuhYhoTLbjSRvuws1Memh` for commit `f73c6d4` (real school logo favicon; READY and aliased to `https://cha-web-iota.vercel.app`); the previous UX/performance release was `dpl_26VjrYtPaySMU5MPdhdMQTGcHWhF` for commit `cf0e3ad`. The preceding portal UX/performance round (commit `cf0e3ad`: linked dashboard cards, CBT one-question paging, compact mobile portal and `inputMode` keyboards, clearer payment callback, request caching and route loading skeletons) and the favicon change also changed application code only; no new environment variables or SQL migrations were required. See `docs/PROJECT_REPORT.md` for the full deployment history.
 
 ### Continuous deployment from GitHub (recommended)
 
