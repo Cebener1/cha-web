@@ -9,7 +9,7 @@ A complete, premium school website, CMS and **school portal** for **Creative Han
 - **Live website:** https://cha-web-iota.vercel.app (custom domain `https://cha.com.ng` attached to Vercel and set as canonical, but public DNS is still pending — see §9)
 - **Admin CMS:** https://cha-web-iota.vercel.app/admin/login
 - **School portal:** https://cha-web-iota.vercel.app/portal/login
-- **Latest production deployment:** `dpl_CVCSW2T7Eo3XEPBpGpqftdvnYKaC` (26 Dec 2026, commits `af7952f`, `c70ce86`)
+- **Latest production deployment:** `dpl_BAKCangeK88h6qF9pnXjrmuWQKQu` (26 Dec 2026, commit `2151d36`; earlier `dpl_CVCSW2T7Eo3XEPBpGpqftdvnYKaC` for commits `af7952f`, `c70ce86`)
 - **Vercel project:** `boapetglobal-9012/cha-web`
 - **Source:** `G:\CHA\cha-web` (local Git repository, branch `main`)
 - **GitHub:** https://github.com/Cebener1/cha-web — `main` pushed as owner `Cebener1` (automatic Vercel deploys not connected yet)
@@ -158,10 +158,12 @@ The full verifier suite below ran and passed on production deployment `dpl_28WsF
 
 Latest feature round on production deployment `dpl_CVCSW2T7Eo3XEPBpGpqftdvnYKaC` (commits `af7952f`, `c70ce86`, 26 Dec 2026): typecheck (`tsgo --noEmit`) and local `npm run build` passed; local and live `smoke.mjs` (22/22), `verify-divisions.mjs`, `verify-portal.mjs` (221/221), `verify-admin-pages.mjs`, `verify-roles.mjs` and `verify-owner-promotion.mjs` passed. Live spot-checks confirmed the homepage typing-slider markup (three slides with per-slide photos and `type_ms`/`hold_ms`), the longer footer tagline on the site and in `/admin/settings`, `/assets/cha/logo.png` in the public header/footer, portal login, portal shell and admin login with no white wrapper, the admin Homepage hero slide editor, the accountant **Make payment** action on `/portal/fees`, and `logo.png` served as `image/png`. A local `_tmp` API test verified the staff payment action (staff 200, section mismatch 403, teacher 403, parent 200, guest 401, test rows cleaned). Earlier feature sections were verified on `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa` (25 Dec 2026) and later deployments unless noted.
 
+Paystack callback fix on production deployment `dpl_BAKCangeK88h6qF9pnXjrmuWQKQu` (commit `2151d36`, 26 Dec 2026): a student's Paystack test payment succeeded at Paystack but the callback URL used the canonical `https://cha.com.ng` origin, which is not resolvable yet, so the payment row stayed `pending`. `initialize/route.ts` now returns the callback to the host the payment was started on when it is a trusted app host (`cha.com.ng`, `www.cha.com.ng`, `cha-web-iota.vercel.app`, `*-boapetglobal-9012.vercel.app`, localhost), falling back to `NEXT_PUBLIC_SITE_URL`. Two pending student payments that had succeeded at Paystack (`CHA-PS-MY4F0KL6-6HPBPU`, ₦5,000 bank transfer paid 12:48:43 UTC; `CHA-PS-MY4F2X25-MQDSTD`, ₦5,000 card paid 12:50:15 UTC) were each verified server-side against Paystack (success, amount, currency, student and payment metadata all matched) and marked `completed`. The student's retry produced two separate successful transactions, so the school should review/refund one if the second was an accidental duplicate; the live callback page then rendered "Payment confirmed" for `CHA-PS-MY4F2X25-MQDSTD`, `/portal/fees` showed the payment, and live `smoke.mjs` passed 22/22.
+
 ### Build and types
 
 - `tsgo --noEmit` (TypeScript native preview) — passed with no errors after the latest changes. `npm run build` also completed successfully locally on 26 December 2026 after installing dependencies (Next.js 15.5.31, all routes compiled). On this low-memory machine regular `tsc` can hit Windows commit exhaustion, so `tsgo` is the quicker typecheck.
-- Vercel production builds - passed (Next.js 15.5.31, deployments READY and aliased to `cha-web-iota.vercel.app`), latest on `dpl_CVCSW2T7Eo3XEPBpGpqftdvnYKaC`.
+- Vercel production builds - passed (Next.js 15.5.31, deployments READY and aliased to `cha-web-iota.vercel.app`), latest on `dpl_BAKCangeK88h6qF9pnXjrmuWQKQu`.
 - Earlier baseline (before the latest image/theme/section changes): local `npx tsc --noEmit` passed and a local `npm run build` passed.
 
 ### Production smoke test — `node scripts/smoke.mjs https://cha-web-iota.vercel.app`
@@ -224,7 +226,7 @@ The final portal verification run also caught a policy defect: migration `202612
 
 ### Software Owner console, promotion & UI verification - `node scripts/verify-owner-promotion.mjs https://cha-web-iota.vercel.app`
 
-32/32 checks passed on `dpl_CVCSW2T7Eo3XEPBpGpqftdvnYKaC` (and earlier on `dpl_28WsFKgFcaLJcg5Qtgzur3Rojqjd` and `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa`):
+32/32 checks passed on `dpl_CVCSW2T7Eo3XEPBpGpqftdvnYKaC` (and earlier on `dpl_28WsFKgFcaLJcg5Qtgzur3Rojqjd` and `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa`; re-checked on `dpl_BAKCangeK88h6qF9pnXjrmuWQKQu` with the superadmin login from `ADMIN_CREDENTIALS.txt`):
 
 - Super Administrator opens `/portal/owner` and every tab (Schools & plans, Feature overrides, Invoices, Support settings, Audit log); the seeded Creative Hands Academy tenant is present and no missing-table notice is shown; School Administrator is redirected to `/portal?denied=owner`
 - Owner console RLS: super admin can read `platform_schools`; school admin gets zero rows and cannot insert schools, write `platform_audit` or write `platform_school_features`; anonymous cannot read `platform_schools`
