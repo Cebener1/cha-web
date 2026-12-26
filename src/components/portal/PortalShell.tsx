@@ -19,6 +19,7 @@ import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { DivisionSwitcher } from '@/components/portal/DivisionSwitcher';
+import { PortalFeedbackHost } from '@/components/portal/PortalFeedback';
 import { portalIcon } from '@/components/portal/PortalIcon';
 import { DIVISION_LABELS, DIVISION_SHORT_LABELS, type Division } from '@/lib/portal/division-shared';
 
@@ -466,6 +467,8 @@ export function PortalShell({
           </button>
         </div>
       </nav>
+
+      <PortalFeedbackHost />
     </div>
   );
 }

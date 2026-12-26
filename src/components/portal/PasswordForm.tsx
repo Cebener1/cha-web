@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { KeyRound, Loader2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { notifyPortalFeedback } from '@/components/portal/PortalFeedback';
 
 export function PasswordForm() {
   const [password, setPassword] = useState('');
@@ -15,13 +16,17 @@ export function PasswordForm() {
     e.preventDefault();
     setMessage('');
     if (password.length < 8) {
+      const text = 'Password must be at least 8 characters.';
       setOk(false);
-      setMessage('Password must be at least 8 characters.');
+      setMessage(text);
+      notifyPortalFeedback({ ok: false, message: text, title: 'Password not updated' });
       return;
     }
     if (password !== confirm) {
+      const text = 'The two passwords do not match.';
       setOk(false);
-      setMessage('The two passwords do not match.');
+      setMessage(text);
+      notifyPortalFeedback({ ok: false, message: text, title: 'Password not updated' });
       return;
     }
     setLoading(true);
@@ -29,12 +34,15 @@ export function PasswordForm() {
     const { error } = await supabase.auth.updateUser({ password });
     setLoading(false);
     if (error) {
+      const text = error.message || 'Could not update your password.';
       setOk(false);
-      setMessage(error.message || 'Could not update your password.');
+      setMessage(text);
+      notifyPortalFeedback({ ok: false, message: text, title: 'Password not updated' });
       return;
     }
     setOk(true);
     setMessage('Your password has been updated.');
+    notifyPortalFeedback({ ok: true, message: 'Your password has been updated.', title: 'Password updated' });
     setPassword('');
     setConfirm('');
   }

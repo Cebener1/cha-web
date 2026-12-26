@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { AlertCircle, CheckCircle2, Clock, Loader2 } from 'lucide-react';
 import type { ActionState } from '@/lib/types';
 import type { LearningQuestion } from '@/lib/portal/types';
+import { notifyPortalFeedback } from '@/components/portal/PortalFeedback';
 import { cn } from '@/lib/utils';
 
 type SubmitAction = (prev: ActionState, formData: FormData) => Promise<ActionState>;
@@ -33,12 +34,24 @@ export function AssessmentRunner({
   const [answered, setAnswered] = useState<Record<string, boolean>>({});
   const submittedRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const lastFeedback = useRef<ActionState | null>(null);
 
   const answeredCount = useMemo(() => Object.values(answered).filter(Boolean).length, [answered]);
 
   useEffect(() => {
     if (state.ok) router.refresh();
   }, [state.ok, router]);
+
+  useEffect(() => {
+    if (state.message && state !== lastFeedback.current) {
+      notifyPortalFeedback({
+        ok: state.ok,
+        message: state.message,
+        title: state.ok ? 'Assessment submitted' : 'Submission failed',
+      });
+    }
+    lastFeedback.current = state;
+  }, [state]);
 
   // Warn before closing or reloading while an attempt is in progress.
   useEffect(() => {

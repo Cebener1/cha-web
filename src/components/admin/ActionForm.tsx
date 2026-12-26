@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, type ReactNode } from 'react';
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import type { ActionState } from '@/lib/types';
+import { notifyPortalFeedback } from '@/components/portal/PortalFeedback';
 import { cn } from '@/lib/utils';
 
 type ServerAction = (prev: ActionState, formData: FormData) => Promise<ActionState>;
@@ -29,6 +30,7 @@ export function ActionForm({
   const [state, formAction, pending] = useActionState(action, { ok: false, message: '' });
   const formRef = useRef<HTMLFormElement>(null);
   const lastOk = useRef(false);
+  const lastFeedback = useRef<ActionState | null>(null);
 
   useEffect(() => {
     if (resetOnSuccess && state.ok && !lastOk.current) {
@@ -36,6 +38,16 @@ export function ActionForm({
     }
     lastOk.current = state.ok;
   }, [state, resetOnSuccess]);
+
+  // Every completed action (success or failure) triggers the portal's
+  // full-screen confirmation overlay. Outside the portal (e.g. the website
+  // CMS) no host is mounted, so the event is simply ignored.
+  useEffect(() => {
+    if (state.message && state !== lastFeedback.current) {
+      notifyPortalFeedback({ ok: state.ok, message: state.message });
+    }
+    lastFeedback.current = state;
+  }, [state]);
 
   return (
     <form ref={formRef} action={formAction} className={className}>

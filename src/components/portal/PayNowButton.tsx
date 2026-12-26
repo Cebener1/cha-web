@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Loader2, Wallet } from 'lucide-react';
 import { formatNaira } from '@/lib/portal/utils';
+import { notifyPortalFeedback } from '@/components/portal/PortalFeedback';
 
 export function PayNowButton({
   studentId,
@@ -29,13 +30,17 @@ export function PayNowButton({
       });
       const data = (await response.json().catch(() => null)) as { authorization_url?: string; message?: string } | null;
       if (!response.ok || !data?.authorization_url) {
-        setError(data?.message || 'Payments are not available right now. Please contact the school office.');
+        const message = data?.message || 'Payments are not available right now. Please contact the school office.';
+        setError(message);
+        notifyPortalFeedback({ ok: false, message, title: 'Payment could not start' });
         setLoading(false);
         return;
       }
       window.location.href = data.authorization_url;
     } catch {
-      setError('Unable to reach the payment service. Check your connection and try again.');
+      const message = 'Unable to reach the payment service. Check your connection and try again.';
+      setError(message);
+      notifyPortalFeedback({ ok: false, message, title: 'Payment could not start' });
       setLoading(false);
     }
   }

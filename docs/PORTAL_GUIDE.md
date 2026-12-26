@@ -130,6 +130,10 @@ Student records live in **Students** (`/portal/students`, managed by the registr
 
 ## 4. Daily operations
 
+### Action feedback
+
+Every completed portal action (saving or deleting records, recording payments, submitting assessments, changing a password, or a Paystack start-up failure) triggers a full-screen animated confirmation over the portal: **Action successful** with a drawn green/gold check and the result message, or **Action failed** with a drawn red X and the error message. Success auto-dismisses after about 3.6 seconds (or press **Continue**, Escape, the close button or click the backdrop); failures stay until dismissed with **Back to form**, Escape or the close button. The overlay lives in `src/components/portal/PortalFeedback.tsx`, is mounted once by `PortalShell`, and honours reduced-motion preferences. Inline status messages inside forms remain as a fallback.
+
 ### Students and admissions
 
 - **Students** (`/portal/students`): search/filter students, add or edit records, update status (`active`, `graduated`, `transferred`, `withdrawn`, `suspended`), manage guardian links and linked login accounts, view a student summary. Teachers, accountants and other non-registrar roles have read-only access where the matrix allows.
