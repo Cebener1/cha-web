@@ -16,6 +16,44 @@ export const dynamic = 'force-dynamic';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
+ * Origin Paystack should send the payer back to.
+ *
+ * The canonical `NEXT_PUBLIC_SITE_URL` (cha.com.ng) is used for SEO/metadata,
+ * but Paystack's callback must return to the host the payment was started on
+ * (for example the live `cha-web-iota.vercel.app` alias while custom-domain
+ * DNS is still pending). Only known app hosts are trusted.
+ */
+function resolveCallbackOrigin(request: Request): string {
+  const configured = new URL(getSiteUrl());
+  const requestUrl = new URL(request.url);
+  const forwardedProto = (request.headers.get('x-forwarded-proto') ?? '').split(',')[0]?.trim().toLowerCase();
+  const forwardedHost = (request.headers.get('x-forwarded-host') ?? '').split(',')[0]?.trim().toLowerCase();
+  const hostHeader = (request.headers.get('host') ?? '').split(',')[0]?.trim().toLowerCase();
+  const host = forwardedHost || hostHeader || requestUrl.host;
+  const proto =
+    forwardedProto === 'http' || forwardedProto === 'https' ? forwardedProto : requestUrl.protocol.replace(':', '');
+  try {
+    const candidate = new URL(`${proto}://${host}`);
+    const hostname = candidate.hostname.toLowerCase();
+    const siteHost = configured.hostname.toLowerCase();
+    const trusted =
+      hostname === siteHost ||
+      hostname === `www.${siteHost}` ||
+      hostname === 'cha-web-iota.vercel.app' ||
+      hostname.endsWith('-boapetglobal-9012.vercel.app') ||
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1';
+    if (trusted) {
+      const local = hostname === 'localhost' || hostname === '127.0.0.1';
+      return `${local ? proto : 'https'}://${candidate.host}`;
+    }
+  } catch {
+    // Malformed host header: fall through to the configured site URL.
+  }
+  return configured.origin;
+}
+
+/**
  * Receipt email for a staff-initiated payment: prefer a linked parent/guardian
  * account, then the guardian email stored on the student record.
  */
@@ -158,7 +196,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: 'Could not start the payment. Please try again.' }, { status: 500 });
   }
 
-  const callbackUrl = `${getSiteUrl()}/portal/payment/callback?reference=${encodeURIComponent(reference)}`;
+  const callbackUrl = `${resolveCallbackOrigin(request)}/portal/payment/callback?reference=${encodeURIComponent(reference)}`;
   try {
     const init = await paystackInitialize({
       secretKey: config.secretKey,
