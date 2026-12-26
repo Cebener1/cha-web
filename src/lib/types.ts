@@ -49,6 +49,12 @@ export interface SiteSettings {
 export interface BlockItem {
   title: string;
   text: string;
+  /** Optional hero-slider extras; ignored by other content sections. */
+  image_url?: string;
+  /** Hero slider: typing speed in milliseconds per character. */
+  type_ms?: number;
+  /** Hero slider: pause after typing finishes, in milliseconds, before the next slide. */
+  hold_ms?: number;
 }
 
 export interface ContentBlock {

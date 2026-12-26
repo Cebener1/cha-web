@@ -1,10 +1,46 @@
-import type { SiteSettings } from '@/lib/types';
+import type { BlockItem, SiteSettings } from '@/lib/types';
 import { CHA_IMAGES } from '@/lib/images';
+
+export const SCHOOL_TAGLINE =
+  'Nurturing creativity, building strong character, and inspiring academic excellence. At Creative Hands Academy, we empower every child to discover their unique potential, develop confidence, embrace innovation, and grow into responsible individuals equipped to make a positive impact on the world.';
+
+/** Default hero-slider timing (also used when a slide omits its own values). */
+export const HERO_TYPE_MS = 45;
+export const HERO_HOLD_MS = 4500;
+
+/**
+ * Hero slides used when the CMS has not configured its own hero slider.
+ * Each slide pairs a headline and supporting text with its own photograph;
+ * the headline and text type out on screen before the picture switches.
+ */
+export const DEFAULT_HERO_SLIDES: BlockItem[] = [
+  {
+    title: 'Where Creativity Meets Excellence in Education',
+    text: 'At Creative Hands Academy, we nurture young minds, encourage creativity and build the character and confidence children need to thrive.',
+    image_url: CHA_IMAGES.hero,
+    type_ms: HERO_TYPE_MS,
+    hold_ms: HERO_HOLD_MS,
+  },
+  {
+    title: 'A Caring Community That Knows Every Child',
+    text: 'Dedicated teachers and a supportive school family help every pupil feel safe, valued and ready to learn every day.',
+    image_url: CHA_IMAGES.pupilsCultural,
+    type_ms: HERO_TYPE_MS,
+    hold_ms: HERO_HOLD_MS,
+  },
+  {
+    title: 'Strong Character, Creative Minds, Bright Futures',
+    text: 'From the classroom to cultural celebrations and campus life, children grow in confidence, curiosity and responsibility.',
+    image_url: CHA_IMAGES.pupilsMural,
+    type_ms: HERO_TYPE_MS,
+    hold_ms: HERO_HOLD_MS,
+  },
+];
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   id: 1,
   school_name: 'Creative Hands Academy',
-  tagline: 'Nurturing creativity, character and academic excellence',
+  tagline: SCHOOL_TAGLINE,
   address: 'Km 4, CHA Arena, Oye-Are Road, Oye-Ekiti, Ekiti State, Nigeria.',
   phone_primary: '0806 091 5447',
   phone_secondary: '0815 585 7170',

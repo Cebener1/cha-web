@@ -37,7 +37,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
             <div className="flex items-center gap-3">
               {settings.logo_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={settings.logo_url} alt={`${settings.school_name} logo`} className="h-14 w-auto rounded-2xl bg-white p-2 shadow-lg transition-transform duration-500 hover:-rotate-2 hover:scale-105" />
+                <img src={settings.logo_url} alt={`${settings.school_name} logo`} className="h-16 w-auto shrink-0 object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.45)] transition-transform duration-500 hover:-rotate-2 hover:scale-105" />
               ) : (
                 <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-gold to-brand-orange font-heading text-base font-extrabold text-brand-blueDark shadow-gold transition-transform duration-500 hover:-rotate-3 hover:scale-105">
                   CHA

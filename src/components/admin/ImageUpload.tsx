@@ -25,17 +25,25 @@ export function ImageUpload({
   defaultValue = '',
   helpText,
   previewClassName = 'h-36 w-full rounded-xl object-cover',
+  onChange,
 }: {
   name: string;
   label?: string;
   defaultValue?: string | null;
   helpText?: string;
   previewClassName?: string;
+  /** Optional callback so a parent editor can mirror the uploaded URL. */
+  onChange?: (value: string) => void;
 }) {
   const inputId = useId();
   const [value, setValue] = useState(defaultValue ?? '');
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
+
+  function updateValue(next: string) {
+    setValue(next);
+    onChange?.(next);
+  }
 
   async function onFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -64,7 +72,7 @@ export function ImageUpload({
         return;
       }
       const { data: publicUrlData } = supabase.storage.from('media').getPublicUrl(data.path);
-      setValue(publicUrlData.publicUrl);
+      updateValue(publicUrlData.publicUrl);
     } catch {
       setError('Upload failed. Please check your connection and try again.');
     } finally {
@@ -92,7 +100,7 @@ export function ImageUpload({
               </label>
               <button
                 type="button"
-                onClick={() => setValue('')}
+                onClick={() => updateValue('')}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:border-red-300 hover:bg-red-50"
               >
                 <Trash2 className="h-3.5 w-3.5" /> Remove
@@ -128,8 +136,8 @@ export function ImageUpload({
       <input
         type="text"
         value={value}
-        onChange={(e) => setValue(e.target.value)}
-        placeholder="Or paste an image URL / path (e.g. /assets/logo/logo.svg)"
+        onChange={(e) => updateValue(e.target.value)}
+        placeholder="Or paste an image URL / path (e.g. /assets/cha/hero.jpg)"
         aria-label={`${label} URL`}
         className="admin-input mt-2 text-xs"
       />

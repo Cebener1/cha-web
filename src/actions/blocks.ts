@@ -15,13 +15,32 @@ function nullable(fd: FormData, key: string) {
 function isChecked(fd: FormData, key: string) {
   return fd.getAll(key).some((v) => v === 'on' || v === '1' || v === 'true');
 }
+function clampTiming(value: unknown, min: number, max: number): number | undefined {
+  if (value === null || value === undefined || value === '') return undefined;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return undefined;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
 function parseItems(raw: string): BlockItem[] {
   try {
     const parsed = JSON.parse(raw || '[]');
     if (!Array.isArray(parsed)) return [];
     return parsed
       .filter((item) => item && typeof item === 'object')
-      .map((item) => ({ title: String(item.title ?? '').trim(), text: String(item.text ?? '').trim() }))
+      .map((item) => {
+        const next: BlockItem = {
+          title: String(item.title ?? '').trim(),
+          text: String(item.text ?? '').trim(),
+        };
+        // Optional hero-slider fields (image per slide + typing/hold timing).
+        const imageUrl = typeof item.image_url === 'string' ? item.image_url.trim() : '';
+        if (imageUrl) next.image_url = imageUrl;
+        const typeMs = clampTiming(item.type_ms, 10, 250);
+        if (typeMs !== undefined) next.type_ms = typeMs;
+        const holdMs = clampTiming(item.hold_ms, 800, 30000);
+        if (holdMs !== undefined) next.hold_ms = holdMs;
+        return next;
+      })
       .filter((item) => item.title || item.text);
   } catch {
     return [];

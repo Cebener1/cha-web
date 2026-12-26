@@ -18,10 +18,11 @@ import {
   Sparkles,
   Star,
 } from 'lucide-react';
-import { Reveal, FadeIn } from '@/components/ui/Reveal';
+import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { TextBody } from '@/components/public/TextBody';
 import { SchoolSections } from '@/components/public/SchoolSections';
+import { HeroSlider, type HeroSlide } from '@/components/public/HeroSlider';
 import {
   getActivities,
   getBlockMap,
@@ -31,14 +32,66 @@ import {
   getSettings,
   getTestimonials,
 } from '@/lib/content';
-import { formatDate, telHref, whatsappHref } from '@/lib/utils';
+import { formatDate, getSiteUrl, telHref, whatsappHref } from '@/lib/utils';
 import { CHA_IMAGES } from '@/lib/images';
+import { DEFAULT_HERO_SLIDES, HERO_HOLD_MS, HERO_TYPE_MS } from '@/lib/defaults';
+import type { ContentBlock } from '@/lib/types';
 
 const HERO_PLACEHOLDER = CHA_IMAGES.hero;
 const INFO_PLACEHOLDER = CHA_IMAGES.about;
 
 function isPlaceholder(url: string | null | undefined) {
   return !url || url.includes('placeholder');
+}
+
+function clampTiming(value: number | undefined, min: number, max: number, fallback: number) {
+  if (value === undefined || !Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(value)));
+}
+
+/**
+ * Resolve hero slider slides: CMS-managed `items` win; otherwise an existing
+ * single hero block becomes slide 1 followed by the built-in slides, and a
+ * fresh install uses the built-in slider defaults.
+ */
+function buildHeroSlides(hero?: ContentBlock | null): HeroSlide[] {
+  const defaults = DEFAULT_HERO_SLIDES.map((item) => ({
+    title: item.title,
+    text: item.text,
+    image_url: item.image_url || HERO_PLACEHOLDER,
+    type_ms: clampTiming(item.type_ms, 10, 250, HERO_TYPE_MS),
+    hold_ms: clampTiming(item.hold_ms, 800, 30000, HERO_HOLD_MS),
+  }));
+
+  if (hero?.items?.length) {
+    const fallbackImage = hero.image_url || HERO_PLACEHOLDER;
+    return hero.items.map((item, idx) => {
+      const fallback = defaults[idx % defaults.length];
+      return {
+        title: item.title || fallback.title,
+        text: item.text || fallback.text,
+        image_url: item.image_url || fallbackImage || fallback.image_url,
+        type_ms: clampTiming(item.type_ms, 10, 250, HERO_TYPE_MS),
+        hold_ms: clampTiming(item.hold_ms, 800, 30000, HERO_HOLD_MS),
+      };
+    });
+  }
+
+  if (hero && (hero.title || hero.subtitle || hero.image_url)) {
+    const first: HeroSlide = {
+      title: hero.title || defaults[0].title,
+      text: hero.subtitle || defaults[0].text,
+      image_url: hero.image_url || HERO_PLACEHOLDER,
+      type_ms: HERO_TYPE_MS,
+      hold_ms: HERO_HOLD_MS,
+    };
+    const rest = defaults
+      .slice(1)
+      .filter((slide) => slide.title !== first.title && slide.image_url !== first.image_url);
+    return [first, ...rest];
+  }
+
+  return defaults;
 }
 
 export default async function HomePage() {
@@ -66,8 +119,27 @@ export default async function HomePage() {
   const ctaBlock = blocks.cta;
   const contactBlock = blocks.contact;
 
-  const heroImage = hero?.image_url || HERO_PLACEHOLDER;
+  const heroSlides = buildHeroSlides(hero);
   const wa = whatsappHref(settings.whatsapp);
+  const siteUrl = getSiteUrl();
+  const schoolJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'School',
+    name: settings.school_name,
+    url: siteUrl,
+    // Legacy square emblem kept for search/social structured data.
+    logo: `${siteUrl}${CHA_IMAGES.logoJpg}`,
+    image: `${siteUrl}${CHA_IMAGES.hero}`,
+    description: settings.seo_description || undefined,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: settings.address || undefined,
+      addressLocality: 'Oye-Ekiti',
+      addressRegion: 'Ekiti State',
+      addressCountry: 'NG',
+    },
+    telephone: settings.phone_primary || undefined,
+  };
   const featuredGallery = gallery.slice(0, 6);
   const ctaApplyHref = ctaBlock?.items?.[0]?.text || '/admissions#enquiry';
   const ctaApplyLabel = ctaBlock?.items?.[0]?.title || 'Apply for Admission';
@@ -76,91 +148,17 @@ export default async function HomePage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schoolJsonLd).replace(/</g, '\\u003c') }}
+      />
       {/* ============================= HERO ============================= */}
       <section className="relative overflow-hidden bg-hero-glow text-white">
         <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.16)_1px,transparent_1px)] [background-size:28px_28px]" />
         <div className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-brand-gold/20 blur-3xl drift-soft" />
         <div className="pointer-events-none absolute -right-24 bottom-10 h-96 w-96 rounded-full bg-brand-orange/20 blur-3xl drift-soft [animation-delay:-6s]" />
 
-        <div className="container-x relative grid items-center gap-12 pb-24 pt-14 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:pb-32 lg:pt-20">
-          <div>
-            <FadeIn>
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold backdrop-blur">
-                <span className="h-1.5 w-1.5 rounded-full bg-brand-gold" /> Creative Hands Academy • Oye-Ekiti
-              </span>
-            </FadeIn>
-            <FadeIn delay={0.08}>
-              <h1 className="mt-5 max-w-2xl text-4xl font-extrabold leading-[1.08] text-white sm:text-5xl lg:text-[3.6rem]">
-                {hero?.title || 'Where Creativity Meets Excellence in Education'}
-              </h1>
-            </FadeIn>
-            <FadeIn delay={0.16}>
-              <p className="mt-5 max-w-xl text-base leading-8 text-blue-100/90 sm:text-lg">
-                {hero?.subtitle ||
-                  'At Creative Hands Academy, we nurture young minds, encourage creativity and build the character and confidence children need to thrive.'}
-              </p>
-            </FadeIn>
-            <FadeIn delay={0.24}>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/about" className="btn-gold">
-                  Explore Our School <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link href="/admissions#enquiry" className="btn-ghost-light">
-                  Apply for Admission
-                </Link>
-              </div>
-            </FadeIn>
-            <FadeIn delay={0.32}>
-              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5 text-sm text-blue-100/85">
-                {['Caring learning community', 'Character-based learning', 'Boarding facilities'].map((item) => (
-                  <span key={item} className="inline-flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-brand-gold" /> {item}
-                  </span>
-                ))}
-              </div>
-            </FadeIn>
-          </div>
-
-          <FadeIn delay={0.18} className="relative">
-            <div className="relative mx-auto max-w-xl">
-              <div className="absolute -inset-4 rounded-[2.8rem] bg-gradient-to-tr from-brand-gold/25 via-transparent to-brand-orange/25 blur-2xl" />
-              <div className="relative overflow-hidden rounded-[2.2rem] border border-white/15 bg-white/10 p-2 shadow-2xl backdrop-blur transition-transform duration-500 hover:scale-[1.01]">
-                <div className="img-zoom rounded-[1.7rem]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={heroImage}
-                    alt="Creative Hands Academy pupils in cultural attire"
-                    className="aspect-[4/3] w-full rounded-[1.7rem] object-cover"
-                  />
-                </div>
-                {isPlaceholder(heroImage) ? (
-                  <span className="absolute left-6 top-6 inline-flex items-center gap-1.5 rounded-full bg-brand-gold px-3 py-1.5 text-[11px] font-bold text-brand-blueDark shadow">
-                    <ImageIcon className="h-3.5 w-3.5" /> Illustrative artwork — official school photo pending
-                  </span>
-                ) : null}
-              </div>
-
-              <div className="absolute -bottom-6 -left-2 hidden w-64 rounded-2xl border border-white/20 bg-white p-4 text-brand-ink shadow-card transition-transform duration-500 hover:-translate-y-1 sm:block lg:-left-10">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-goldSoft text-brand-blue">
-                    <HeartHandshake className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold">A caring community</p>
-                    <p className="text-xs leading-5 text-brand-muted">Every child known, valued and encouraged.</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="absolute -right-2 -top-5 hidden h-20 w-20 items-center justify-center rounded-full bg-brand-gold text-brand-blueDark shadow-gold sm:flex lg:-right-6">
-                <div className="text-center">
-                  <Sparkles className="mx-auto h-5 w-5" />
-                  <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wide">Creativity</p>
-                </div>
-              </div>
-            </div>
-          </FadeIn>
-        </div>
+        <HeroSlider slides={heroSlides} />
 
         <div className="relative h-10 w-full overflow-hidden sm:h-14" aria-hidden="true">
           <svg viewBox="0 0 1440 70" preserveAspectRatio="none" className="absolute inset-0 h-full w-full fill-white">

@@ -18,14 +18,28 @@ function db(client?: SupabaseClient) {
   return client ?? createPublicClient();
 }
 
+function parseTiming(value: unknown): number | undefined {
+  if (value === null || value === undefined || value === '') return undefined;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : undefined;
+}
+
 function normalizeItems(value: unknown): BlockItem[] {
   if (!Array.isArray(value)) return [];
   return value
     .filter((item): item is Record<string, unknown> => !!item && typeof item === 'object')
-    .map((item) => ({
-      title: typeof item.title === 'string' ? item.title : '',
-      text: typeof item.text === 'string' ? item.text : '',
-    }))
+    .map((item) => {
+      const normalized: BlockItem = {
+        title: typeof item.title === 'string' ? item.title : '',
+        text: typeof item.text === 'string' ? item.text : '',
+      };
+      if (typeof item.image_url === 'string' && item.image_url.trim()) normalized.image_url = item.image_url.trim();
+      const typeMs = parseTiming(item.type_ms);
+      if (typeMs !== undefined) normalized.type_ms = typeMs;
+      const holdMs = parseTiming(item.hold_ms);
+      if (holdMs !== undefined) normalized.hold_ms = holdMs;
+      return normalized;
+    })
     .filter((item) => item.title || item.text);
 }
 

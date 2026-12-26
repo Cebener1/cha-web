@@ -22,6 +22,7 @@ import { DivisionSwitcher } from '@/components/portal/DivisionSwitcher';
 import { PortalFeedbackHost } from '@/components/portal/PortalFeedback';
 import { portalIcon } from '@/components/portal/PortalIcon';
 import { DIVISION_LABELS, DIVISION_SHORT_LABELS, type Division } from '@/lib/portal/division-shared';
+import { CHA_IMAGES } from '@/lib/images';
 
 const GROUP_ORDER: PortalNavItem['group'][] = [
   'Overview',
@@ -76,15 +77,18 @@ export function PortalShell({
   profile,
   division = 'all',
   canSwitchDivision = false,
+  logoUrl,
   children,
 }: {
   profile: { full_name: string | null; email: string | null; role: string; avatar_url?: string | null };
   division?: Division;
   canSwitchDivision?: boolean;
+  logoUrl?: string | null;
   children: ReactNode;
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const brandLogo = logoUrl || CHA_IMAGES.logo;
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -309,9 +313,8 @@ export function PortalShell({
       {/* Mobile top bar */}
       <div className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 backdrop-blur-xl lg:hidden">
         <Link href="/portal" className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-blue to-brand-blueMid font-heading text-[11px] font-extrabold text-white shadow-soft">
-            CHA
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={brandLogo} alt="Creative Hands Academy logo" className="h-10 w-auto shrink-0 object-contain" />
           <span className="min-w-0">
             <span className="block truncate font-heading text-sm font-bold leading-tight text-slate-900">
               {activeItem?.label || 'School Portal'}
@@ -364,9 +367,8 @@ export function PortalShell({
             >
               <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 px-4">
                 <span className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-brand-gold to-brand-orange font-heading text-[10px] font-extrabold text-brand-blueDark">
-                    CHA
-                  </span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={brandLogo} alt="Creative Hands Academy logo" className="h-10 w-auto shrink-0 object-contain" />
                   <span className="font-heading text-sm font-bold">School Portal</span>
                 </span>
                 <button
@@ -388,9 +390,8 @@ export function PortalShell({
         {/* Desktop sidebar */}
         <aside className="sticky top-0 hidden h-screen w-[272px] shrink-0 flex-col overflow-hidden bg-brand-blueDark text-white lg:flex">
           <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-gold to-brand-orange font-heading text-[11px] font-extrabold text-brand-blueDark shadow-gold">
-              CHA
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={brandLogo} alt="Creative Hands Academy logo" className="h-12 w-auto shrink-0 object-contain" />
             <div className="min-w-0">
               <p className="font-heading text-sm font-bold leading-tight">School Portal</p>
               <p className="truncate text-[11px] text-blue-200">Creative Hands Academy</p>

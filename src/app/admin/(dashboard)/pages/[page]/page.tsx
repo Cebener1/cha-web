@@ -5,17 +5,18 @@ import { AdminPageHeader, Field } from '@/components/admin/AdminPageHeader';
 import { ActionForm } from '@/components/admin/ActionForm';
 import { ImageUpload } from '@/components/admin/ImageUpload';
 import { ItemsEditor } from '@/components/admin/ItemsEditor';
+import { HeroSlidesEditor } from '@/components/admin/HeroSlidesEditor';
 import { requireStaff } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { getBlocks } from '@/lib/content';
-import { ADMIN_PAGES } from '@/lib/defaults';
+import { ADMIN_PAGES, DEFAULT_HERO_SLIDES, HERO_HOLD_MS, HERO_TYPE_MS } from '@/lib/defaults';
 import { updateBlockAction } from '@/actions/blocks';
 import { cn } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 
 const PAGE_NOTES: Record<string, string> = {
-  home: 'Edit every section of the homepage. Sections marked “items” use the card/step list below.',
+  home: 'Edit every section of the homepage. The Hero section uses the slide editor (picture, headline, text and typing timing per slide); sections marked “items” use the card/step list below.',
   about: 'Edit the About page: story, mission, vision, values, philosophy and section headings.',
   academics: 'Edit the Academics page introduction. Individual programmes are managed under Programmes.',
   admissions: 'Edit the admissions introduction, process steps, requirements, FAQs and contact note.',
@@ -27,7 +28,7 @@ const PAGE_NOTES: Record<string, string> = {
 };
 
 const ITEM_HINTS: Record<string, string> = {
-  hero: 'No items needed for the hero.',
+  hero: 'Hero slides are managed with the slide editor above (picture, headline, supporting text, typing speed and hold time per slide).',
   welcome: 'No items needed for this section.',
   philosophy: 'No items needed for this section.',
   why_us: 'Items appear as “Why parents choose us” cards (title + text).',
@@ -99,7 +100,22 @@ export default async function AdminPageEditor({ params }: { params: Promise<{ pa
         </div>
       ) : (
         <div className="space-y-4">
-          {blocks.map((block, index) => (
+          {blocks.map((block, index) => {
+            const isHero = page === 'home' && block.block_key === 'hero';
+            const heroInitialItems = block.items.length
+              ? block.items
+              : block.title || block.subtitle || block.image_url
+                ? [
+                    {
+                      title: block.title ?? '',
+                      text: block.subtitle ?? '',
+                      image_url: block.image_url ?? '',
+                      type_ms: HERO_TYPE_MS,
+                      hold_ms: HERO_HOLD_MS,
+                    },
+                  ]
+                : DEFAULT_HERO_SLIDES;
+            return (
             <details key={block.id} className="admin-card !p-0" open={index === 0}>
               <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div className="min-w-0">
@@ -129,28 +145,36 @@ export default async function AdminPageEditor({ params }: { params: Promise<{ pa
                   <input type="hidden" name="id" value={block.id} />
                   <input type="hidden" name="page" value={block.page} />
                   <div className="grid gap-4 md:grid-cols-2">
-                    <Field label="Title" htmlFor={`title-${block.id}`}>
-                      <input id={`title-${block.id}`} name="title" defaultValue={block.title ?? ''} className="admin-input" />
-                    </Field>
-                    <Field label="Subtitle" htmlFor={`subtitle-${block.id}`}>
-                      <input id={`subtitle-${block.id}`} name="subtitle" defaultValue={block.subtitle ?? ''} className="admin-input" />
-                    </Field>
-                    <Field label="Body Text" htmlFor={`body-${block.id}`} className="md:col-span-2" hint="Separate paragraphs with a blank line.">
-                      <textarea id={`body-${block.id}`} name="body" rows={4} defaultValue={block.body ?? ''} className="admin-input" />
-                    </Field>
-                    <div className="md:col-span-2">
-                      <ImageUpload
-                        name="image_url"
-                        label="Section Image (optional)"
-                        defaultValue={block.image_url}
-                        previewClassName="h-40 w-full rounded-xl object-cover"
-                        helpText="Leave empty to use the default illustrative placeholder (clearly labelled on the public site)."
-                      />
-                    </div>
-                    <div className="md:col-span-2">
-                      <ItemsEditor defaultItems={block.items} />
-                      <p className="mt-1 text-xs text-slate-500">{ITEM_HINTS[block.block_key] || ''}</p>
-                    </div>
+                    {isHero ? (
+                      <div className="md:col-span-2">
+                        <HeroSlidesEditor defaultItems={heroInitialItems} />
+                      </div>
+                    ) : (
+                      <>
+                        <Field label="Title" htmlFor={`title-${block.id}`}>
+                          <input id={`title-${block.id}`} name="title" defaultValue={block.title ?? ''} className="admin-input" />
+                        </Field>
+                        <Field label="Subtitle" htmlFor={`subtitle-${block.id}`}>
+                          <input id={`subtitle-${block.id}`} name="subtitle" defaultValue={block.subtitle ?? ''} className="admin-input" />
+                        </Field>
+                        <Field label="Body Text" htmlFor={`body-${block.id}`} className="md:col-span-2" hint="Separate paragraphs with a blank line.">
+                          <textarea id={`body-${block.id}`} name="body" rows={4} defaultValue={block.body ?? ''} className="admin-input" />
+                        </Field>
+                        <div className="md:col-span-2">
+                          <ImageUpload
+                            name="image_url"
+                            label="Section Image (optional)"
+                            defaultValue={block.image_url}
+                            previewClassName="h-40 w-full rounded-xl object-cover"
+                            helpText="Leave empty to use the default illustrative placeholder (clearly labelled on the public site)."
+                          />
+                        </div>
+                        <div className="md:col-span-2">
+                          <ItemsEditor defaultItems={block.items} />
+                          <p className="mt-1 text-xs text-slate-500">{ITEM_HINTS[block.block_key] || ''}</p>
+                        </div>
+                      </>
+                    )}
                     <Field label="Sort Order" htmlFor={`sort-${block.id}`} hint="Lower numbers appear first.">
                       <input
                         id={`sort-${block.id}`}
@@ -176,7 +200,8 @@ export default async function AdminPageEditor({ params }: { params: Promise<{ pa
                 </ActionForm>
               </div>
             </details>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

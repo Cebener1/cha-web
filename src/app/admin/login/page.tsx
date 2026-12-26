@@ -6,6 +6,8 @@ import { LoginForm } from '@/components/admin/LoginForm';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { getSession } from '@/lib/auth';
 import { isCmsRole } from '@/lib/portal/access';
+import { getSettings } from '@/lib/content';
+import { CHA_IMAGES } from '@/lib/images';
 
 export const metadata: Metadata = {
   title: 'Admin Login',
@@ -17,6 +19,8 @@ export const dynamic = 'force-dynamic';
 export default async function AdminLoginPage() {
   const session = await getSession();
   if (session) redirect(isCmsRole(session.profile.role) ? '/admin' : '/portal');
+  const settings = await getSettings();
+  const logoUrl = settings.logo_url || CHA_IMAGES.logo;
 
   return (
     <div className="relative grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
@@ -28,9 +32,12 @@ export default async function AdminLoginPage() {
         <div className="pointer-events-none absolute -right-20 top-24 h-80 w-80 rounded-full bg-brand-gold/20 blur-3xl" />
         <div className="relative">
           <Link href="/" className="inline-flex items-center gap-3">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-gold to-brand-orange font-heading text-sm font-extrabold text-brand-blueDark">
-              CHA
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={logoUrl}
+              alt="Creative Hands Academy logo"
+              className="h-16 w-auto shrink-0 object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.4)] transition-transform duration-500 hover:scale-105"
+            />
             <span>
               <span className="block font-heading text-base font-bold text-white">Creative Hands Academy</span>
               <span className="text-xs uppercase tracking-[0.18em] text-brand-gold">Oye-Ekiti, Ekiti State</span>
@@ -61,9 +68,8 @@ export default async function AdminLoginPage() {
         <div className="w-full max-w-md">
           <div className="mb-6 flex items-center justify-between lg:hidden">
             <Link href="/" className="flex items-center gap-2.5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-blue font-heading text-xs font-extrabold text-white">
-                CHA
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={logoUrl} alt="Creative Hands Academy logo" className="h-11 w-auto shrink-0 object-contain" />
               <span className="font-heading text-sm font-bold text-brand-ink">Creative Hands Academy</span>
             </Link>
           </div>

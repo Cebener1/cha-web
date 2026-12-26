@@ -7,7 +7,9 @@
  * claim to any image.
  */
 export const CHA_IMAGES = {
-  logo: '/assets/cha/logo.jpg',
+  logo: '/assets/cha/logo.png',
+  /** Original JPEG emblem (white background) kept for legacy links and metadata. */
+  logoJpg: '/assets/cha/logo.jpg',
   logoAlt: '/assets/cha/logo-alt.jpg',
   hero: '/assets/cha/hero.jpg',
   about: '/assets/cha/about.jpg',

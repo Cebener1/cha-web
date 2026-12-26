@@ -36,7 +36,7 @@ export function BrandLoader({ schoolName, logoUrl }: { schoolName: string; logoU
           >
             {logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={logoUrl} alt={schoolName} className="h-20 w-auto rounded-2xl bg-white p-3 shadow-2xl" />
+              <img src={logoUrl} alt={schoolName} className="h-24 w-auto object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.5)]" />
             ) : (
               <div className="flex h-24 w-24 items-center justify-center rounded-[1.8rem] bg-gradient-to-br from-brand-gold to-brand-orange font-heading text-3xl font-extrabold text-brand-blueDark shadow-gold">
                 CHA
