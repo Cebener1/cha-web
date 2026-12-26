@@ -3,6 +3,7 @@ import { Banknote, Building2, CalendarDays, CreditCard, Globe, ReceiptText, Sear
 import { PortalPageHeader, Panel, Field, Badge, EmptyState, StatCard, Notice } from '@/components/portal/ui';
 import { ActionForm } from '@/components/admin/ActionForm';
 import { PayNowButton } from '@/components/portal/PayNowButton';
+import { PaymentRecordFields, type PaymentCategoryOption, type PaymentStudentOption } from '@/components/portal/PaymentRecordFields';
 import { requirePortal } from '@/lib/portal/auth';
 import { canManage, isFamilyRole } from '@/lib/portal/access';
 import { getPortalClient } from '@/lib/portal/scoped-client';
@@ -231,6 +232,26 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
     (method) => method.key !== 'other' || daily.byMethod.other.count > 0,
   );
   const dailyShownPayments = daily.payments.slice(0, 25);
+  const summaryByStudent = new Map(summaries.map(({ student, summary }) => [student.id, summary]));
+  const paymentStudents: PaymentStudentOption[] = allStudents.map((student) => {
+    const summary = summaryByStudent.get(student.id) ?? summariseStudentFees(student, categories, completed);
+    return {
+      id: student.id,
+      name: fullName(student),
+      className: student.class_name ?? null,
+      admissionNo: student.admission_no,
+      balance: summary.balance,
+      owing: summary.categories
+        .filter(({ balance }) => balance > 0)
+        .map(({ category, balance }) => ({ id: category.id, name: category.name, balance })),
+    };
+  });
+  const paymentCategories: PaymentCategoryOption[] = activeCategories.map((category) => ({
+    id: category.id,
+    name: category.name,
+    amount: Number(category.amount || 0),
+    className: category.class_name ?? null,
+  }));
 
   return (
     <div>
@@ -371,21 +392,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
         <div className="border-t border-slate-100 p-5">
           <ActionForm action={recordPaymentAction} submitLabel="Record payment" resetOnSuccess>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              <Field label="Student *" htmlFor="pay-student">
-                <select id="pay-student" name="student_id" required defaultValue="" className="admin-input">
-                  <option value="">Select a student…</option>
-                  {allStudents.map((s) => <option key={s.id} value={s.id}>{fullName(s)} · {s.class_name} · {s.admission_no}</option>)}
-                </select>
-              </Field>
-              <Field label="Fee category (optional)" htmlFor="pay-category" hint="Leave as general payment if not tied to one fee.">
-                <select id="pay-category" name="category_id" defaultValue="" className="admin-input">
-                  <option value="">General payment</option>
-                  {activeCategories.map((c) => <option key={c.id} value={c.id}>{c.name} · {formatNaira(c.amount)}{c.class_name ? ` · ${c.class_name}` : ''}</option>)}
-                </select>
-              </Field>
-              <Field label="Amount (₦) *" htmlFor="pay-amount">
-                <input id="pay-amount" name="amount" type="number" min="0.01" step="0.01" required className="admin-input" placeholder="0.00" />
-              </Field>
+              <PaymentRecordFields students={paymentStudents} categories={paymentCategories} />
               <Field label="Payment method *" htmlFor="pay-method">
                 <select id="pay-method" name="method" defaultValue="bank_transfer" className="admin-input">
                   <option value="bank_transfer">Bank transfer</option>

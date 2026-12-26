@@ -91,6 +91,8 @@ A full KOK-style single-school portal adapted for CHA on the same Supabase proje
 
 18. **Full-screen portal action feedback** - every portal action (all `ActionForm` submissions, password updates, assessment submissions and Paystack start-up failures) now raises a full-screen animated overlay in `PortalShell`: a green/gold success state with an SVG check-draw, sparkles, pulse rings and auto-dismiss, or a red failure state with an SVG X-draw, error message and "Back to form" button. Success/failure events are dispatched through `notifyPortalFeedback()` in `src/components/portal/PortalFeedback.tsx`; Escape, the close button and backdrop click dismiss it, body scroll locks while open, and `prefers-reduced-motion` disables particles and motion. Inline form messages are kept as fallback.
 
+19. **Outstanding-fee picker when recording a payment** - in `/portal/fees` -> Record a payment, selecting a student reveals a **Money owed by [student]** dropdown in the Amount column built from `summariseStudentFees` (total outstanding balance and each fee category with a balance above zero). Choosing the total fills the amount and sets the payment to general; choosing a fee category fills that category's outstanding balance and selects the matching fee category. Manual/part amounts remain editable, students with no outstanding fees see a paid-up note, and the dropdown clears when the student changes or the form resets after a successful save (`src/components/portal/PaymentRecordFields.tsx`).
+
 ### Backend
 
 - Supabase Postgres schema: initial website/CMS tables plus 30+ portal tables, indexes, triggers and RLS on every table
