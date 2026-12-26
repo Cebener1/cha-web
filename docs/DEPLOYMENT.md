@@ -6,13 +6,13 @@
 | --- | --- |
 | Production URL (live alias) | https://cha-web-iota.vercel.app |
 | Custom domain (canonical once DNS is configured) | https://cha.com.ng — attached to the Vercel project; **public DNS pending** (registrar has no NS/A records; resolves NXDOMAIN) |
-| Latest production deployment | `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa` (also aliased to `cha-web-boapetglobal-9012.vercel.app` and `cha.com.ng`) |
+| Latest production deployment | `dpl_28WsFKgFcaLJcg5Qtgzur3Rojqjd` (commit `ec0107d`; also aliased to `cha-web-boapetglobal-9012.vercel.app` and `cha.com.ng`) |
 | Vercel project | `boapetglobal-9012/cha-web` (https://vercel.com/boapetglobal-9012/cha-web) |
 | Vercel CLI scope | `boapetglobal-9012` |
 | Supabase project | `CHa` — ref `lwoibrgpzkxqcdadhinw` (region eu-west-1) |
 | Supabase URL | https://lwoibrgpzkxqcdadhinw.supabase.co |
 | GitHub repo target | https://github.com/Cebener1/cha-web |
-| Local project | `G:\CHA\cha-web` |
+| Local project | `G:\CHA\cha-web` (original); working clone used on 26 Dec 2026: `C:\Users\US\cha-web` |
 
 The same deployment is also aliased to `cha-web-boapetglobal-9012.vercel.app`. That team-scoped alias currently redirects through Vercel SSO/Deployment Protection, so share **`cha-web-iota.vercel.app`** publicly until `cha.com.ng` DNS is live. `cha-web.vercel.app` belongs to an unrelated project and is **not** ours.
 
@@ -134,7 +134,7 @@ Enable/verify Supabase project backups in the Supabase Dashboard (Database → B
 
 - **Migrations:** the initial migration, five portal migrations and three section migrations (`20261225010500_portal_divisions.sql`, `20261225010600_portal_records_division.sql`, `20261225010700_portal_subject_names.sql`) are applied to `CHa`. If you recreate the project, run `supabase db push --include-all` and then `node scripts/verify-portal.mjs http://localhost:3000` and `node scripts/verify-divisions.mjs http://localhost:3000` against a running instance.
 node scripts/verify-owner-promotion.mjs https://cha-web-iota.vercel.app
-- **School sections:** `nursery_primary` = Nursery & Primary, `high_school` = High/Secondary School, `all` = whole-school staff/family accounts. Section-scoped staff are pinned to their section in the app (`getPortalClient()`) and in the database (`enforce_division_scope()` triggers on inserts/updates). Whole-school staff switch sections with the header control, which sets the `cha_portal_division` cookie. Existing staff default to `all`; demo staff include examples of each type. To assign a section, edit the staff account in `/portal/team` (Super Admin or whole-school School Admin only).
+- **School sections:** `nursery_primary` = Nursery & Primary, `high_school` = High/Secondary School, `all` = whole-school staff/family accounts. Section-scoped staff are pinned to their section in the app (`getPortalClient()`) and in the database (`enforce_division_scope()` triggers on inserts/updates). Whole-school staff switch sections with the header control (two options: **Nursery & Primary** and **High School**; there is no "All" button in the header control), which sets the `cha_portal_division` cookie; the `all` value remains in the database and for role/account records. Existing staff default to `all`; demo staff include examples of each type. To assign a section, edit the staff account in `/portal/team` (Super Admin or whole-school School Admin only).
 - **Demo data:** `node scripts/seed-demo.mjs` seeds/refreshes the demo portal content and 15 demo accounts (emails and shared password listed in git-ignored `DEMO_ACCOUNTS.txt`). The script is idempotent for existing demo records and writes credentials only to `DEMO_ACCOUNTS.txt`; the password is never hardcoded in the script (set `CHA_DEMO_PASSWORD` or let it reuse/generate one). Demo gallery images are seeded in Supabase (16 real photos) and seeded content blocks point at `public/assets/cha/*`. Review or remove demo accounts/data before using the portal for real school records.
 - **Payment settings:** `/portal/payment-settings` (Super Administrator only) stores Paystack keys in `payment_settings`, a table with RLS enabled and no client policies. Only the server (service-role key) reads it. Environment variables `PAYSTACK_SECRET_KEY` / `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` act as a fallback only when the database settings are disabled. Use test keys first; the callback verifies status, amount, currency and metadata server-side.
 - **Study coach:** `/api/portal/tutor` uses `GEMINI_API_KEY` (model default `gemini-3.5-flash-lite`, fallbacks tried if the model is unavailable). The daily limit is enforced atomically in Postgres via `consume_tutor_question` (default 12). Without a key the route returns offline study guidance. No chat history is stored.

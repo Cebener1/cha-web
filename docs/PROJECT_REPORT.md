@@ -1,6 +1,6 @@
 # Creative Hands Academy Website & CMS — Project Report
 
-Date: 25 December 2026
+Date: 26 December 2026
 
 ## 1. Summary
 
@@ -9,7 +9,7 @@ A complete, premium school website, CMS and **school portal** for **Creative Han
 - **Live website:** https://cha-web-iota.vercel.app (custom domain `https://cha.com.ng` attached to Vercel and set as canonical, but public DNS is still pending — see §9)
 - **Admin CMS:** https://cha-web-iota.vercel.app/admin/login
 - **School portal:** https://cha-web-iota.vercel.app/portal/login
-- **Latest production deployment:** `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa` (25 Dec 2026)
+- **Latest production deployment:** `dpl_28WsFKgFcaLJcg5Qtgzur3Rojqjd` (26 Dec 2026, commit `ec0107d`)
 - **Vercel project:** `boapetglobal-9012/cha-web`
 - **Source:** `G:\CHA\cha-web` (local Git repository, branch `main`)
 - **GitHub:** https://github.com/Cebener1/cha-web — `main` pushed as owner `Cebener1` (automatic Vercel deploys not connected yet)
@@ -83,6 +83,12 @@ A full KOK-style single-school portal adapted for CHA on the same Supabase proje
 13. **CBT/quiz runner polish** - `AssessmentRunner` (shared by quizzes and CBT) now shows a sticky timer/header, an answered-question count and jump navigator, highlights the last minute, warns before leaving while an attempt is open, and auto-submits at 00:00; answer keys remain server-only. CHA already had its own timed assessment engine, so KOK code was used as a parity reference rather than ported.
 14. **Team & account pages** - `/portal/team` and `/admin/users` were rebuilt with compact role/group cards, grouped collapsible user lists, `?group=` filter chips, compact create/edit forms and cross-links between portal team and Website CMS accounts.
 
+### Latest polish (26 December 2026, commit `ec0107d`)
+
+15. **Public website header/footer & day-mode contrast** - removed Gallery and Boarding from the header menu (pages remain live and are linked from the footer); added a fourth footer column "Quick Access" with Apply for Admission, School Portal, News & Events and Contact Us. Day-mode cards now use `.site-card`/`.card` with stronger brand-blue borders (`rgba(18,48,143,0.16)`), deeper shadows, rings on icon chips and badges, and a deeper tinted background for `bg-brand-blueSoft/60` sections so white cards stand out; dark-mode overrides remain scoped under `.dark`.
+16. **Public animations** - added `drift-soft` background blobs, `tile-hover` icon chips, `arrow-slide` links/button arrows, `faq-item` open/hover states, image zoom frames, gallery pill hover/lift, header/footer hover effects and card lift across the home, about, academics, admissions, boarding, student-life, contact, news, article and gallery pages; all new motion is disabled under `prefers-reduced-motion` and neutralised on hover-less devices.
+17. **Portal section switcher & Fees Daily Collection** - the header section switcher for whole-school staff now shows only **Nursery & Primary** and **High School** (no "All" option; the `all` value remains for DB/roles). `/portal/fees` gained a **Fees Daily Collection** card (Africa/Lagos day, default today, `?day=YYYY-MM-DD` picker): total collected, payment count, average, method breakdown (Cash, POS, Bank Transfer, Paystack) and the day's latest 25 completed payments; the staff dashboard shows a matching "Fees Daily Collection · Today" banner for finance-capable roles. Logic is in `src/lib/portal/daily-collection.ts`; no database migration was needed. KOK was not modified (G: drive was unavailable this round; the card is a native CHA implementation against existing `payments` rows).
+
 ### Backend
 
 - Supabase Postgres schema: initial website/CMS tables plus 30+ portal tables, indexes, triggers and RLS on every table
@@ -134,12 +140,12 @@ Where confirmed content does not exist yet:
 
 ## 5. Verification results
 
-All checks below were run and passed against the latest production deployment `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa` (https://cha-web-iota.vercel.app) on 25 December 2026, unless noted otherwise.
+All checks below were run and passed against the latest production deployment `dpl_28WsFKgFcaLJcg5Qtgzur3Rojqjd` (https://cha-web-iota.vercel.app) on 26 December 2026 unless noted otherwise; earlier feature sections were also verified on `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa` on 25 December 2026 and are re-run on each deployment.
 
 ### Build and types
 
-- `tsgo --noEmit` (TypeScript native preview) — passed with no errors after the latest changes. On this low-memory machine regular `tsc` / local `next build` hit Windows commit exhaustion (~0.7 GB free commit), so typechecking used `tsgo` and the production build was run on Vercel.
-- Vercel production build (`dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa`) — passed (Next.js 15.5.31, build completed in 54 s, deployment READY and aliased).
+- `tsgo --noEmit` (TypeScript native preview) — passed with no errors after the latest changes. `npm run build` also completed successfully locally on 26 December 2026 after installing dependencies (Next.js 15.5.31, all routes compiled). On this low-memory machine regular `tsc` can hit Windows commit exhaustion, so `tsgo` is the quicker typecheck.
+- Vercel production build (`dpl_28WsFKgFcaLJcg5Qtgzur3Rojqjd`) — passed (Next.js 15.5.31, deployment READY and aliased to `cha-web-iota.vercel.app`).
 - Earlier baseline (before the latest image/theme/section changes): local `npx tsc --noEmit` passed and a local `npm run build` passed.
 
 ### Production smoke test — `node scripts/smoke.mjs https://cha-web-iota.vercel.app`
@@ -186,7 +192,7 @@ Earlier baseline: with `SMOKE_WRITE=1`, 24/24 checks also verified real admissio
 - Content Editor is redirected away from `/admin/settings`, `/admin/enquiries` and `/admin/messages` (`?denied=manager`) and `/admin/users` (`?denied=super_admin`)
 - Temporary test editor was deleted afterwards
 
-### Portal verification — `node scripts/verify-portal.mjs` (latest production deployment `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa`; earlier also passed on `dpl_4zDxAo4hTByLRqdJd5gM9W9gYz29` and a locally rebuilt server)
+### Portal verification — `node scripts/verify-portal.mjs` (latest production deployment `dpl_28WsFKgFcaLJcg5Qtgzur3Rojqjd`; earlier also passed on `dpl_4zDxAo4hTByLRqdJd5gM9W9gYz29` and a locally rebuilt server)
 
 221/221 checks passed on `https://cha-web-iota.vercel.app` after the latest changes (and earlier on the local rebuilt server):
 
@@ -202,7 +208,7 @@ The final portal verification run also caught a policy defect: migration `202612
 
 ### Software Owner console, promotion & UI verification - `node scripts/verify-owner-promotion.mjs https://cha-web-iota.vercel.app`
 
-32/32 checks passed on `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa`:
+32/32 checks passed on `dpl_28WsFKgFcaLJcg5Qtgzur3Rojqjd` (and earlier on `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa`):
 
 - Super Administrator opens `/portal/owner` and every tab (Schools & plans, Feature overrides, Invoices, Support settings, Audit log); the seeded Creative Hands Academy tenant is present and no missing-table notice is shown; School Administrator is redirected to `/portal?denied=owner`
 - Owner console RLS: super admin can read `platform_schools`; school admin gets zero rows and cannot insert schools, write `platform_audit` or write `platform_school_features`; anonymous cannot read `platform_schools`
