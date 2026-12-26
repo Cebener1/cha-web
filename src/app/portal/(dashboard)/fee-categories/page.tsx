@@ -18,7 +18,7 @@ function CategoryFields({ item, classes, idPrefix }: { item?: FeeCategory; class
       <datalist id="classes-list">{classes.map((c) => <option key={c.name} value={c.name} />)}</datalist>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Field label="Fee name *" htmlFor={`${idPrefix}-name`}>
-          <input id={`${idPrefix}-name`} name="name" defaultValue={item?.name ?? ''} required maxLength={120} className="admin-input" placeholder="e.g. First Term Tuition" />
+          <input inputMode="text" id={`${idPrefix}-name`} name="name" defaultValue={item?.name ?? ''} required maxLength={120} className="admin-input" placeholder="e.g. First Term Tuition" />
         </Field>
         <Field label="Fee type *" htmlFor={`${idPrefix}-type`}>
           <select id={`${idPrefix}-type`} name="category_type" defaultValue={item?.category_type ?? 'tuition'} className="admin-input">
@@ -26,16 +26,16 @@ function CategoryFields({ item, classes, idPrefix }: { item?: FeeCategory; class
           </select>
         </Field>
         <Field label="Amount (₦) *" htmlFor={`${idPrefix}-amount`}>
-          <input id={`${idPrefix}-amount`} name="amount" type="number" min={0} step="0.01" defaultValue={item?.amount ?? ''} required className="admin-input" placeholder="0.00" />
+          <input inputMode="decimal" id={`${idPrefix}-amount`} name="amount" type="number" min={0} step="0.01" defaultValue={item?.amount ?? ''} required className="admin-input" placeholder="0.00" />
         </Field>
         <Field label="Applies to class" htmlFor={`${idPrefix}-class`} hint="Leave blank to apply this fee to every class.">
-          <input id={`${idPrefix}-class`} name="class_name" list="classes-list" defaultValue={item?.class_name ?? ''} className="admin-input" placeholder="All classes" />
+          <input inputMode="text" id={`${idPrefix}-class`} name="class_name" list="classes-list" defaultValue={item?.class_name ?? ''} className="admin-input" placeholder="All classes" />
         </Field>
         <Field label="Result fee gate (%)" htmlFor={`${idPrefix}-gate`} hint="Optional per-fee gate. 0 means no extra gate from this category.">
-          <input id={`${idPrefix}-gate`} name="result_gate_percent" type="number" min={0} max={100} defaultValue={item?.result_gate_percent ?? 0} className="admin-input" />
+          <input inputMode="decimal" id={`${idPrefix}-gate`} name="result_gate_percent" type="number" min={0} max={100} defaultValue={item?.result_gate_percent ?? 0} className="admin-input" />
         </Field>
         <Field label="Description" htmlFor={`${idPrefix}-desc`}>
-          <input id={`${idPrefix}-desc`} name="description" defaultValue={item?.description ?? ''} maxLength={300} className="admin-input" placeholder="What this fee covers" />
+          <input inputMode="text" id={`${idPrefix}-desc`} name="description" defaultValue={item?.description ?? ''} maxLength={300} className="admin-input" placeholder="What this fee covers" />
         </Field>
       </div>
       <label className="mt-3 flex items-center gap-2 text-xs font-medium text-slate-700">
@@ -67,11 +67,11 @@ export default async function FeeCategoriesPage() {
       <div className="mb-5"><Notice tone="blue">A student’s billed fees are the sum of active categories that apply to all classes or to the student’s class. Payments are recorded against these categories on the Fees &amp; payments page. School-wide categories currently total <strong>{formatNaira(totalPerClass)}</strong>.</Notice></div>
 
       {canEdit ? (
-        <details className="mb-6 rounded-2xl border border-slate-200 bg-white shadow-sm" open={categories.length === 0}>
+        <details className="mb-6 rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm" open={categories.length === 0}>
           <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-heading text-sm font-bold text-slate-900">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-blue text-white"><Plus className="h-4 w-4" /></span> Add a fee category
           </summary>
-          <div className="border-t border-slate-100 p-5">
+          <div className="border-t border-slate-100 p-3 sm:p-5">
             <ActionForm action={createFeeCategoryAction} submitLabel="Add fee category" resetOnSuccess>
               <CategoryFields classes={classes} idPrefix="new-fee" />
             </ActionForm>
@@ -84,7 +84,7 @@ export default async function FeeCategoriesPage() {
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {categories.map((item) => (
-            <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <article key={item.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">

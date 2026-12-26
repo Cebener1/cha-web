@@ -31,7 +31,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
     <div>
       <PortalPageHeader title="Contact messages" description="Messages sent through the public website contact form. Update their status as the school office follows up." />
 
-      <div className="mb-5 grid gap-4 sm:grid-cols-3">
+      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
         <StatCard label="New messages" value={counts.new ?? 0} hint="Awaiting first review" tone="gold" icon={<Inbox className="h-4 w-4" />} />
         <StatCard label="Replied" value={counts.replied ?? 0} hint="Followed up" tone="green" icon={<Mail className="h-4 w-4" />} />
         <StatCard label="Total messages" value={all.length} hint="From the website" icon={<Mail className="h-4 w-4" />} />
@@ -51,7 +51,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
       ) : (
         <div className="space-y-4">
           {filtered.map((item) => (
-            <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <article key={item.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
               <div className="flex flex-col gap-4 lg:flex-row lg:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -66,7 +66,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                   <p className="mt-3 whitespace-pre-wrap rounded-xl bg-slate-50 px-4 py-3 text-sm leading-7 text-slate-700">{item.message}</p>
                 </div>
                 <div className="w-full shrink-0 space-y-3 lg:w-[260px]">
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+                  <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
                     <ActionForm action={updateContactMessageAction} submitLabel="Update status" compact>
                       <input type="hidden" name="id" value={item.id} />
                       <Field label="Status" htmlFor={`msg-status-${item.id}`}>

@@ -109,23 +109,23 @@ export function AdmissionEnquiryForm({ whatsappNumber }: { whatsappNumber?: stri
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="parent_name" className="field-label">Parent / Guardian Name *</label>
-          <input id="parent_name" name="parent_name" type="text" required autoComplete="name" className="input" placeholder="Full name" />
+          <input inputMode="text" id="parent_name" name="parent_name" type="text" required autoComplete="name" className="input" placeholder="Full name" />
         </div>
         <div>
           <label htmlFor="phone" className="field-label">Phone Number *</label>
-          <input id="phone" name="phone" type="tel" required autoComplete="tel" className="input" placeholder="e.g. 0806 091 5447" />
+          <input inputMode="tel" id="phone" name="phone" type="tel" required autoComplete="tel" className="input" placeholder="e.g. 0806 091 5447" />
         </div>
         <div>
           <label htmlFor="email" className="field-label">Email Address</label>
-          <input id="email" name="email" type="email" autoComplete="email" className="input" placeholder="you@example.com" />
+          <input inputMode="email" id="email" name="email" type="email" autoComplete="email" className="input" placeholder="you@example.com" />
         </div>
         <div>
           <label htmlFor="student_name" className="field-label">Student&apos;s Name *</label>
-          <input id="student_name" name="student_name" type="text" required className="input" placeholder="Child's full name" />
+          <input inputMode="text" id="student_name" name="student_name" type="text" required className="input" placeholder="Child's full name" />
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="intended_class" className="field-label">Intended Class or Programme</label>
-          <input id="intended_class" name="intended_class" type="text" className="input" placeholder="Tell us the class or programme you are enquiring about" />
+          <input inputMode="text" id="intended_class" name="intended_class" type="text" className="input" placeholder="Tell us the class or programme you are enquiring about" />
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="message" className="field-label">Additional Message</label>
@@ -136,7 +136,7 @@ export function AdmissionEnquiryForm({ whatsappNumber }: { whatsappNumber?: stri
       {/* Honeypot: hidden from people, catches bots */}
       <div className="hidden" aria-hidden="true">
         <label htmlFor="website">Website</label>
-        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+        <input inputMode="text" id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
       <button type="submit" disabled={state === 'submitting'} className="btn-primary w-full sm:w-auto">

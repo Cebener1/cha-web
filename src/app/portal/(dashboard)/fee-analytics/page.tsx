@@ -51,7 +51,7 @@ export default async function FeeAnalyticsPage() {
     <div>
       <PortalPageHeader title="Fee analytics" description="A clear picture of billed fees, collections and outstanding balances across the school. Figures use active fee categories and active students." />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Total billed" value={formatNaira(totals.billed)} hint={`${activeStudents.length} active students`} icon={<BarChart3 className="h-4 w-4" />} />
         <StatCard label="Total collected" value={formatNaira(totals.paid)} hint={`${collectionRate}% of billed fees`} tone="green" icon={<Wallet className="h-4 w-4" />} />
         <StatCard label="Outstanding" value={formatNaira(totals.balance)} hint={`${topDebtors.length}${topDebtors.length === 15 ? '+' : ''} student${topDebtors.length === 1 ? '' : 's'} shown as owing`} tone="orange" icon={<TrendingUp className="h-4 w-4" />} />

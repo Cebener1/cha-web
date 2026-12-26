@@ -36,7 +36,7 @@ function ImageFields({
         />
       </div>
       <Field label="Title" htmlFor={`title-${key}`}>
-        <input id={`title-${key}`} name="title" defaultValue={image?.title ?? ''} className="admin-input" />
+        <input inputMode="text" id={`title-${key}`} name="title" defaultValue={image?.title ?? ''} className="admin-input" />
       </Field>
       <Field label="Category" htmlFor={`cat-${key}`}>
         <select id={`cat-${key}`} name="category_id" defaultValue={image?.category_id ?? ''} className="admin-input">
@@ -53,6 +53,7 @@ function ImageFields({
       </Field>
       <Field label="Alt Text (for accessibility & SEO)" htmlFor={`alt-${key}`} className="md:col-span-2">
         <input
+          inputMode="text"
           id={`alt-${key}`}
           name="alt_text"
           defaultValue={image?.alt_text ?? ''}
@@ -61,7 +62,7 @@ function ImageFields({
         />
       </Field>
       <Field label="Sort Order" htmlFor={`sort-${key}`}>
-        <input id={`sort-${key}`} name="sort_order" type="number" defaultValue={image?.sort_order ?? 0} className="admin-input max-w-[140px]" />
+        <input inputMode="numeric" id={`sort-${key}`} name="sort_order" type="number" defaultValue={image?.sort_order ?? 0} className="admin-input max-w-[140px]" />
       </Field>
       <div className="flex flex-col justify-end gap-2 pb-1">
         <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-slate-700">
@@ -147,8 +148,9 @@ export default async function AdminGalleryPage() {
                     <ActionForm action={saveCategoryAction} submitLabel="Save" compact>
                       <input type="hidden" name="id" value={category.id} />
                       <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-                        <input name="name" defaultValue={category.name} aria-label="Category name" className="admin-input" />
+                        <input inputMode="text" name="name" defaultValue={category.name} aria-label="Category name" className="admin-input" />
                         <input
+                          inputMode="numeric"
                           name="sort_order"
                           type="number"
                           defaultValue={category.sort_order}
@@ -178,8 +180,8 @@ export default async function AdminGalleryPage() {
               <p className="mb-2 text-xs font-bold uppercase tracking-wide text-brand-blue">Add a category</p>
               <ActionForm action={saveCategoryAction} submitLabel="Add Category" resetOnSuccess>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <input name="name" required placeholder="Category name (e.g. Sports)" aria-label="New category name" className="admin-input" />
-                  <input name="sort_order" type="number" defaultValue={0} aria-label="New category sort order" className="admin-input" />
+                  <input inputMode="text" name="name" required placeholder="Category name (e.g. Sports)" aria-label="New category name" className="admin-input" />
+                  <input inputMode="numeric" name="sort_order" type="number" defaultValue={0} aria-label="New category sort order" className="admin-input" />
                 </div>
               </ActionForm>
             </div>

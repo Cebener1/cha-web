@@ -175,15 +175,15 @@ export default async function AdminDashboardPage({
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-3">
         {stats.map((stat) => {
           const content = (
-            <div className="admin-card flex items-center justify-between gap-4 transition hover:-translate-y-0.5 hover:shadow-md">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{stat.label}</p>
-                <p className="mt-2 font-heading text-3xl font-extrabold text-slate-900">{stat.value}</p>
+            <div className="admin-card flex h-full items-center justify-between gap-2 transition hover:-translate-y-0.5 hover:shadow-md sm:gap-4">
+              <div className="min-w-0">
+                <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:text-xs">{stat.label}</p>
+                <p className="mt-1 font-heading text-xl font-extrabold text-slate-900 sm:mt-2 sm:text-3xl">{stat.value}</p>
               </div>
-              <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${stat.color}`}>
+              <span className={`hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl sm:flex ${stat.color}`}>
                 <stat.icon className="h-5 w-5" />
               </span>
             </div>
@@ -198,7 +198,7 @@ export default async function AdminDashboardPage({
         })}
       </div>
 
-      <div className="mt-8 grid gap-6 xl:grid-cols-[1.25fr_0.75fr]">
+      <div className="mt-4 grid gap-3 sm:mt-8 sm:gap-6 xl:grid-cols-[1.25fr_0.75fr]">
         <section className="admin-card">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>

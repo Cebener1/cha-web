@@ -35,7 +35,7 @@ export default async function AcademicsPage() {
         <ActionForm action={savePortalSettingsAction} submitLabel="Save settings" submitClassName="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blueDark">
           <div className="grid gap-4 md:grid-cols-3">
             <Field label="Current academic session *" htmlFor="session" hint="Format: 2026/2027">
-              <input id="session" name="current_session" defaultValue={settings.current_session} required className="admin-input" placeholder="2026/2027" />
+              <input inputMode="text" id="session" name="current_session" defaultValue={settings.current_session} required className="admin-input" placeholder="2026/2027" />
             </Field>
             <Field label="Current term *" htmlFor="term">
               <select id="term" name="current_term" defaultValue={settings.current_term} className="admin-input">
@@ -43,7 +43,7 @@ export default async function AcademicsPage() {
               </select>
             </Field>
             <Field label="Result fee gate (%)" htmlFor="gate" hint="0 = families always see published results. e.g. 60 = at least 60% of billed fees must be paid. Fees can also be gated per category.">
-              <input id="gate" name="result_gate_percent" type="number" min={0} max={100} defaultValue={settings.result_gate_percent} className="admin-input" />
+              <input inputMode="decimal" id="gate" name="result_gate_percent" type="number" min={0} max={100} defaultValue={settings.result_gate_percent} className="admin-input" />
             </Field>
           </div>
         </ActionForm>
@@ -51,18 +51,18 @@ export default async function AcademicsPage() {
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel title="Classes" description={`${classes.length} configured. Students and forms use these class names.`}>
-          <details className="mb-4 rounded-2xl border border-slate-200 bg-slate-50/60">
+          <details className="mb-4 rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/60">
             <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 font-heading text-sm font-bold text-slate-900">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-blue text-white"><Plus className="h-3.5 w-3.5" /></span> Add a class
             </summary>
-            <div className="border-t border-slate-200 p-4">
+            <div className="border-t border-slate-200 p-3 sm:p-4">
               <ActionForm action={createClassAction} submitLabel="Add class" resetOnSuccess compact>
                 <div className="grid gap-3 sm:grid-cols-[1fr_120px_auto] sm:items-end">
                   <Field label="Class name *" htmlFor="new-class-name">
-                    <input id="new-class-name" name="name" required maxLength={80} className="admin-input" placeholder="e.g. JSS 1" />
+                    <input inputMode="text" id="new-class-name" name="name" required maxLength={80} className="admin-input" placeholder="e.g. JSS 1" />
                   </Field>
                   <Field label="Sort order" htmlFor="new-class-sort">
-                    <input id="new-class-sort" name="sort_order" type="number" defaultValue={classes.length + 1} className="admin-input" />
+                    <input inputMode="numeric" id="new-class-sort" name="sort_order" type="number" defaultValue={classes.length + 1} className="admin-input" />
                   </Field>
                   <label className="flex items-center gap-2 pb-2 text-xs font-medium text-slate-700">
                     <input type="checkbox" name="active" defaultChecked className="h-4 w-4 accent-brand-blue" /> Active
@@ -86,15 +86,15 @@ export default async function AcademicsPage() {
                       {item.active ? 'Active' : 'Inactive'} · order {item.sort_order}
                     </span>
                   </summary>
-                  <div className="border-t border-slate-100 p-4">
+                  <div className="border-t border-slate-100 p-3 sm:p-4">
                     <ActionForm action={updateClassAction} submitLabel="Save class" compact>
                       <input type="hidden" name="id" value={item.id} />
                       <div className="grid gap-3 sm:grid-cols-[1fr_120px_auto] sm:items-end">
                         <Field label="Class name" htmlFor={`class-name-${item.id}`}>
-                          <input id={`class-name-${item.id}`} name="name" defaultValue={item.name} required maxLength={80} className="admin-input" />
+                          <input inputMode="text" id={`class-name-${item.id}`} name="name" defaultValue={item.name} required maxLength={80} className="admin-input" />
                         </Field>
                         <Field label="Sort order" htmlFor={`class-sort-${item.id}`}>
-                          <input id={`class-sort-${item.id}`} name="sort_order" type="number" defaultValue={item.sort_order} className="admin-input" />
+                          <input inputMode="numeric" id={`class-sort-${item.id}`} name="sort_order" type="number" defaultValue={item.sort_order} className="admin-input" />
                         </Field>
                         <label className="flex items-center gap-2 pb-2 text-xs font-medium text-slate-700">
                           <input type="checkbox" name="active" defaultChecked={item.active} className="h-4 w-4 accent-brand-blue" /> Active
@@ -115,21 +115,21 @@ export default async function AcademicsPage() {
         </Panel>
 
         <Panel title="Subjects" description={`${subjects.length} configured. Subjects appear as suggestions on results and assessments.`}>
-          <details className="mb-4 rounded-2xl border border-slate-200 bg-slate-50/60">
+          <details className="mb-4 rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/60">
             <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 font-heading text-sm font-bold text-slate-900">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-blue text-white"><Plus className="h-3.5 w-3.5" /></span> Add a subject
             </summary>
-            <div className="border-t border-slate-200 p-4">
+            <div className="border-t border-slate-200 p-3 sm:p-4">
               <ActionForm action={createSubjectAction} submitLabel="Add subject" resetOnSuccess compact>
                 <div className="grid gap-3 sm:grid-cols-[1fr_110px_100px_auto] sm:items-end">
                   <Field label="Subject name *" htmlFor="new-subject-name">
-                    <input id="new-subject-name" name="name" required maxLength={80} className="admin-input" placeholder="e.g. Mathematics" />
+                    <input inputMode="text" id="new-subject-name" name="name" required maxLength={80} className="admin-input" placeholder="e.g. Mathematics" />
                   </Field>
                   <Field label="Code" htmlFor="new-subject-code">
-                    <input id="new-subject-code" name="code" maxLength={20} className="admin-input" placeholder="MTH" />
+                    <input inputMode="text" id="new-subject-code" name="code" maxLength={20} className="admin-input" placeholder="MTH" />
                   </Field>
                   <Field label="Sort order" htmlFor="new-subject-sort">
-                    <input id="new-subject-sort" name="sort_order" type="number" defaultValue={subjects.length + 1} className="admin-input" />
+                    <input inputMode="numeric" id="new-subject-sort" name="sort_order" type="number" defaultValue={subjects.length + 1} className="admin-input" />
                   </Field>
                   <label className="flex items-center gap-2 pb-2 text-xs font-medium text-slate-700">
                     <input type="checkbox" name="active" defaultChecked className="h-4 w-4 accent-brand-blue" /> Active
@@ -154,18 +154,18 @@ export default async function AcademicsPage() {
                       {item.active ? 'Active' : 'Inactive'}
                     </span>
                   </summary>
-                  <div className="border-t border-slate-100 p-4">
+                  <div className="border-t border-slate-100 p-3 sm:p-4">
                     <ActionForm action={updateSubjectAction} submitLabel="Save subject" compact>
                       <input type="hidden" name="id" value={item.id} />
                       <div className="grid gap-3 sm:grid-cols-[1fr_110px_100px_auto] sm:items-end">
                         <Field label="Subject name" htmlFor={`subject-name-${item.id}`}>
-                          <input id={`subject-name-${item.id}`} name="name" defaultValue={item.name} required maxLength={80} className="admin-input" />
+                          <input inputMode="text" id={`subject-name-${item.id}`} name="name" defaultValue={item.name} required maxLength={80} className="admin-input" />
                         </Field>
                         <Field label="Code" htmlFor={`subject-code-${item.id}`}>
-                          <input id={`subject-code-${item.id}`} name="code" defaultValue={item.code ?? ''} maxLength={20} className="admin-input" />
+                          <input inputMode="text" id={`subject-code-${item.id}`} name="code" defaultValue={item.code ?? ''} maxLength={20} className="admin-input" />
                         </Field>
                         <Field label="Sort order" htmlFor={`subject-sort-${item.id}`}>
-                          <input id={`subject-sort-${item.id}`} name="sort_order" type="number" defaultValue={item.sort_order} className="admin-input" />
+                          <input inputMode="numeric" id={`subject-sort-${item.id}`} name="sort_order" type="number" defaultValue={item.sort_order} className="admin-input" />
                         </Field>
                         <label className="flex items-center gap-2 pb-2 text-xs font-medium text-slate-700">
                           <input type="checkbox" name="active" defaultChecked={item.active} className="h-4 w-4 accent-brand-blue" /> Active
@@ -186,7 +186,7 @@ export default async function AcademicsPage() {
         </Panel>
       </div>
 
-      <div className="mt-6 flex items-center gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs leading-6 text-blue-800">
+      <div className="mt-6 flex items-center gap-2 rounded-xl sm:rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs leading-6 text-blue-800">
         <Save className="h-4 w-4 shrink-0" /> Classes and subjects are not pre-filled with invented school levels. Add only the classes and subjects that Creative Hands Academy actually runs.
       </div>
     </div>

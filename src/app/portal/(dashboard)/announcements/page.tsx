@@ -29,7 +29,7 @@ export default async function AnnouncementsPage() {
       <>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Title *" htmlFor={`ann-title-${item?.id ?? 'new'}`} className="md:col-span-2">
-            <input id={`ann-title-${item?.id ?? 'new'}`} name="title" defaultValue={item?.title ?? ''} required maxLength={180} className="admin-input" placeholder="e.g. Mid-term break dates" />
+            <input inputMode="text" id={`ann-title-${item?.id ?? 'new'}`} name="title" defaultValue={item?.title ?? ''} required maxLength={180} className="admin-input" placeholder="e.g. Mid-term break dates" />
           </Field>
           <Field label="Audience *" htmlFor={`ann-audience-${item?.id ?? 'new'}`}>
             <select id={`ann-audience-${item?.id ?? 'new'}`} name="audience" defaultValue={item?.audience ?? 'everyone'} className="admin-input">
@@ -37,10 +37,10 @@ export default async function AnnouncementsPage() {
             </select>
           </Field>
           <Field label="Class (optional)" htmlFor={`ann-class-${item?.id ?? 'new'}`} hint="Leave blank for all classes, or choose a class from Academic settings.">
-            <input id={`ann-class-${item?.id ?? 'new'}`} name="class_name" list="classes-list" defaultValue={item?.class_name ?? ''} className="admin-input" placeholder="All classes" />
+            <input inputMode="text" id={`ann-class-${item?.id ?? 'new'}`} name="class_name" list="classes-list" defaultValue={item?.class_name ?? ''} className="admin-input" placeholder="All classes" />
           </Field>
           <Field label="Category" htmlFor={`ann-category-${item?.id ?? 'new'}`}>
-            <input id={`ann-category-${item?.id ?? 'new'}`} name="category" defaultValue={item?.category ?? ''} maxLength={40} className="admin-input" placeholder="e.g. Event, Reminder, Holiday" />
+            <input inputMode="text" id={`ann-category-${item?.id ?? 'new'}`} name="category" defaultValue={item?.category ?? ''} maxLength={40} className="admin-input" placeholder="e.g. Event, Reminder, Holiday" />
           </Field>
           <Field label="Publish date & time (optional)" htmlFor={`ann-published-${item?.id ?? 'new'}`} hint="Leave blank to publish now.">
             <input id={`ann-published-${item?.id ?? 'new'}`} name="published_at" type="datetime-local" defaultValue={toDateTimeLocal(item?.published_at)} className="admin-input" />
@@ -49,7 +49,7 @@ export default async function AnnouncementsPage() {
             <textarea id={`ann-body-${item?.id ?? 'new'}`} name="body" defaultValue={item?.body ?? ''} required rows={5} maxLength={8000} className="admin-input" placeholder="Write the announcement for families or staff…" />
           </Field>
           <Field label="Author name" htmlFor={`ann-author-${item?.id ?? 'new'}`}>
-            <input id={`ann-author-${item?.id ?? 'new'}`} name="author_name" defaultValue={item?.author_name ?? session.profile.full_name ?? ''} maxLength={120} className="admin-input" />
+            <input inputMode="text" id={`ann-author-${item?.id ?? 'new'}`} name="author_name" defaultValue={item?.author_name ?? session.profile.full_name ?? ''} maxLength={120} className="admin-input" />
           </Field>
         </div>
         <datalist id="classes-list">{classes.map((c) => <option key={c.id} value={c.name} />)}</datalist>
@@ -65,11 +65,11 @@ export default async function AnnouncementsPage() {
       />
 
       {canEdit ? (
-        <details className="mb-6 rounded-2xl border border-slate-200 bg-white shadow-sm" open={items.length === 0}>
+        <details className="mb-6 rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm" open={items.length === 0}>
           <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-heading text-sm font-bold text-slate-900">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-blue text-white"><Plus className="h-4 w-4" /></span> Write a new announcement
           </summary>
-          <div className="border-t border-slate-100 p-5">
+          <div className="border-t border-slate-100 p-3 sm:p-5">
             <ActionForm action={saveAnnouncementAction} submitLabel="Publish announcement" resetOnSuccess>
               <AnnouncementFields />
             </ActionForm>
@@ -84,7 +84,7 @@ export default async function AnnouncementsPage() {
           {items.map((item) => {
             const scheduled = new Date(item.published_at).getTime() > Date.now();
             return (
-              <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <article key={item.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">

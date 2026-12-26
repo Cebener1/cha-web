@@ -75,13 +75,13 @@ export default async function AdminUsersPage() {
           <ActionForm action={createUserAction} submitLabel="Create User" resetOnSuccess>
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="Email Address *" htmlFor="new-email">
-                <input id="new-email" name="email" type="email" required className="admin-input" placeholder="staff@example.com" />
+                <input inputMode="email" id="new-email" name="email" type="email" required className="admin-input" placeholder="staff@example.com" />
               </Field>
               <Field label="Full Name" htmlFor="new-name">
-                <input id="new-name" name="full_name" className="admin-input" placeholder="e.g. Ada Obi" />
+                <input inputMode="text" id="new-name" name="full_name" className="admin-input" placeholder="e.g. Ada Obi" />
               </Field>
               <Field label="Temporary Password *" htmlFor="new-password" hint="At least 8 characters. Share it securely; the user can change it later.">
-                <input id="new-password" name="password" type="text" required minLength={8} className="admin-input font-mono" placeholder="Minimum 8 characters" />
+                <input inputMode="text" id="new-password" name="password" type="text" required minLength={8} className="admin-input font-mono" placeholder="Minimum 8 characters" />
               </Field>
               <Field label="Role *" htmlFor="new-role">
                 <select id="new-role" name="role" defaultValue="content_editor" className="admin-input">
@@ -147,7 +147,7 @@ export default async function AdminUsersPage() {
                           <label htmlFor={`name-${person.id}`} className="admin-label">
                             Full name
                           </label>
-                          <input id={`name-${person.id}`} name="full_name" defaultValue={person.full_name ?? ''} className="admin-input" />
+                          <input inputMode="text" id={`name-${person.id}`} name="full_name" defaultValue={person.full_name ?? ''} className="admin-input" />
                         </div>
                         <div>
                           <label htmlFor={`role-${person.id}`} className="admin-label">

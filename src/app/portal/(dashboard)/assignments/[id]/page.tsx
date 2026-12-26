@@ -141,7 +141,7 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
                 const student = studentMap.get(submission.student_id);
                 const graded = submission.score !== null;
                 return (
-                  <article key={submission.id} className="rounded-2xl border border-slate-200 p-4">
+                  <article key={submission.id} className="rounded-xl sm:rounded-2xl border border-slate-200 p-3 sm:p-4">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <h3 className="font-heading text-sm font-bold text-slate-900">{student ? fullName(student) : 'Student'}</h3>
@@ -173,7 +173,7 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
                           <input type="hidden" name="id" value={submission.id} />
                           <div className="grid gap-3 sm:grid-cols-[160px_1fr]">
                             <Field label="Score" htmlFor={`grade-score-${submission.id}`} hint={assignment.points > 0 ? `Out of ${assignment.points}` : undefined}>
-                              <input id={`grade-score-${submission.id}`} name="score" type="number" min={0} max={10000} step="0.01" defaultValue={submission.score ?? ''} className="admin-input" placeholder="0" />
+                              <input inputMode="decimal" id={`grade-score-${submission.id}`} name="score" type="number" min={0} max={10000} step="0.01" defaultValue={submission.score ?? ''} className="admin-input" placeholder="0" />
                             </Field>
                             <Field label="Feedback" htmlFor={`grade-feedback-${submission.id}`}>
                               <textarea id={`grade-feedback-${submission.id}`} name="feedback" defaultValue={submission.feedback ?? ''} rows={2} maxLength={2000} className="admin-input" placeholder="Encouragement and what to improve next time…" />
@@ -210,16 +210,16 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
         }
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Due</p>
           <p className="mt-1 font-heading text-sm font-bold text-slate-900">{assignment.due_date ? formatPortalDateTime(assignment.due_date) : 'No deadline'}</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Points</p>
           <p className="mt-1 font-heading text-sm font-bold text-slate-900">{assignment.points}</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Questions</p>
           <p className="mt-1 font-heading text-sm font-bold text-slate-900">{sanitised.length}</p>
         </div>
@@ -294,7 +294,7 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
                   {sanitised.length > 0 ? (
                     <div className="space-y-4">
                       {sanitised.map((q, index) => (
-                        <fieldset key={q.id} className="rounded-xl border border-slate-200 p-4">
+                        <fieldset key={q.id} className="rounded-xl border border-slate-200 p-3 sm:p-4">
                           <legend className="text-xs font-semibold leading-6 text-slate-800">
                             <span className="mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded-md bg-brand-blueSoft text-[10px] font-bold text-brand-blue">{index + 1}</span>
                             {q.prompt} <span className="ml-1 text-[10px] font-semibold text-slate-400">({q.marks} {q.marks === 1 ? 'mark' : 'marks'})</span>
@@ -313,6 +313,7 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
                               <textarea name={`q_${q.id}`} rows={5} maxLength={6000} className="admin-input" placeholder="Write your answer here…" />
                             ) : (
                               <input
+                                inputMode="text"
                                 name={`q_${q.id}`}
                                 className="admin-input"
                                 placeholder={q.type === 'calculation' ? 'Type your answer (numbers only)' : 'Type your answer'}
@@ -330,7 +331,7 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
                   {assignment.allow_file_upload ? (
                     <div className="mt-4">
                       <Field label="File link (optional)" htmlFor={`asg-file-${student.id}`} hint="Paste a link to your uploaded work starting with https:// or http://. You can also submit without a link.">
-                        <input id={`asg-file-${student.id}`} name="file_url" type="url" maxLength={800} className="admin-input" placeholder="https://…" />
+                        <input inputMode="url" id={`asg-file-${student.id}`} name="file_url" type="url" maxLength={800} className="admin-input" placeholder="https://…" />
                       </Field>
                     </div>
                   ) : null}

@@ -25,7 +25,7 @@ function ResultsTable({ subjects }: { subjects: SubjectResult[] }) {
   const average = graded.length > 0 ? Math.round((graded.reduce((sum, s) => sum + subjectTotal(s), 0) / graded.length) * 10) / 10 : 0;
   return (
     <div>
-      <div className="overflow-x-auto rounded-2xl border border-slate-200">
+      <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200">
         <table className="w-full min-w-[640px] text-left text-xs">
           <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
             <tr>
@@ -92,7 +92,7 @@ function ResultFields({
           </select>
         </Field>
         <Field label="Session *" htmlFor={`res-session-${key}`} hint="Format: 2026/2027">
-          <input id={`res-session-${key}`} name="session" defaultValue={item?.session ?? settings.current_session} required className="admin-input" placeholder="2026/2027" />
+          <input inputMode="text" id={`res-session-${key}`} name="session" defaultValue={item?.session ?? settings.current_session} required className="admin-input" placeholder="2026/2027" />
         </Field>
         <Field label="Term *" htmlFor={`res-term-${key}`}>
           <select id={`res-term-${key}`} name="term" defaultValue={item?.term ?? settings.current_term} className="admin-input">
@@ -197,7 +197,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
                   ) : (
                     <div className="space-y-6">
                       {published.map((result) => (
-                        <div key={result.id} className="rounded-2xl border border-slate-200 p-4">
+                        <div key={result.id} className="rounded-xl sm:rounded-2xl border border-slate-200 p-3 sm:p-4">
                           <div className="mb-3 flex flex-wrap items-center gap-2">
                             <h3 className="font-heading text-base font-bold text-slate-900">{result.term}</h3>
                             <Badge tone="blue">{result.session}</Badge>
@@ -237,11 +237,11 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
       />
 
       {canEdit ? (
-        <details className="mb-6 rounded-2xl border border-slate-200 bg-white shadow-sm" open={allResults.length === 0}>
+        <details className="mb-6 rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm" open={allResults.length === 0}>
           <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-heading text-sm font-bold text-slate-900">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-blue text-white"><Plus className="h-4 w-4" /></span> Enter a term result
           </summary>
-          <div className="border-t border-slate-100 p-5">
+          <div className="border-t border-slate-100 p-3 sm:p-5">
             {students.length === 0 ? (
               <Notice tone="amber">Add students first on the <Link href="/portal/students" className="font-semibold underline">Students</Link> page before entering results.</Notice>
             ) : (
@@ -273,7 +273,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
           {visible.map((result) => {
             const student = studentMap.get(result.student_id);
             return (
-              <article key={result.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <article key={result.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">

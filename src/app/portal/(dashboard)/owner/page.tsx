@@ -60,10 +60,10 @@ function SchoolFields({ school }: { school?: PlatformSchool }) {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       <Field label="School name *" htmlFor={`pf-name-${key}`} className="lg:col-span-2">
-        <input id={`pf-name-${key}`} name="name" defaultValue={school?.name ?? ''} required minLength={2} maxLength={120} className="admin-input" placeholder="e.g. Creative Hands Academy" />
+        <input inputMode="text" id={`pf-name-${key}`} name="name" defaultValue={school?.name ?? ''} required minLength={2} maxLength={120} className="admin-input" placeholder="e.g. Creative Hands Academy" />
       </Field>
       <Field label="Short name *" htmlFor={`pf-short-${key}`}>
-        <input id={`pf-short-${key}`} name="short_name" defaultValue={school?.short_name ?? ''} required maxLength={20} className="admin-input" placeholder="e.g. CHA" />
+        <input inputMode="text" id={`pf-short-${key}`} name="short_name" defaultValue={school?.short_name ?? ''} required maxLength={20} className="admin-input" placeholder="e.g. CHA" />
       </Field>
       <Field label="Plan *" htmlFor={`pf-plan-${key}`} hint={PLAN_HINTS[(school?.plan ?? 'Basic') as keyof typeof PLAN_HINTS]}>
         <select id={`pf-plan-${key}`} name="plan" defaultValue={school?.plan ?? 'Basic'} className="admin-input">
@@ -76,19 +76,19 @@ function SchoolFields({ school }: { school?: PlatformSchool }) {
         </select>
       </Field>
       <Field label="Monthly fee (₦) *" htmlFor={`pf-fee-${key}`} hint="0 for a free or unpaid tenant.">
-        <input id={`pf-fee-${key}`} name="monthly_fee" type="number" min={0} step={500} defaultValue={school?.monthly_fee ?? PLAN_PRICES[(school?.plan ?? 'Basic') as keyof typeof PLAN_PRICES]} required className="admin-input" />
+        <input inputMode="decimal" id={`pf-fee-${key}`} name="monthly_fee" type="number" min={0} step={500} defaultValue={school?.monthly_fee ?? PLAN_PRICES[(school?.plan ?? 'Basic') as keyof typeof PLAN_PRICES]} required className="admin-input" />
       </Field>
       <Field label="Sections" htmlFor={`pf-div-${key}`}>
-        <input id={`pf-div-${key}`} name="division" defaultValue={school?.division ?? 'all'} maxLength={80} className="admin-input" placeholder="e.g. Nursery, Primary & High School" />
+        <input inputMode="text" id={`pf-div-${key}`} name="division" defaultValue={school?.division ?? 'all'} maxLength={80} className="admin-input" placeholder="e.g. Nursery, Primary & High School" />
       </Field>
       <Field label="School administrator" htmlFor={`pf-admin-${key}`}>
-        <input id={`pf-admin-${key}`} name="admin_name" defaultValue={school?.admin_name ?? ''} maxLength={120} className="admin-input" placeholder="Contact person" />
+        <input inputMode="text" id={`pf-admin-${key}`} name="admin_name" defaultValue={school?.admin_name ?? ''} maxLength={120} className="admin-input" placeholder="Contact person" />
       </Field>
       <Field label="Administrator email" htmlFor={`pf-email-${key}`}>
-        <input id={`pf-email-${key}`} name="admin_email" type="email" defaultValue={school?.admin_email ?? ''} maxLength={160} className="admin-input" />
+        <input inputMode="email" id={`pf-email-${key}`} name="admin_email" type="email" defaultValue={school?.admin_email ?? ''} maxLength={160} className="admin-input" />
       </Field>
       <Field label="Phone" htmlFor={`pf-phone-${key}`}>
-        <input id={`pf-phone-${key}`} name="phone" type="tel" defaultValue={school?.phone ?? ''} maxLength={40} className="admin-input" />
+        <input inputMode="tel" id={`pf-phone-${key}`} name="phone" type="tel" defaultValue={school?.phone ?? ''} maxLength={40} className="admin-input" />
       </Field>
       <Field label="Paystack mode" htmlFor={`pf-pay-${key}`} hint="Owner-level mode flag; school keys stay private in Payment settings.">
         <select id={`pf-pay-${key}`} name="paystack_mode" defaultValue={school?.paystack_mode ?? 'test'} className="admin-input">
@@ -100,7 +100,7 @@ function SchoolFields({ school }: { school?: PlatformSchool }) {
         <input id={`pf-renew-${key}`} name="next_renewal" type="date" defaultValue={school?.next_renewal ?? ''} className="admin-input" />
       </Field>
       <Field label="Address" htmlFor={`pf-addr-${key}`} className="md:col-span-2 lg:col-span-1">
-        <input id={`pf-addr-${key}`} name="address" defaultValue={school?.address ?? ''} maxLength={200} className="admin-input" />
+        <input inputMode="text" id={`pf-addr-${key}`} name="address" defaultValue={school?.address ?? ''} maxLength={200} className="admin-input" />
       </Field>
       <div className="flex flex-wrap items-center gap-5 md:col-span-2 lg:col-span-3">
         <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
@@ -164,7 +164,7 @@ export default async function OwnerConsolePage({
         </div>
       ) : null}
 
-      <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         <StatCard label="School tenants" value={schools.length} hint={`${schools.filter((s) => s.active).length} active · ${schools.filter((s) => s.maintenance).length} in maintenance`} icon={<Building2 className="h-4 w-4" />} />
         <StatCard label="Monthly recurring" value={formatNaira(mrr)} hint={`${activeSubs.length} active subscription${activeSubs.length === 1 ? '' : 's'}`} tone="green" icon={<CreditCard className="h-4 w-4" />} />
         <StatCard label="Invoices collected" value={formatNaira(collected)} hint={`${formatNaira(outstanding)} pending`} tone="gold" icon={<ReceiptText className="h-4 w-4" />} />
@@ -201,7 +201,7 @@ export default async function OwnerConsolePage({
                 const schoolOverrides = overrides.filter((o) => o.school_id === school.id);
                 const disabledCount = schoolOverrides.filter((o) => !o.enabled).length;
                 return (
-                  <article key={school.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-300 hover:border-brand-blue/30 hover:shadow-soft sm:p-5">
+                  <article key={school.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-all duration-300 hover:border-brand-blue/30 hover:shadow-soft sm:p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex min-w-0 items-start gap-3">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-blue to-brand-blueMid font-heading text-xs font-extrabold text-white">
@@ -237,7 +237,7 @@ export default async function OwnerConsolePage({
 
                     <details className="group/edit mt-3 border-t border-slate-100 pt-3">
                       <summary className="cursor-pointer text-xs font-semibold text-brand-blue">Edit tenant plan, subscription and contact details</summary>
-                      <div className="mt-4 rounded-xl bg-slate-50/70 p-4">
+                      <div className="mt-4 rounded-xl bg-slate-50/70 p-3 sm:p-4">
                         <ActionForm action={savePlatformSchoolAction} submitLabel="Save tenant">
                           <input type="hidden" name="id" value={school.id} />
                           <SchoolFields school={school} />
@@ -376,13 +376,13 @@ export default async function OwnerConsolePage({
                     </select>
                   </Field>
                   <Field label="Amount (₦) *" htmlFor="inv-amount">
-                    <input id="inv-amount" name="amount" type="number" min={1} step={500} required defaultValue={schools[0]?.monthly_fee || ''} className="admin-input" />
+                    <input inputMode="decimal" id="inv-amount" name="amount" type="number" min={1} step={500} required defaultValue={schools[0]?.monthly_fee || ''} className="admin-input" />
                   </Field>
                   <Field label="Billing period *" htmlFor="inv-period">
-                    <input id="inv-period" name="period" required maxLength={60} className="admin-input" placeholder="e.g. 2027/2028 Term 1" />
+                    <input inputMode="text" id="inv-period" name="period" required maxLength={60} className="admin-input" placeholder="e.g. 2027/2028 Term 1" />
                   </Field>
                   <Field label="Payment reference *" htmlFor="inv-reference" hint="Unique reference, e.g. bank transfer or Paystack reference.">
-                    <input id="inv-reference" name="reference" required minLength={4} maxLength={80} className="admin-input font-mono text-xs" placeholder="e.g. CHA-SUB-2027-001" />
+                    <input inputMode="text" id="inv-reference" name="reference" required minLength={4} maxLength={80} className="admin-input font-mono text-xs" placeholder="e.g. CHA-SUB-2027-001" />
                   </Field>
                   <Field label="Status *" htmlFor="inv-status">
                     <select id="inv-status" name="status" defaultValue="Pending" className="admin-input">
@@ -457,10 +457,10 @@ export default async function OwnerConsolePage({
                 </select>
               </Field>
               <Field label="Support email" htmlFor="ps-email">
-                <input id="ps-email" name="support_email" type="email" defaultValue={settings.support_email} maxLength={160} className="admin-input" />
+                <input inputMode="email" id="ps-email" name="support_email" type="email" defaultValue={settings.support_email} maxLength={160} className="admin-input" />
               </Field>
               <Field label="Support phone" htmlFor="ps-phone">
-                <input id="ps-phone" name="support_phone" type="tel" defaultValue={settings.support_phone} maxLength={40} className="admin-input" />
+                <input inputMode="tel" id="ps-phone" name="support_phone" type="tel" defaultValue={settings.support_phone} maxLength={40} className="admin-input" />
               </Field>
               <Field label="Platform notice" htmlFor="ps-notice" className="md:col-span-2" hint="Optional. Maximum 500 characters.">
                 <textarea id="ps-notice" name="notice" defaultValue={settings.notice} rows={3} maxLength={500} className="admin-input" placeholder="e.g. Scheduled maintenance window…" />

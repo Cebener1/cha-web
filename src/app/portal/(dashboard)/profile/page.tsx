@@ -36,19 +36,19 @@ export default async function ProfilePage() {
               <AvatarUpload name="avatar_file" currentUrl={profile.avatar_url} displayName={displayName} />
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <Field label="Full name *" htmlFor="full_name">
-                  <input id="full_name" name="full_name" defaultValue={profile.full_name ?? ''} required minLength={2} maxLength={160} className="admin-input" />
+                  <input inputMode="text" id="full_name" name="full_name" defaultValue={profile.full_name ?? ''} required minLength={2} maxLength={160} className="admin-input" />
                 </Field>
                 <Field label="Title / role label" htmlFor="title" hint="Optional, e.g. Mrs, Mr, Dr.">
-                  <input id="title" name="title" defaultValue={profile.title ?? ''} maxLength={80} className="admin-input" />
+                  <input inputMode="text" id="title" name="title" defaultValue={profile.title ?? ''} maxLength={80} className="admin-input" />
                 </Field>
                 <Field label="Email address" htmlFor="email" hint="Contact the school office to change your sign-in email.">
-                  <input id="email" value={profile.email ?? ''} disabled className="admin-input bg-slate-50 text-slate-500" />
+                  <input inputMode="text" id="email" value={profile.email ?? ''} disabled className="admin-input bg-slate-50 text-slate-500" />
                 </Field>
                 <Field label="Phone number" htmlFor="phone">
-                  <input id="phone" name="phone" type="tel" defaultValue={profile.phone ?? ''} maxLength={40} className="admin-input" placeholder="e.g. 0803 000 0000" />
+                  <input inputMode="tel" id="phone" name="phone" type="tel" defaultValue={profile.phone ?? ''} maxLength={40} className="admin-input" placeholder="e.g. 0803 000 0000" />
                 </Field>
                 <Field label="Photo link (optional)" htmlFor="avatar_url" className="sm:col-span-2" hint="Leave blank and save to remove your photo. A link must start with https://, http:// or /.">
-                  <input id="avatar_url" name="avatar_url" defaultValue={profile.avatar_url ?? ''} className="admin-input" placeholder="https://..." />
+                  <input inputMode="text" id="avatar_url" name="avatar_url" defaultValue={profile.avatar_url ?? ''} className="admin-input" placeholder="https://..." />
                 </Field>
               </div>
             </ActionForm>
@@ -74,14 +74,14 @@ export default async function ProfilePage() {
         </div>
 
         <div className="space-y-5">
-          <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-blueDark via-brand-blue to-brand-blueMid p-5 text-white shadow-card">
+          <section className="relative overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-br from-brand-blueDark via-brand-blue to-brand-blueMid p-3 sm:p-5 text-white shadow-card">
             <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-brand-gold/25 blur-2xl" />
             <div className="relative flex items-center gap-4">
               {profile.avatar_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={profile.avatar_url} alt={displayName} className="h-16 w-16 shrink-0 rounded-2xl object-cover ring-2 ring-brand-gold/80" />
+                <img src={profile.avatar_url} alt={displayName} className="h-16 w-16 shrink-0 rounded-xl sm:rounded-2xl object-cover ring-2 ring-brand-gold/80" />
               ) : (
-                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-gold to-brand-orange font-heading text-2xl font-extrabold text-brand-blueDark">
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-gradient-to-br from-brand-gold to-brand-orange font-heading text-2xl font-extrabold text-brand-blueDark">
                   {displayName.slice(0, 1).toUpperCase()}
                 </span>
               )}
@@ -126,7 +126,7 @@ export default async function ProfilePage() {
             </Panel>
           ) : null}
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 text-xs leading-6 text-slate-500 shadow-sm">
+          <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 text-xs leading-6 text-slate-500 shadow-sm">
             <KeyRound className="mb-1 h-4 w-4 text-brand-gold" />
             If you have forgotten your password, ask a school administrator to help you regain access.
           </div>

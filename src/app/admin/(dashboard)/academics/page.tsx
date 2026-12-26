@@ -16,6 +16,7 @@ function ProgrammeFields({ programme }: { programme?: AcademicProgramme }) {
       {programme ? <input type="hidden" name="id" value={programme.id} /> : null}
       <Field label="Programme Title *" htmlFor={`title-${programme?.id ?? 'new'}`}>
         <input
+          inputMode="text"
           id={`title-${programme?.id ?? 'new'}`}
           name="title"
           required
@@ -26,6 +27,7 @@ function ProgrammeFields({ programme }: { programme?: AcademicProgramme }) {
       </Field>
       <Field label="Age or Class Range" htmlFor={`age-${programme?.id ?? 'new'}`} hint="Only add when confirmed by the school.">
         <input
+          inputMode="text"
           id={`age-${programme?.id ?? 'new'}`}
           name="age_range"
           defaultValue={programme?.age_range ?? ''}
@@ -66,6 +68,7 @@ function ProgrammeFields({ programme }: { programme?: AcademicProgramme }) {
       </div>
       <Field label="Sort Order" htmlFor={`sort-${programme?.id ?? 'new'}`}>
         <input
+          inputMode="numeric"
           id={`sort-${programme?.id ?? 'new'}`}
           name="sort_order"
           type="number"

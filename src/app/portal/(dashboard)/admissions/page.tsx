@@ -53,7 +53,7 @@ export default async function AdmissionsPage({
 
       {params.converted ? <div className="mb-5"><Notice tone="green">Admission converted successfully. The new student is now in the Students list and the application was marked accepted.</Notice></div> : null}
 
-      <div className="mb-5 grid gap-4 sm:grid-cols-3">
+      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
         <StatCard label="Open applications" value={openCount} hint="New through assessment" icon={<ClipboardList className="h-4 w-4" />} />
         <StatCard label="Offers & acceptances" value={offeredCount} hint="Offered or accepted" tone="green" icon={<UserCheck className="h-4 w-4" />} />
         <StatCard label="Total enquiries" value={all.length} hint="From the public website form" tone="gold" icon={<CalendarClock className="h-4 w-4" />} />
@@ -77,7 +77,7 @@ export default async function AdmissionsPage({
             const prefillFirst = nameParts[0] ?? '';
             const prefillSurname = nameParts.slice(1).join(' ');
             return (
-              <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <article key={item.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
                 <div className="flex flex-col gap-4 lg:flex-row lg:justify-between">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -95,7 +95,7 @@ export default async function AdmissionsPage({
                   </div>
 
                   <div className="w-full shrink-0 lg:w-[330px]">
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+                    <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
                       <ActionForm action={updateAdmissionAction} submitLabel="Update application" compact>
                         <input type="hidden" name="id" value={item.id} />
                         <Field label="Pipeline stage" htmlFor={`adm-status-${item.id}`}>
@@ -118,22 +118,22 @@ export default async function AdmissionsPage({
                     <summary className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand-blueSoft px-4 py-2.5 text-xs font-semibold text-brand-blue transition hover:bg-brand-blue hover:text-white">
                       <UserCheck className="h-4 w-4" /> Admit as a student
                     </summary>
-                    <div className="mt-4 rounded-2xl border border-slate-200 p-4">
+                    <div className="mt-4 rounded-xl sm:rounded-2xl border border-slate-200 p-3 sm:p-4">
                       <datalist id="classes-list">{classes.map((c) => <option key={c.id} value={c.name} />)}</datalist>
                       <ActionForm action={convertAdmissionAction} submitLabel="Create student record & mark accepted">
                         <input type="hidden" name="enquiry_id" value={item.id} />
                         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                           <Field label="Admission number *" htmlFor={`conv-adm-${item.id}`}>
-                            <input id={`conv-adm-${item.id}`} name="admission_no" required maxLength={40} className="admin-input" placeholder="e.g. CHA/2026/001" />
+                            <input inputMode="text" id={`conv-adm-${item.id}`} name="admission_no" required maxLength={40} className="admin-input" placeholder="e.g. CHA/2026/001" />
                           </Field>
                           <Field label="First name *" htmlFor={`conv-first-${item.id}`}>
-                            <input id={`conv-first-${item.id}`} name="first_name" defaultValue={prefillFirst} required className="admin-input" />
+                            <input inputMode="text" id={`conv-first-${item.id}`} name="first_name" defaultValue={prefillFirst} required className="admin-input" />
                           </Field>
                           <Field label="Surname *" htmlFor={`conv-sur-${item.id}`}>
-                            <input id={`conv-sur-${item.id}`} name="surname" defaultValue={prefillSurname} required className="admin-input" />
+                            <input inputMode="text" id={`conv-sur-${item.id}`} name="surname" defaultValue={prefillSurname} required className="admin-input" />
                           </Field>
                           <Field label="Class admitted into *" htmlFor={`conv-class-${item.id}`}>
-                            <input id={`conv-class-${item.id}`} name="class_name" list="classes-list" defaultValue={item.intended_class ?? ''} required className="admin-input" />
+                            <input inputMode="text" id={`conv-class-${item.id}`} name="class_name" list="classes-list" defaultValue={item.intended_class ?? ''} required className="admin-input" />
                           </Field>
                           <Field label="Gender" htmlFor={`conv-gender-${item.id}`}>
                             <select id={`conv-gender-${item.id}`} name="gender" className="admin-input">
@@ -146,19 +146,19 @@ export default async function AdmissionsPage({
                             <input id={`conv-dob-${item.id}`} name="date_of_birth" type="date" className="admin-input" />
                           </Field>
                           <Field label="Session of admission" htmlFor={`conv-session-${item.id}`}>
-                            <input id={`conv-session-${item.id}`} name="session_of_admission" defaultValue={settings.current_session} className="admin-input" />
+                            <input inputMode="text" id={`conv-session-${item.id}`} name="session_of_admission" defaultValue={settings.current_session} className="admin-input" />
                           </Field>
                           <Field label="Guardian name" htmlFor={`conv-gname-${item.id}`}>
-                            <input id={`conv-gname-${item.id}`} name="guardian_name" defaultValue={item.parent_name} className="admin-input" />
+                            <input inputMode="text" id={`conv-gname-${item.id}`} name="guardian_name" defaultValue={item.parent_name} className="admin-input" />
                           </Field>
                           <Field label="Guardian phone" htmlFor={`conv-gphone-${item.id}`}>
-                            <input id={`conv-gphone-${item.id}`} name="guardian_phone" defaultValue={item.phone} className="admin-input" />
+                            <input inputMode="tel" id={`conv-gphone-${item.id}`} name="guardian_phone" defaultValue={item.phone} className="admin-input" />
                           </Field>
                           <Field label="Guardian email" htmlFor={`conv-gemail-${item.id}`}>
-                            <input id={`conv-gemail-${item.id}`} name="guardian_email" type="email" defaultValue={item.email ?? ''} className="admin-input" />
+                            <input inputMode="email" id={`conv-gemail-${item.id}`} name="guardian_email" type="email" defaultValue={item.email ?? ''} className="admin-input" />
                           </Field>
                           <Field label="Home address" htmlFor={`conv-address-${item.id}`} className="sm:col-span-2">
-                            <input id={`conv-address-${item.id}`} name="address" className="admin-input" />
+                            <input inputMode="text" id={`conv-address-${item.id}`} name="address" className="admin-input" />
                           </Field>
                         </div>
                       </ActionForm>

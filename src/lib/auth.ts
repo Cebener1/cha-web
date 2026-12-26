@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import type { AppRole, Profile } from '@/lib/types';
@@ -9,8 +10,11 @@ export interface SessionInfo {
   profile: Profile;
 }
 
-/** Returns the signed-in user and profile, or null. */
-export async function getSession(): Promise<SessionInfo | null> {
+/**
+ * Returns the signed-in user and profile, or null.
+ * Cached per server request so layouts and pages share one auth/profile lookup.
+ */
+export const getSession = cache(async (): Promise<SessionInfo | null> => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -19,7 +23,7 @@ export async function getSession(): Promise<SessionInfo | null> {
   const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
   if (!profile) return null;
   return { user: { id: user.id, email: user.email }, profile: profile as Profile };
-}
+});
 
 /** Server component guard for the admin area. */
 export async function requireStaff() {

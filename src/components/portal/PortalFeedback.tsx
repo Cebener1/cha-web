@@ -102,7 +102,7 @@ export function PortalFeedbackHost() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: reduceMotion ? 0 : 0.25 }}
-          className="fixed inset-0 z-[200] flex items-center justify-center overflow-hidden px-4 py-8 sm:px-6"
+          className="fixed inset-0 z-[200] overflow-hidden"
           onClick={dismiss}
         >
           {/* Full-screen colour wash */}
@@ -147,21 +147,23 @@ export function PortalFeedbackHost() {
             type="button"
             onClick={dismiss}
             aria-label="Close notification"
-            className="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/90 backdrop-blur-md transition-all duration-300 hover:rotate-90 hover:border-white/40 hover:bg-white/20 sm:right-7 sm:top-7"
+            className="absolute right-3 top-3 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/90 backdrop-blur-md transition-all duration-300 hover:rotate-90 hover:border-white/40 hover:bg-white/20 sm:right-7 sm:top-7 sm:h-11 sm:w-11"
           >
             <X className="h-5 w-5" />
           </button>
 
-          <motion.div
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.86, y: 26 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 12 }}
-            transition={reduceMotion ? { duration: 0.15 } : { type: 'spring', stiffness: 260, damping: 22, mass: 0.9 }}
-            className="relative z-10 w-full max-w-2xl text-center text-white"
-            onClick={(event) => event.stopPropagation()}
-          >
-            {/* Animated status emblem */}
-            <div className="relative mx-auto mb-8 flex h-36 w-36 items-center justify-center sm:mb-10 sm:h-44 sm:w-44">
+          <div className="absolute inset-0 z-10 overflow-y-auto overscroll-contain">
+            <div className="flex min-h-full items-center justify-center px-4 py-14 sm:px-6 sm:py-10">
+              <motion.div
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.86, y: 26 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 12 }}
+                transition={reduceMotion ? { duration: 0.1 } : { type: 'spring', stiffness: 260, damping: 22, mass: 0.9 }}
+                className="relative w-full max-w-2xl text-center text-white"
+                onClick={(event) => event.stopPropagation()}
+              >
+                {/* Animated status emblem */}
+                <div className="relative mx-auto mb-4 flex h-24 w-24 items-center justify-center sm:mb-8 sm:h-36 sm:w-36">
               {!reduceMotion ? (
                 <>
                   <motion.span
@@ -216,14 +218,14 @@ export function PortalFeedbackHost() {
                 }
                 transition={reduceMotion ? { duration: 0.15 } : { duration: item.ok ? 0.75 : 0.7, ease: 'easeOut' }}
                 className={cn(
-                  'relative flex h-28 w-28 items-center justify-center rounded-full shadow-[0_30px_80px_-20px_rgba(0,0,0,0.65)] sm:h-32 sm:w-32',
+                  'relative flex h-20 w-20 items-center justify-center rounded-full shadow-[0_30px_80px_-20px_rgba(0,0,0,0.65)] sm:h-28 sm:w-28',
                   item.ok
                     ? 'bg-gradient-to-br from-emerald-300 via-emerald-400 to-emerald-600 ring-8 ring-emerald-300/15'
                     : 'bg-gradient-to-br from-rose-400 via-rose-500 to-red-700 ring-8 ring-rose-300/15',
                 )}
               >
                 {item.ok ? (
-                  <svg viewBox="0 0 64 64" fill="none" className="h-16 w-16 sm:h-20 sm:w-20" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" fill="none" className="h-12 w-12 sm:h-16 sm:w-16" aria-hidden="true">
                     <motion.path
                       d="M15 33.5 27 45.5 50 21.5"
                       stroke="white"
@@ -236,7 +238,7 @@ export function PortalFeedbackHost() {
                     />
                   </svg>
                 ) : (
-                  <svg viewBox="0 0 64 64" fill="none" className="h-16 w-16 sm:h-20 sm:w-20" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" fill="none" className="h-12 w-12 sm:h-16 sm:w-16" aria-hidden="true">
                     <motion.path
                       d="M21 21 43 43"
                       stroke="white"
@@ -266,7 +268,7 @@ export function PortalFeedbackHost() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: reduceMotion ? 0 : 0.22, duration: 0.35 }}
               className={cn(
-                'inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] backdrop-blur-md',
+                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] backdrop-blur-md sm:gap-2 sm:px-4 sm:py-1.5 sm:text-[11px] sm:tracking-[0.2em]',
                 item.ok
                   ? 'border-emerald-200/30 bg-emerald-300/15 text-emerald-100'
                   : 'border-rose-200/30 bg-rose-300/15 text-rose-100',
@@ -281,7 +283,7 @@ export function PortalFeedbackHost() {
               initial={{ opacity: 0, y: reduceMotion ? 0 : 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: reduceMotion ? 0 : 0.12, duration: 0.45 }}
-              className="mt-5 font-heading text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl"
+              className="mt-3 break-words font-heading text-2xl font-extrabold tracking-tight text-white sm:mt-5 sm:text-4xl lg:text-5xl xl:text-6xl"
             >
               {item.title}
             </motion.h2>
@@ -291,7 +293,7 @@ export function PortalFeedbackHost() {
               initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: reduceMotion ? 0 : 0.2, duration: 0.45 }}
-              className="mx-auto mt-4 max-w-xl text-base font-medium leading-8 text-white/85 sm:text-lg"
+              className="mx-auto mt-3 max-w-xl break-words text-sm font-medium leading-6 text-white/90 sm:mt-4 sm:text-lg sm:leading-8"
             >
               {item.message}
             </motion.p>
@@ -300,14 +302,14 @@ export function PortalFeedbackHost() {
               initial={{ opacity: 0, y: reduceMotion ? 0 : 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: reduceMotion ? 0 : 0.3, duration: 0.4 }}
-              className="mt-8 flex flex-col items-center gap-4 sm:mt-10"
+              className="mt-5 flex flex-col items-center gap-3 sm:mt-8 sm:gap-4"
             >
               <button
                 ref={buttonRef}
                 type="button"
                 onClick={dismiss}
                 className={cn(
-                  'group inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-bold shadow-[0_18px_40px_-18px_rgba(0,0,0,0.7)] outline-none transition-all duration-300 hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-white/30 active:scale-[0.97]',
+                  'group inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold shadow-[0_18px_40px_-18px_rgba(0,0,0,0.7)] outline-none transition-all duration-300 hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-white/30 active:scale-[0.97] sm:px-7 sm:py-3.5',
                   item.ok
                     ? 'bg-white text-emerald-900 hover:bg-emerald-50'
                     : 'bg-white text-rose-800 hover:bg-rose-50',
@@ -333,6 +335,8 @@ export function PortalFeedbackHost() {
               )}
             </motion.div>
           </motion.div>
+            </div>
+          </div>
         </motion.div>
       ) : null}
     </AnimatePresence>

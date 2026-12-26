@@ -134,6 +134,7 @@ export function ImageUpload({
       </div>
       <input type="hidden" name={name} value={value} />
       <input
+        inputMode="text"
         type="text"
         value={value}
         onChange={(e) => updateValue(e.target.value)}

@@ -38,7 +38,7 @@ function MaterialFields({
       <datalist id="subjects-list">{subjects.map((s) => <option key={s.name} value={s.name} />)}</datalist>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Field label="Title *" htmlFor={`lms-title-${key}`} className="lg:col-span-2">
-          <input id={`lms-title-${key}`} name="title" defaultValue={item?.title ?? ''} required maxLength={180} className="admin-input" placeholder="e.g. Week 3 Notes: Fractions" />
+          <input inputMode="text" id={`lms-title-${key}`} name="title" defaultValue={item?.title ?? ''} required maxLength={180} className="admin-input" placeholder="e.g. Week 3 Notes: Fractions" />
         </Field>
         <Field label="Material type *" htmlFor={`lms-type-${key}`}>
           <select id={`lms-type-${key}`} name="material_type" defaultValue={item?.material_type ?? 'note'} className="admin-input">
@@ -46,10 +46,10 @@ function MaterialFields({
           </select>
         </Field>
         <Field label="Subject" htmlFor={`lms-subject-${key}`}>
-          <input id={`lms-subject-${key}`} name="subject" list="subjects-list" defaultValue={item?.subject ?? ''} maxLength={80} className="admin-input" placeholder="e.g. Mathematics" />
+          <input inputMode="text" id={`lms-subject-${key}`} name="subject" list="subjects-list" defaultValue={item?.subject ?? ''} maxLength={80} className="admin-input" placeholder="e.g. Mathematics" />
         </Field>
         <Field label="Class" htmlFor={`lms-class-${key}`} hint="Leave blank to share with every class.">
-          <input id={`lms-class-${key}`} name="class_name" list="classes-list" defaultValue={item?.class_name ?? ''} maxLength={80} className="admin-input" placeholder="All classes" />
+          <input inputMode="text" id={`lms-class-${key}`} name="class_name" list="classes-list" defaultValue={item?.class_name ?? ''} maxLength={80} className="admin-input" placeholder="All classes" />
         </Field>
         <Field label="Due or lesson date" htmlFor={`lms-due-${key}`}>
           <input id={`lms-due-${key}`} name="due_date" type="date" defaultValue={item?.due_date ?? ''} className="admin-input" />
@@ -63,7 +63,7 @@ function MaterialFields({
           <input id={`lms-file-${key}`} name="resource_file" type="file" accept={RESOURCE_ACCEPT} className="admin-input file:mr-3 file:rounded-lg file:border-0 file:bg-brand-blueSoft file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand-blue" />
         </Field>
         <Field label="Resource link" htmlFor={`lms-link-${key}`} className="md:col-span-2 lg:col-span-2" hint="Optional. Must start with https://, http:// or /. Links open in a new tab.">
-          <input id={`lms-link-${key}`} name="link" type="url" defaultValue={item?.link ?? ''} maxLength={600} className="admin-input" placeholder="https://…" />
+          <input inputMode="url" id={`lms-link-${key}`} name="link" type="url" defaultValue={item?.link ?? ''} maxLength={600} className="admin-input" placeholder="https://…" />
         </Field>
         <div className="flex items-end pb-2">
           <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
@@ -159,7 +159,7 @@ export default async function LmsPage({ searchParams }: { searchParams: Promise<
       ) : null}
 
       {canEdit ? (
-        <details className="group/add mb-5 rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <details className="group/add mb-5 rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 sm:px-5 [&::-webkit-details-marker]:hidden">
             <span className="flex items-center gap-2.5 font-heading text-sm font-bold text-slate-900">
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-blue text-white"><Plus className="h-4 w-4" /></span>
@@ -170,7 +170,7 @@ export default async function LmsPage({ searchParams }: { searchParams: Promise<
               <UploadCloud className="h-4 w-4" />
             </span>
           </summary>
-          <div className="border-t border-slate-100 p-4 sm:p-5">
+          <div className="border-t border-slate-100 p-3 sm:p-5">
             <ActionForm action={saveLearningMaterialAction} submitLabel="Save material" resetOnSuccess>
               <MaterialFields classes={classes} subjects={subjects} />
             </ActionForm>
@@ -184,7 +184,7 @@ export default async function LmsPage({ searchParams }: { searchParams: Promise<
           {typeFilter ? <input type="hidden" name="type" value={typeFilter} /> : null}
           <div className="min-w-[160px] flex-1">
             <label htmlFor="lms-search" className="admin-label">Search materials</label>
-            <input id="lms-search" name="q" defaultValue={q} className="admin-input" placeholder="Title, subject or description" />
+            <input inputMode="text" id="lms-search" name="q" defaultValue={q} className="admin-input" placeholder="Title, subject or description" />
           </div>
           {classChoices.length > 0 ? (
             <div className="w-[150px]">
@@ -229,7 +229,7 @@ export default async function LmsPage({ searchParams }: { searchParams: Promise<
           {visible.map((item) => (
             <article
               key={item.id}
-              className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-blue/30 hover:shadow-soft sm:p-5"
+              className="group flex flex-col rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-blue/30 hover:shadow-soft sm:p-5"
             >
               <div className="flex items-start gap-3">
                 <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105 ${typeTone(item.material_type)}`}>

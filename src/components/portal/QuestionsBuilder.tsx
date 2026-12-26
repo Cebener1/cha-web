@@ -99,7 +99,7 @@ export function QuestionsBuilder({
       ) : null}
 
       {questions.map((q, index) => (
-        <div key={q._key} className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+        <div key={q._key} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <span className="rounded-full bg-brand-blue px-2.5 py-0.5 text-[11px] font-semibold text-white">
               Question {index + 1}
@@ -118,6 +118,7 @@ export function QuestionsBuilder({
                 ))}
               </select>
               <input
+                inputMode="numeric"
                 aria-label="Marks"
                 type="number"
                 min={1}
@@ -162,6 +163,7 @@ export function QuestionsBuilder({
                       aria-label={`Mark option ${oIndex + 1} correct`}
                     />
                     <input
+                      inputMode="text"
                       value={option}
                       onChange={(e) => {
                         const old = q.options?.[oIndex] ?? '';
@@ -216,6 +218,7 @@ export function QuestionsBuilder({
             <div className="mt-3">
               <label className="admin-label">Correct answer (auto-marking)</label>
               <input
+                inputMode="text"
                 value={q.answer ?? ''}
                 onChange={(e) => update(index, { answer: e.target.value })}
                 className="admin-input"

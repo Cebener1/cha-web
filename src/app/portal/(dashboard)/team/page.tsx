@@ -83,7 +83,7 @@ function PersonCard({
   const isSelf = person.id === selfId;
   const initial = (person.full_name || person.email || 'U').slice(0, 1).toUpperCase();
   return (
-    <article className="group rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all duration-300 hover:border-brand-blue/30 hover:shadow-soft sm:p-4">
+    <article className="group rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all duration-300 hover:border-brand-blue/30 hover:shadow-soft sm:p-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           {person.avatar_url ? (
@@ -124,13 +124,13 @@ function PersonCard({
             <input type="hidden" name="id" value={person.id} />
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <Field label="Full name" htmlFor={`team-name-${person.id}`}>
-                <input id={`team-name-${person.id}`} name="full_name" defaultValue={person.full_name ?? ''} className="admin-input" />
+                <input inputMode="text" id={`team-name-${person.id}`} name="full_name" defaultValue={person.full_name ?? ''} className="admin-input" />
               </Field>
               <Field label="Phone" htmlFor={`team-phone-${person.id}`}>
-                <input id={`team-phone-${person.id}`} name="phone" type="tel" defaultValue={person.phone ?? ''} className="admin-input" />
+                <input inputMode="tel" id={`team-phone-${person.id}`} name="phone" type="tel" defaultValue={person.phone ?? ''} className="admin-input" />
               </Field>
               <Field label="Title" htmlFor={`team-title-${person.id}`}>
-                <input id={`team-title-${person.id}`} name="title" defaultValue={person.title ?? ''} className="admin-input" />
+                <input inputMode="text" id={`team-title-${person.id}`} name="title" defaultValue={person.title ?? ''} className="admin-input" />
               </Field>
               <Field label="Role" htmlFor={`team-role-${person.id}`}>
                 <select id={`team-role-${person.id}`} name="role" defaultValue={person.role} disabled={isSelf} className="admin-input disabled:bg-slate-100 disabled:text-slate-500">
@@ -209,7 +209,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
 
       {params.created ? <div className="mb-5"><Notice tone="green">Account created. Share the temporary password securely and ask the user to change it from My profile.</Notice></div> : null}
 
-      <div className="mb-5 grid gap-3 sm:grid-cols-3">
+      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
         <StatCard label="Staff accounts" value={grouped[0].people.length} hint="Admin, registrar, accountant, teachers, librarian" icon={<ShieldCheck className="h-4 w-4" />} />
         <StatCard label="Parent accounts" value={grouped[1].people.length} hint="Link to students from the Students page" tone="gold" icon={<Users className="h-4 w-4" />} />
         <StatCard label="Student accounts" value={grouped[2].people.length} hint="Link via the student record" tone="green" icon={<Users className="h-4 w-4" />} />
@@ -219,7 +219,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
         <Notice tone="blue">Accounts are created with a temporary password you choose and are active immediately. Use the Active switch on each account to suspend sign-in without deleting the person’s records.</Notice>
       </div>
 
-      <details className="group/new mb-6 rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <details className="group/new mb-6 rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 sm:px-5 [&::-webkit-details-marker]:hidden">
           <span className="flex items-center gap-2.5 font-heading text-sm font-bold text-slate-900">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-blue text-white"><UserPlus className="h-4 w-4" /></span>
@@ -228,14 +228,14 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
           </span>
           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition group-open/new:rotate-180 group-open/new:bg-brand-blueSoft group-open/new:text-brand-blue"><ChevronDown className="h-4 w-4" /></span>
         </summary>
-        <div className="border-t border-slate-100 p-4 sm:p-5">
+        <div className="border-t border-slate-100 p-3 sm:p-5">
           <ActionForm action={createPortalUserAction} submitLabel="Create account" resetOnSuccess>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               <Field label="Email address *" htmlFor="team-email">
-                <input id="team-email" name="email" type="email" required className="admin-input" placeholder="name@example.com" />
+                <input inputMode="email" id="team-email" name="email" type="email" required className="admin-input" placeholder="name@example.com" />
               </Field>
               <Field label="Full name" htmlFor="team-name">
-                <input id="team-name" name="full_name" maxLength={160} className="admin-input" placeholder="e.g. Ada Obi" />
+                <input inputMode="text" id="team-name" name="full_name" maxLength={160} className="admin-input" placeholder="e.g. Ada Obi" />
               </Field>
               <Field label="Role *" htmlFor="team-role">
                 <select id="team-role" name="role" required defaultValue="teacher" className="admin-input">
@@ -244,16 +244,16 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
               </Field>
               <DivisionField id="team-division" value={actorDiv === 'all' ? 'all' : actorDiv} options={divisionOptions} />
               <Field label="Phone number" htmlFor="team-phone">
-                <input id="team-phone" name="phone" type="tel" maxLength={40} className="admin-input" />
+                <input inputMode="tel" id="team-phone" name="phone" type="tel" maxLength={40} className="admin-input" />
               </Field>
               <Field label="Title" htmlFor="team-title">
-                <input id="team-title" name="title" maxLength={80} className="admin-input" placeholder="e.g. Mr, Mrs, Miss" />
+                <input inputMode="text" id="team-title" name="title" maxLength={80} className="admin-input" placeholder="e.g. Mr, Mrs, Miss" />
               </Field>
               <Field label="Temporary password *" htmlFor="team-password" hint="At least 8 characters. Share it securely.">
-                <input id="team-password" name="password" type="text" required minLength={8} className="admin-input font-mono" placeholder="Minimum 8 characters" />
+                <input inputMode="text" id="team-password" name="password" type="text" required minLength={8} className="admin-input font-mono" placeholder="Minimum 8 characters" />
               </Field>
             </div>
-            <details className="mt-4 rounded-xl bg-slate-50 p-4">
+            <details className="mt-4 rounded-xl bg-slate-50 p-3 sm:p-4">
               <summary className="cursor-pointer text-xs font-semibold text-slate-700">What can each role do?</summary>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {assignable.map((role) => (

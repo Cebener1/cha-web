@@ -27,10 +27,10 @@ function ItemFields({ item, classes, subjects }: { item?: LibraryItem; classes: 
       <datalist id="subjects-list">{subjects.map((s) => <option key={s.name} value={s.name} />)}</datalist>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Field label="Title *" htmlFor={`lib-title-${key}`} className="lg:col-span-2">
-          <input id={`lib-title-${key}`} name="title" defaultValue={item?.title ?? ''} required maxLength={200} className="admin-input" placeholder="e.g. New General Mathematics" />
+          <input inputMode="text" id={`lib-title-${key}`} name="title" defaultValue={item?.title ?? ''} required maxLength={200} className="admin-input" placeholder="e.g. New General Mathematics" />
         </Field>
         <Field label="Author" htmlFor={`lib-author-${key}`}>
-          <input id={`lib-author-${key}`} name="author" defaultValue={item?.author ?? ''} maxLength={160} className="admin-input" placeholder="Author or publisher" />
+          <input inputMode="text" id={`lib-author-${key}`} name="author" defaultValue={item?.author ?? ''} maxLength={160} className="admin-input" placeholder="Author or publisher" />
         </Field>
         <Field label="Item type *" htmlFor={`lib-type-${key}`}>
           <select id={`lib-type-${key}`} name="item_type" defaultValue={item?.item_type ?? 'book'} className="admin-input">
@@ -38,19 +38,19 @@ function ItemFields({ item, classes, subjects }: { item?: LibraryItem; classes: 
           </select>
         </Field>
         <Field label="Subject" htmlFor={`lib-subject-${key}`}>
-          <input id={`lib-subject-${key}`} name="subject" list="subjects-list" defaultValue={item?.subject ?? ''} maxLength={80} className="admin-input" placeholder="e.g. Mathematics" />
+          <input inputMode="text" id={`lib-subject-${key}`} name="subject" list="subjects-list" defaultValue={item?.subject ?? ''} maxLength={80} className="admin-input" placeholder="e.g. Mathematics" />
         </Field>
         <Field label="Class (optional)" htmlFor={`lib-class-${key}`} hint="Leave blank for every class.">
-          <input id={`lib-class-${key}`} name="class_name" list="classes-list" defaultValue={item?.class_name ?? ''} maxLength={80} className="admin-input" placeholder="All classes" />
+          <input inputMode="text" id={`lib-class-${key}`} name="class_name" list="classes-list" defaultValue={item?.class_name ?? ''} maxLength={80} className="admin-input" placeholder="All classes" />
         </Field>
         <Field label="Total copies *" htmlFor={`lib-copies-${key}`}>
-          <input id={`lib-copies-${key}`} name="copies" type="number" min={0} max={100000} defaultValue={item?.copies ?? 1} required className="admin-input" />
+          <input inputMode="numeric" id={`lib-copies-${key}`} name="copies" type="number" min={0} max={100000} defaultValue={item?.copies ?? 1} required className="admin-input" />
         </Field>
         <Field label="Available now *" htmlFor={`lib-available-${key}`} hint="Cannot be more than total copies.">
-          <input id={`lib-available-${key}`} name="available" type="number" min={0} max={100000} defaultValue={item?.available ?? 1} required className="admin-input" />
+          <input inputMode="numeric" id={`lib-available-${key}`} name="available" type="number" min={0} max={100000} defaultValue={item?.available ?? 1} required className="admin-input" />
         </Field>
         <Field label="Link (optional)" htmlFor={`lib-link-${key}`} className="md:col-span-2" hint="For e-books, videos or online resources. Must start with https://, http:// or /.">
-          <input id={`lib-link-${key}`} name="link" type="url" defaultValue={item?.link ?? ''} maxLength={600} className="admin-input" placeholder="https://…" />
+          <input inputMode="url" id={`lib-link-${key}`} name="link" type="url" defaultValue={item?.link ?? ''} maxLength={600} className="admin-input" placeholder="https://…" />
         </Field>
         <Field label="Description" htmlFor={`lib-desc-${key}`} className="md:col-span-2">
           <textarea id={`lib-desc-${key}`} name="description" defaultValue={item?.description ?? ''} rows={2} maxLength={2000} className="admin-input" placeholder="Short summary of the item…" />
@@ -105,7 +105,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           <div className="mb-5"><Notice tone="amber">No student is linked to your account yet. Please contact the school office so your child's record is linked before requesting library items.</Notice></div>
         ) : null}
 
-        <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
           <StatCard label="Catalogue items" value={allItems.length} hint={`${allItems.reduce((sum, i) => sum + Number(i.available), 0)} copies available now`} icon={<Library className="h-4 w-4" />} />
           <StatCard label="Active requests & loans" value={activeLoans.length} hint="Requested or currently borrowed" tone="gold" icon={<BookMarked className="h-4 w-4" />} />
           <StatCard label="Overdue" value={overdue.length} hint="Borrowed items past their due date" tone={overdue.length > 0 ? 'orange' : 'green'} icon={<CheckCircle2 className="h-4 w-4" />} />
@@ -115,7 +115,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           {loans.length === 0 ? (
             <p className="text-sm text-slate-500">You have not requested any library items yet.</p>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200">
+            <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200">
               <table className="w-full min-w-[640px] text-left text-xs">
                 <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <tr>
@@ -148,7 +148,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
 
         <Panel className="mb-6">
           <form method="get" className="flex gap-2">
-            <input name="q" defaultValue={q} className="admin-input" placeholder="Search by title, author or subject…" aria-label="Search library catalogue" />
+            <input inputMode="text" name="q" defaultValue={q} className="admin-input" placeholder="Search by title, author or subject…" aria-label="Search library catalogue" />
             <button type="submit" className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-blueDark"><Search className="h-4 w-4" /> Search</button>
             {q ? <Link href="/portal/library" className="inline-flex shrink-0 items-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:border-brand-blue hover:text-brand-blue">Clear</Link> : null}
           </form>
@@ -162,7 +162,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
               const eligible = students.filter((s) => !item.class_name || s.class_name === item.class_name);
               const activeForStudent = loans.filter((l) => l.item_id === item.id && (l.status === 'requested' || l.status === 'borrowed'));
               return (
-                <article key={item.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <article key={item.id} className="flex flex-col rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <h2 className="font-heading text-sm font-bold text-slate-900">{item.title}</h2>
@@ -235,7 +235,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         description="Manage the library catalogue, confirm loan requests, record returns and keep copy availability accurate. Families can browse the catalogue and request items for linked students."
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Catalogue items" value={allItems.length} hint={`${totalCopies} total copies`} icon={<Library className="h-4 w-4" />} />
         <StatCard label="Available copies" value={availableCopies} hint="Ready to lend" tone="green" icon={<CheckCircle2 className="h-4 w-4" />} />
         <StatCard label="Pending requests" value={pending.length} hint="Awaiting confirmation" tone="gold" icon={<BookMarked className="h-4 w-4" />} />
@@ -251,7 +251,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
               const item = itemMap.get(loan.item_id);
               const student = studentMap.get(loan.student_id);
               return (
-                <article key={loan.id} className="rounded-2xl border border-slate-200 p-4">
+                <article key={loan.id} className="rounded-xl sm:rounded-2xl border border-slate-200 p-3 sm:p-4">
                   <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -299,11 +299,11 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         )}
       </Panel>
 
-      <details className="mb-6 rounded-2xl border border-slate-200 bg-white shadow-sm" open={allItems.length === 0}>
+      <details className="mb-6 rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm" open={allItems.length === 0}>
         <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-heading text-sm font-bold text-slate-900">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-blue text-white"><Plus className="h-4 w-4" /></span> Add a catalogue item
         </summary>
-        <div className="border-t border-slate-100 p-5">
+        <div className="border-t border-slate-100 p-3 sm:p-5">
           <ActionForm action={saveLibraryItemAction} submitLabel="Add to catalogue" resetOnSuccess>
             <ItemFields classes={classes} subjects={subjects} />
           </ActionForm>
@@ -312,7 +312,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
 
       <Panel className="mb-6">
         <form method="get" className="flex gap-2">
-          <input name="q" defaultValue={q} className="admin-input" placeholder="Search the catalogue by title, author or subject…" aria-label="Search library catalogue" />
+          <input inputMode="text" name="q" defaultValue={q} className="admin-input" placeholder="Search the catalogue by title, author or subject…" aria-label="Search library catalogue" />
           <button type="submit" className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-blueDark"><Search className="h-4 w-4" /> Search</button>
           {q ? <Link href="/portal/library" className="inline-flex shrink-0 items-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:border-brand-blue hover:text-brand-blue">Clear</Link> : null}
         </form>
@@ -324,7 +324,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => (
-            <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <article key={item.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="font-heading text-sm font-bold text-slate-900">{item.title}</h3>

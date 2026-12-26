@@ -56,7 +56,7 @@ export default async function AttendancePage({
           <Panel><EmptyState icon={<CalendarCheck className="h-5 w-5" />} title="No student is linked to your account" description="Please contact the school office so your child's record is linked to your portal account." /></Panel>
         ) : (
           <>
-            <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mb-6 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
               <StatCard label="Days recorded" value={records.length} hint="Across all linked children" icon={<CalendarCheck className="h-4 w-4" />} />
               <StatCard label="Present" value={counts.present} hint={`${rate}% attendance rate`} tone="green" icon={<CheckCircle2 className="h-4 w-4" />} />
               <StatCard label="Late" value={counts.late} hint="Arrived after roll call" tone="gold" icon={<Clock className="h-4 w-4" />} />
@@ -78,7 +78,7 @@ export default async function AttendancePage({
                     {own.length === 0 ? (
                       <p className="text-sm text-slate-500">No attendance has been recorded for this student yet.</p>
                     ) : (
-                      <div className="overflow-x-auto rounded-2xl border border-slate-200">
+                      <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200">
                         <table className="w-full min-w-[420px] text-left text-xs">
                           <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                             <tr>
@@ -186,7 +186,7 @@ export default async function AttendancePage({
           <ActionForm action={markAttendanceAction} submitLabel="Save attendance">
             <input type="hidden" name="class_name" value={selectedClass} />
             <input type="hidden" name="date" value={selectedDate} />
-            <div className="overflow-x-auto rounded-2xl border border-slate-200">
+            <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200">
               <table className="w-full min-w-[560px] text-left text-xs">
                 <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <tr>
@@ -225,7 +225,7 @@ export default async function AttendancePage({
         {recent.length === 0 ? (
           <p className="text-sm text-slate-500">No attendance has been recorded yet. Mark your first register above.</p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-slate-200">
+          <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200">
             <table className="w-full min-w-[640px] text-left text-xs">
               <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                 <tr>

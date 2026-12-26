@@ -34,19 +34,19 @@ function StudentFields({ student, classes, settings }: { student?: PortalStudent
       <datalist id="classes-list">{classes.map((c) => <option key={c.name} value={c.name} />)}</datalist>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Field label="Admission number *" htmlFor={`adm-${key}`}>
-          <input id={`adm-${key}`} name="admission_no" defaultValue={student?.admission_no ?? ''} required maxLength={40} className="admin-input" placeholder="e.g. CHA/2026/001" />
+          <input inputMode="text" id={`adm-${key}`} name="admission_no" defaultValue={student?.admission_no ?? ''} required maxLength={40} className="admin-input" placeholder="e.g. CHA/2026/001" />
         </Field>
         <Field label="First name *" htmlFor={`first-${key}`}>
-          <input id={`first-${key}`} name="first_name" defaultValue={student?.first_name ?? ''} required maxLength={80} className="admin-input" />
+          <input inputMode="text" id={`first-${key}`} name="first_name" defaultValue={student?.first_name ?? ''} required maxLength={80} className="admin-input" />
         </Field>
         <Field label="Surname *" htmlFor={`sur-${key}`}>
-          <input id={`sur-${key}`} name="surname" defaultValue={student?.surname ?? ''} required maxLength={80} className="admin-input" />
+          <input inputMode="text" id={`sur-${key}`} name="surname" defaultValue={student?.surname ?? ''} required maxLength={80} className="admin-input" />
         </Field>
         <Field label="Middle name" htmlFor={`mid-${key}`}>
-          <input id={`mid-${key}`} name="middle_name" defaultValue={student?.middle_name ?? ''} maxLength={80} className="admin-input" />
+          <input inputMode="text" id={`mid-${key}`} name="middle_name" defaultValue={student?.middle_name ?? ''} maxLength={80} className="admin-input" />
         </Field>
         <Field label="Class *" htmlFor={`class-${key}`} hint="Pick a configured class or type one.">
-          <input id={`class-${key}`} name="class_name" list="classes-list" defaultValue={student?.class_name ?? ''} required maxLength={80} className="admin-input" placeholder="e.g. JSS 1" />
+          <input inputMode="text" id={`class-${key}`} name="class_name" list="classes-list" defaultValue={student?.class_name ?? ''} required maxLength={80} className="admin-input" placeholder="e.g. JSS 1" />
         </Field>
         <Field label="Status *" htmlFor={`status-${key}`}>
           <select id={`status-${key}`} name="status" defaultValue={student?.status ?? 'active'} className="admin-input">
@@ -67,28 +67,28 @@ function StudentFields({ student, classes, settings }: { student?: PortalStudent
           <input id={`doa-${key}`} name="date_of_admission" type="date" defaultValue={toDateInput(student?.date_of_admission)} className="admin-input" />
         </Field>
         <Field label="Session of admission" htmlFor={`soa-${key}`}>
-          <input id={`soa-${key}`} name="session_of_admission" defaultValue={student?.session_of_admission ?? settings.current_session} className="admin-input" placeholder="e.g. 2026/2027" />
+          <input inputMode="text" id={`soa-${key}`} name="session_of_admission" defaultValue={student?.session_of_admission ?? settings.current_session} className="admin-input" placeholder="e.g. 2026/2027" />
         </Field>
         <Field label="Previous school" htmlFor={`prev-${key}`}>
-          <input id={`prev-${key}`} name="previous_school" defaultValue={student?.previous_school ?? ''} maxLength={160} className="admin-input" />
+          <input inputMode="text" id={`prev-${key}`} name="previous_school" defaultValue={student?.previous_school ?? ''} maxLength={160} className="admin-input" />
         </Field>
         <Field label="Guardian name" htmlFor={`gname-${key}`}>
-          <input id={`gname-${key}`} name="guardian_name" defaultValue={student?.guardian_name ?? ''} maxLength={160} className="admin-input" />
+          <input inputMode="text" id={`gname-${key}`} name="guardian_name" defaultValue={student?.guardian_name ?? ''} maxLength={160} className="admin-input" />
         </Field>
         <Field label="Guardian phone" htmlFor={`gphone-${key}`}>
-          <input id={`gphone-${key}`} name="guardian_phone" type="tel" defaultValue={student?.guardian_phone ?? ''} maxLength={40} className="admin-input" />
+          <input inputMode="tel" id={`gphone-${key}`} name="guardian_phone" type="tel" defaultValue={student?.guardian_phone ?? ''} maxLength={40} className="admin-input" />
         </Field>
         <Field label="Guardian email" htmlFor={`gemail-${key}`}>
-          <input id={`gemail-${key}`} name="guardian_email" type="email" defaultValue={student?.guardian_email ?? ''} maxLength={160} className="admin-input" />
+          <input inputMode="email" id={`gemail-${key}`} name="guardian_email" type="email" defaultValue={student?.guardian_email ?? ''} maxLength={160} className="admin-input" />
         </Field>
         <Field label="Address" htmlFor={`addr-${key}`}>
-          <input id={`addr-${key}`} name="address" defaultValue={student?.address ?? ''} maxLength={300} className="admin-input" />
+          <input inputMode="text" id={`addr-${key}`} name="address" defaultValue={student?.address ?? ''} maxLength={300} className="admin-input" />
         </Field>
         <Field label="Emergency contact name" htmlFor={`ecn-${key}`}>
-          <input id={`ecn-${key}`} name="emergency_contact_name" defaultValue={student?.emergency_contact_name ?? ''} maxLength={160} className="admin-input" />
+          <input inputMode="text" id={`ecn-${key}`} name="emergency_contact_name" defaultValue={student?.emergency_contact_name ?? ''} maxLength={160} className="admin-input" />
         </Field>
         <Field label="Emergency contact phone" htmlFor={`ecp-${key}`}>
-          <input id={`ecp-${key}`} name="emergency_contact_phone" type="tel" defaultValue={student?.emergency_contact_phone ?? ''} maxLength={40} className="admin-input" />
+          <input inputMode="tel" id={`ecp-${key}`} name="emergency_contact_phone" type="tel" defaultValue={student?.emergency_contact_phone ?? ''} maxLength={40} className="admin-input" />
         </Field>
         <Field label="Medical notes" htmlFor={`med-${key}`} className="sm:col-span-2 lg:col-span-3" hint="Only share what staff need to keep the student safe. Visible to portal staff only.">
           <textarea id={`med-${key}`} name="medical_notes" defaultValue={student?.medical_notes ?? ''} rows={2} maxLength={2000} className="admin-input" />
@@ -158,7 +158,7 @@ export default async function StudentsPage({
         description={canEdit ? 'Enrol students, keep their records accurate and link parent and student accounts so families see their own children and students can submit their work.' : 'View student records. Only school administrators and the registrar can add or edit students.'}
       />
 
-      <div className="mb-5 grid gap-4 sm:grid-cols-3">
+      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
         <StatCard label="Total students" value={totalCount ?? '—'} hint="All statuses" icon={<Users className="h-4 w-4" />} />
         <StatCard label="Active students" value={activeCount ?? '—'} hint="Currently enrolled" tone="green" icon={<GraduationCap className="h-4 w-4" />} />
         <StatCard label="Showing" value={students.length} hint={q || classFilter || statusFilter ? 'Matching filters' : 'All student records'} tone="gold" icon={<Search className="h-4 w-4" />} />
@@ -167,7 +167,7 @@ export default async function StudentsPage({
       <Panel className="mb-6">
         <form method="get" className="grid gap-3 md:grid-cols-[1fr_200px_180px_auto] md:items-end">
           <Field label="Search students" htmlFor="student-search">
-            <input id="student-search" name="q" defaultValue={q} className="admin-input" placeholder="Name, admission number or guardian" />
+            <input inputMode="text" id="student-search" name="q" defaultValue={q} className="admin-input" placeholder="Name, admission number or guardian" />
           </Field>
           <Field label="Class" htmlFor="student-class-filter">
             <select id="student-class-filter" name="class" defaultValue={classFilter} className="admin-input">
@@ -189,11 +189,11 @@ export default async function StudentsPage({
       </Panel>
 
       {canEdit ? (
-        <details className="mb-6 rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <details className="mb-6 rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm">
           <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-heading text-sm font-bold text-slate-900">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-blue text-white"><UserPlus className="h-4 w-4" /></span> Enrol a new student
           </summary>
-          <div className="border-t border-slate-100 p-5">
+          <div className="border-t border-slate-100 p-3 sm:p-5">
             <ActionForm action={createStudentAction} submitLabel="Enrol student" resetOnSuccess>
               <StudentFields classes={classes} settings={settings} />
             </ActionForm>
@@ -202,7 +202,7 @@ export default async function StudentsPage({
       ) : null}
 
       {canEdit ? (
-        <details className="group/promo mb-6 rounded-2xl border border-brand-blue/15 bg-gradient-to-br from-brand-blueSoft/50 via-white to-white shadow-sm">
+        <details className="group/promo mb-6 rounded-xl sm:rounded-2xl border border-brand-blue/15 bg-gradient-to-br from-brand-blueSoft/50 via-white to-white shadow-sm">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 sm:px-5 [&::-webkit-details-marker]:hidden">
             <span className="flex min-w-0 items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-blue text-white">
@@ -222,7 +222,7 @@ export default async function StudentsPage({
               </span>
             </span>
           </summary>
-          <div className="border-t border-brand-blue/10 p-4 sm:p-5">
+          <div className="border-t border-brand-blue/10 p-3 sm:p-5">
             {promotable.length === 0 ? (
               <Notice tone="amber">
                 No active student is in a class on the promotion progression for this section. Add classes such as Nursery 1, Primary 1, JSS 1 or SS 1 to their records first.
@@ -240,6 +240,7 @@ export default async function StudentsPage({
                     hint={settings.current_session ? `Current session is ${settings.current_session}.` : 'One promotion per student per session is enforced.'}
                   >
                     <input
+                      inputMode="text"
                       id="promotion-target-session"
                       name="target_session"
                       required
@@ -320,7 +321,7 @@ export default async function StudentsPage({
             const history = Array.isArray(student.promotion_history) ? student.promotion_history : [];
             const lastHistory = history.length > 0 ? history[history.length - 1] : null;
             return (
-              <article key={student.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <article key={student.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -366,7 +367,7 @@ export default async function StudentsPage({
                         <StudentFields student={student} classes={classes} settings={settings} />
                       </ActionForm>
 
-                      <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+                      <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
                         <p className="font-heading text-sm font-bold text-slate-900">Linked parent accounts</p>
                         <p className="mt-0.5 text-xs text-slate-500">Link a parent portal account so the family can see this student’s fees, results, attendance and assignments.</p>
                         {studentLinks.length === 0 ? <p className="mt-3 text-xs text-slate-500">No parent account is linked yet.</p> : (
@@ -399,7 +400,7 @@ export default async function StudentsPage({
                                   </select>
                                 </Field>
                                 <Field label="Relationship" htmlFor={`link-rel-${student.id}`}>
-                                  <input id={`link-rel-${student.id}`} name="relationship" maxLength={40} className="admin-input" placeholder="e.g. Mother, Father, Guardian" />
+                                  <input inputMode="text" id={`link-rel-${student.id}`} name="relationship" maxLength={40} className="admin-input" placeholder="e.g. Mother, Father, Guardian" />
                                 </Field>
                               </div>
                             </ActionForm>
@@ -407,7 +408,7 @@ export default async function StudentsPage({
                         )}
                       </div>
 
-                      <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+                      <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
                         <p className="font-heading text-sm font-bold text-slate-900">Linked student login</p>
                         <p className="mt-0.5 text-xs text-slate-500">Link a portal account with the Student role so the student can sign in and submit assignments, quizzes, CBT tests, reading responses and Character Builders reflections.</p>
                         {student.profile_id ? (

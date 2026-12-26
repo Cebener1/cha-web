@@ -175,6 +175,7 @@ export function PaymentRecordFields({
           </p>
         ) : null}
         <input
+          inputMode="decimal"
           ref={amountRef}
           id="pay-amount"
           name="amount"

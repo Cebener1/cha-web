@@ -20,7 +20,7 @@ function TimetableGrid({ slots }: { slots: TimetableSlot[] }) {
       {DAYS.map((day) => {
         const entries = slots.filter((slot) => slot.day === day).sort((a, b) => a.start_time.localeCompare(b.start_time));
         return (
-          <div key={day} className="rounded-2xl border border-slate-200 bg-slate-50/50 p-3">
+          <div key={day} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/50 p-3">
             <p className="mb-2 flex items-center gap-1.5 font-heading text-xs font-bold uppercase tracking-wide text-brand-blue">
               <CalendarDays className="h-3.5 w-3.5" /> {day}
             </p>
@@ -71,7 +71,7 @@ function SlotFields({
       <datalist id="subjects-list">{subjects.map((s) => <option key={s.id} value={s.name} />)}</datalist>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Field label="Class *" htmlFor={`tt-class-${key}`}>
-          <input id={`tt-class-${key}`} name="class_name" list="classes-list" defaultValue={item?.class_name ?? ''} required maxLength={80} className="admin-input" placeholder="e.g. JSS 1" />
+          <input inputMode="text" id={`tt-class-${key}`} name="class_name" list="classes-list" defaultValue={item?.class_name ?? ''} required maxLength={80} className="admin-input" placeholder="e.g. JSS 1" />
         </Field>
         <Field label="Day *" htmlFor={`tt-day-${key}`}>
           <select id={`tt-day-${key}`} name="day" defaultValue={item?.day ?? 'Monday'} className="admin-input">
@@ -79,7 +79,7 @@ function SlotFields({
           </select>
         </Field>
         <Field label="Subject or activity *" htmlFor={`tt-subject-${key}`}>
-          <input id={`tt-subject-${key}`} name="subject" list="subjects-list" defaultValue={item?.subject ?? ''} required maxLength={100} className="admin-input" placeholder="e.g. Mathematics" />
+          <input inputMode="text" id={`tt-subject-${key}`} name="subject" list="subjects-list" defaultValue={item?.subject ?? ''} required maxLength={100} className="admin-input" placeholder="e.g. Mathematics" />
         </Field>
         <Field label="Start time *" htmlFor={`tt-start-${key}`}>
           <input id={`tt-start-${key}`} name="start_time" type="time" defaultValue={item?.start_time ?? '08:00'} required className="admin-input" />
@@ -88,10 +88,10 @@ function SlotFields({
           <input id={`tt-end-${key}`} name="end_time" type="time" defaultValue={item?.end_time ?? '08:45'} required className="admin-input" />
         </Field>
         <Field label="Teacher (optional)" htmlFor={`tt-teacher-${key}`}>
-          <input id={`tt-teacher-${key}`} name="teacher_name" defaultValue={item?.teacher_name ?? ''} maxLength={100} className="admin-input" placeholder="Class teacher" />
+          <input inputMode="text" id={`tt-teacher-${key}`} name="teacher_name" defaultValue={item?.teacher_name ?? ''} maxLength={100} className="admin-input" placeholder="Class teacher" />
         </Field>
         <Field label="Room (optional)" htmlFor={`tt-room-${key}`}>
-          <input id={`tt-room-${key}`} name="room" defaultValue={item?.room ?? ''} maxLength={60} className="admin-input" placeholder="e.g. Block A, Room 3" />
+          <input inputMode="text" id={`tt-room-${key}`} name="room" defaultValue={item?.room ?? ''} maxLength={60} className="admin-input" placeholder="e.g. Block A, Room 3" />
         </Field>
       </div>
     </>
@@ -154,11 +154,11 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
       </Panel>
 
       {canEdit ? (
-        <details className="mb-6 rounded-2xl border border-slate-200 bg-white shadow-sm" open={slots.length === 0}>
+        <details className="mb-6 rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm" open={slots.length === 0}>
           <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-heading text-sm font-bold text-slate-900">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-blue text-white"><Plus className="h-4 w-4" /></span> Add a timetable period
           </summary>
-          <div className="border-t border-slate-100 p-5">
+          <div className="border-t border-slate-100 p-3 sm:p-5">
             <ActionForm action={saveTimetableSlotAction} submitLabel="Add to timetable" resetOnSuccess>
               <SlotFields classes={classes} subjects={subjects} />
             </ActionForm>
@@ -193,7 +193,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
                   <span className="font-semibold text-slate-800">{slot.class_name} · {slot.day} · {slot.start_time}–{slot.end_time} · {slot.subject}</span>
                   <span className="text-slate-400">{slot.teacher_name || 'No teacher'}{slot.room ? ` · ${slot.room}` : ''}</span>
                 </summary>
-                <div className="border-t border-slate-100 p-4">
+                <div className="border-t border-slate-100 p-3 sm:p-4">
                   <ActionForm action={saveTimetableSlotAction} submitLabel="Save changes">
                     <input type="hidden" name="id" value={slot.id} />
                     <SlotFields item={slot} classes={classes} subjects={subjects} />

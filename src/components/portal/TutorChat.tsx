@@ -68,7 +68,7 @@ export function TutorChat() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
-      <div className="flex min-h-[520px] flex-col rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="flex min-h-[520px] flex-col rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-3.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-blueSoft text-brand-blue">
             <Sparkles className="h-4 w-4" />
@@ -81,11 +81,11 @@ export function TutorChat() {
           </div>
         </div>
 
-        <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
+        <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto p-3 sm:p-5">
           {messages.map((m, i) => (
             <div key={i} className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
               <div
-                className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6 ${
+                className={`max-w-[88%] whitespace-pre-wrap rounded-xl sm:rounded-2xl px-4 py-3 text-sm leading-6 ${
                   m.role === 'user' ? 'bg-brand-blue text-white' : 'bg-slate-100 text-slate-800'
                 }`}
               >
@@ -95,7 +95,7 @@ export function TutorChat() {
           ))}
           {loading ? (
             <div className="flex justify-start">
-              <div className="inline-flex items-center gap-2 rounded-2xl bg-slate-100 px-4 py-3 text-sm text-slate-500">
+              <div className="inline-flex items-center gap-2 rounded-xl sm:rounded-2xl bg-slate-100 px-4 py-3 text-sm text-slate-500">
                 <Loader2 className="h-4 w-4 animate-spin" /> Thinking…
               </div>
             </div>
@@ -135,7 +135,7 @@ export function TutorChat() {
       </div>
 
       <aside className="space-y-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
           <p className="font-heading text-sm font-bold text-slate-900">Try asking</p>
           <div className="mt-3 space-y-2">
             {STARTERS.map((starter) => (
@@ -151,7 +151,7 @@ export function TutorChat() {
             ))}
           </div>
         </div>
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-6 text-amber-900">
+        <div className="rounded-xl sm:rounded-2xl border border-amber-200 bg-amber-50 p-3 sm:p-4 text-xs leading-6 text-amber-900">
           <p className="font-bold">Use the coach honestly</p>
           <p className="mt-1">
             The coach is for explaining and practising, not for cheating in tests or copying homework. Always check answers

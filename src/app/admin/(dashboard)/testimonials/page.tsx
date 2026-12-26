@@ -16,10 +16,10 @@ function TestimonialFields({ testimonial }: { testimonial?: Testimonial }) {
     <div className="grid gap-4 md:grid-cols-2">
       {testimonial ? <input type="hidden" name="id" value={testimonial.id} /> : null}
       <Field label="Parent / Guardian Name *" htmlFor={`name-${key}`}>
-        <input id={`name-${key}`} name="name" required defaultValue={testimonial?.name ?? ''} className="admin-input" />
+        <input inputMode="text" id={`name-${key}`} name="name" required defaultValue={testimonial?.name ?? ''} className="admin-input" />
       </Field>
       <Field label="Role / Relationship" htmlFor={`role-${key}`} hint="e.g. Parent">
-        <input id={`role-${key}`} name="role" defaultValue={testimonial?.role ?? ''} className="admin-input" />
+        <input inputMode="text" id={`role-${key}`} name="role" defaultValue={testimonial?.role ?? ''} className="admin-input" />
       </Field>
       <Field label="Testimonial Quote *" htmlFor={`quote-${key}`} className="md:col-span-2" hint="Publish only with the parent's permission.">
         <textarea id={`quote-${key}`} name="quote" rows={4} required defaultValue={testimonial?.quote ?? ''} className="admin-input" />
@@ -33,7 +33,7 @@ function TestimonialFields({ testimonial }: { testimonial?: Testimonial }) {
         />
       </div>
       <Field label="Sort Order" htmlFor={`sort-${key}`}>
-        <input id={`sort-${key}`} name="sort_order" type="number" defaultValue={testimonial?.sort_order ?? 0} className="admin-input max-w-[140px]" />
+        <input inputMode="numeric" id={`sort-${key}`} name="sort_order" type="number" defaultValue={testimonial?.sort_order ?? 0} className="admin-input max-w-[140px]" />
       </Field>
       <div className="flex items-end pb-1">
         <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-slate-700">

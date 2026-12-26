@@ -72,7 +72,7 @@ function ProgressDetail({ data }: { data: StudentProgress }) {
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Behaviour points" value={data.points} hint={`+${data.pointsEarned} earned · −${data.pointsDeducted} spent/deducted`} tone="gold" icon={<Award className="h-4 w-4" />} />
         <StatCard label="Attendance" value={data.attendanceRate === null ? '—' : `${data.attendanceRate}%`} hint={`${data.attendanceDays} day${data.attendanceDays === 1 ? '' : 's'} recorded · present rate`} tone={data.attendanceRate !== null && data.attendanceRate >= 90 ? 'green' : 'blue'} icon={<CalendarCheck className="h-4 w-4" />} />
         <StatCard label="Results average" value={data.resultsAvg === null ? '—' : data.resultsAvg} hint={data.publishedResults.length > 0 ? `${data.publishedResults.length} published term result${data.publishedResults.length === 1 ? '' : 's'}` : 'No published results yet'} tone="blue" icon={<TrendingUp className="h-4 w-4" />} />
@@ -80,17 +80,17 @@ function ProgressDetail({ data }: { data: StudentProgress }) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
           <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500"><FileQuestion className="h-3.5 w-3.5 text-brand-blue" /> Quizzes &amp; CBT</p>
           <p className="mt-1 font-heading text-xl font-bold text-slate-900">{data.quizAttempts.length} attempt{data.quizAttempts.length === 1 ? '' : 's'}</p>
           <p className="mt-1 text-xs text-slate-500">{attemptsAvg === null ? 'No attempts recorded yet' : `Average score ${attemptsAvg}%`}</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
           <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500"><BookMarked className="h-3.5 w-3.5 text-brand-blue" /> Reading club</p>
           <p className="mt-1 font-heading text-xl font-bold text-slate-900">{data.readingSubmissions.length} response{data.readingSubmissions.length === 1 ? '' : 's'}</p>
           <p className="mt-1 text-xs text-slate-500">{readingAvg === null ? 'No quizzed reading yet' : `Average comprehension score ${readingAvg}%`}</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
           <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500"><HeartHandshake className="h-3.5 w-3.5 text-brand-blue" /> Character Builders</p>
           <p className="mt-1 font-heading text-xl font-bold text-slate-900">{data.characterEntries.length} reflection{data.characterEntries.length === 1 ? '' : 's'}</p>
           <p className="mt-1 text-xs text-slate-500">Character challenges submitted</p>
@@ -269,7 +269,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
         description="A whole-child overview across the school: points, attendance, results and learning activity. Select a student to see their full progress profile."
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Students tracked" value={students.length} hint={`${students.filter((s) => s.status === 'active').length} active`} icon={<UserRound className="h-4 w-4" />} />
         <StatCard label="Average points" value={schoolAvgPoints} hint="Across all students" tone="gold" icon={<Award className="h-4 w-4" />} />
         <StatCard label="School attendance" value={schoolAttendance === null ? '—' : `${schoolAttendance}%`} hint="Present rate across recorded days" tone="green" icon={<CalendarCheck className="h-4 w-4" />} />
@@ -293,7 +293,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
         {rows.length === 0 ? (
           <EmptyState icon={<BarChart3 className="h-5 w-5" />} title="No students yet" description="Enrol students to start tracking progress." />
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-slate-200">
+          <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200">
             <table className="w-full min-w-[900px] text-left text-xs">
               <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                 <tr>

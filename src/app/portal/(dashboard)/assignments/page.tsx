@@ -34,22 +34,22 @@ function AssignmentFields({
       <datalist id="subjects-list">{subjects.map((s) => <option key={s.name} value={s.name} />)}</datalist>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Field label="Title *" htmlFor={`asg-title-${key}`} className="md:col-span-2">
-          <input id={`asg-title-${key}`} name="title" defaultValue={item?.title ?? ''} required maxLength={180} className="admin-input" placeholder="e.g. Fractions practice worksheet" />
+          <input inputMode="text" id={`asg-title-${key}`} name="title" defaultValue={item?.title ?? ''} required maxLength={180} className="admin-input" placeholder="e.g. Fractions practice worksheet" />
         </Field>
         <Field label="Class *" htmlFor={`asg-class-${key}`}>
-          <input id={`asg-class-${key}`} name="class_name" list="classes-list" defaultValue={item?.class_name ?? ''} required maxLength={80} className="admin-input" placeholder="e.g. JSS 1" />
+          <input inputMode="text" id={`asg-class-${key}`} name="class_name" list="classes-list" defaultValue={item?.class_name ?? ''} required maxLength={80} className="admin-input" placeholder="e.g. JSS 1" />
         </Field>
         <Field label="Subject" htmlFor={`asg-subject-${key}`}>
-          <input id={`asg-subject-${key}`} name="subject" list="subjects-list" defaultValue={item?.subject ?? ''} maxLength={80} className="admin-input" placeholder="e.g. Mathematics" />
+          <input inputMode="text" id={`asg-subject-${key}`} name="subject" list="subjects-list" defaultValue={item?.subject ?? ''} maxLength={80} className="admin-input" placeholder="e.g. Mathematics" />
         </Field>
         <Field label="Teacher name" htmlFor={`asg-teacher-${key}`}>
-          <input id={`asg-teacher-${key}`} name="teacher_name" defaultValue={item?.teacher_name ?? teacherName} maxLength={120} className="admin-input" />
+          <input inputMode="text" id={`asg-teacher-${key}`} name="teacher_name" defaultValue={item?.teacher_name ?? teacherName} maxLength={120} className="admin-input" />
         </Field>
         <Field label="Due date & time" htmlFor={`asg-due-${key}`} hint="Optional. Students cannot submit after this time.">
           <input id={`asg-due-${key}`} name="due_date" type="datetime-local" defaultValue={toDateTimeLocal(item?.due_date)} className="admin-input" />
         </Field>
         <Field label="Total points" htmlFor={`asg-points-${key}`} hint="Used when auto-marking.">
-          <input id={`asg-points-${key}`} name="points" type="number" min={0} max={10000} defaultValue={item?.points ?? 0} className="admin-input" />
+          <input inputMode="numeric" id={`asg-points-${key}`} name="points" type="number" min={0} max={10000} defaultValue={item?.points ?? 0} className="admin-input" />
         </Field>
         <div className="flex flex-col justify-end gap-2 pb-1">
           <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
@@ -111,11 +111,11 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
       ) : null}
 
       {canEdit ? (
-        <details className="mb-6 rounded-2xl border border-slate-200 bg-white shadow-sm" open={assignments.length === 0}>
+        <details className="mb-6 rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm" open={assignments.length === 0}>
           <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-heading text-sm font-bold text-slate-900">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-blue text-white"><Plus className="h-4 w-4" /></span> Create an assignment
           </summary>
-          <div className="border-t border-slate-100 p-5">
+          <div className="border-t border-slate-100 p-3 sm:p-5">
             {classes.length === 0 ? (
               <Notice tone="amber">Add classes in <Link href="/portal/academics" className="font-semibold underline">Academic settings</Link> before creating assignments.</Notice>
             ) : (
@@ -154,7 +154,7 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
             const overdue = Boolean(item.due_date && new Date(item.due_date).getTime() < Date.now());
             const myStudents = familyStudents.filter((s) => s.class_name === item.class_name);
             return (
-              <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <article key={item.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">

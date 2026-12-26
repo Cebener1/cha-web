@@ -38,10 +38,10 @@ function ResourceFields({
       <datalist id="classes-list">{classes.map((c) => <option key={c.name} value={c.name} />)}</datalist>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Field label="Title *" htmlFor={`rd-title-${key}`} className="md:col-span-2">
-          <input id={`rd-title-${key}`} name="title" defaultValue={item?.title ?? ''} required maxLength={200} className="admin-input" placeholder="e.g. The Tortoise and the Wisdom Pot" />
+          <input inputMode="text" id={`rd-title-${key}`} name="title" defaultValue={item?.title ?? ''} required maxLength={200} className="admin-input" placeholder="e.g. The Tortoise and the Wisdom Pot" />
         </Field>
         <Field label="Author" htmlFor={`rd-author-${key}`}>
-          <input id={`rd-author-${key}`} name="author" defaultValue={item?.author ?? ''} maxLength={160} className="admin-input" placeholder="Author or storyteller" />
+          <input inputMode="text" id={`rd-author-${key}`} name="author" defaultValue={item?.author ?? ''} maxLength={160} className="admin-input" placeholder="Author or storyteller" />
         </Field>
         <Field label="Category *" htmlFor={`rd-category-${key}`}>
           <select id={`rd-category-${key}`} name="category" defaultValue={item?.category ?? 'general_knowledge'} className="admin-input">
@@ -54,13 +54,13 @@ function ResourceFields({
           </select>
         </Field>
         <Field label="Class (optional)" htmlFor={`rd-class-${key}`} hint="Leave blank for every class.">
-          <input id={`rd-class-${key}`} name="class_name" list="classes-list" defaultValue={item?.class_name ?? ''} maxLength={80} className="admin-input" placeholder="All classes" />
+          <input inputMode="text" id={`rd-class-${key}`} name="class_name" list="classes-list" defaultValue={item?.class_name ?? ''} maxLength={80} className="admin-input" placeholder="All classes" />
         </Field>
         <Field label="Points *" htmlFor={`rd-points-${key}`} hint="Awarded when the learner scores at least 50% on at least one auto-marked question.">
-          <input id={`rd-points-${key}`} name="points" type="number" min={0} max={1000} defaultValue={item?.points ?? 10} required className="admin-input" />
+          <input inputMode="numeric" id={`rd-points-${key}`} name="points" type="number" min={0} max={1000} defaultValue={item?.points ?? 10} required className="admin-input" />
         </Field>
         <Field label="Link (optional)" htmlFor={`rd-link-${key}`} hint="For PDFs, audio, video or longer texts. Must start with https://, http:// or /.">
-          <input id={`rd-link-${key}`} name="link" type="url" defaultValue={item?.link ?? ''} maxLength={600} className="admin-input" placeholder="https://…" />
+          <input inputMode="url" id={`rd-link-${key}`} name="link" type="url" defaultValue={item?.link ?? ''} maxLength={600} className="admin-input" placeholder="https://…" />
         </Field>
         <div className="flex flex-col justify-end gap-2 pb-1">
           <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
@@ -110,7 +110,7 @@ function ReadingQuestionsForm({
         {clean.length > 0 ? (
           <div className="space-y-4">
             {clean.map((q, index) => (
-              <fieldset key={q.id} className="rounded-xl border border-slate-200 p-4">
+              <fieldset key={q.id} className="rounded-xl border border-slate-200 p-3 sm:p-4">
                 <legend className="text-xs font-semibold leading-6 text-slate-800">
                   <span className="mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded-md bg-brand-blueSoft text-[10px] font-bold text-brand-blue">{index + 1}</span>
                   {q.prompt} <span className="ml-1 text-[10px] font-semibold text-slate-400">({q.marks} {q.marks === 1 ? 'mark' : 'marks'})</span>
@@ -128,7 +128,7 @@ function ReadingQuestionsForm({
                   ) : q.type === 'essay' ? (
                     <textarea name={`q_${q.id}`} rows={4} maxLength={4000} className="admin-input" placeholder="Write your answer here…" />
                   ) : (
-                    <input name={`q_${q.id}`} className="admin-input" placeholder={q.type === 'calculation' ? 'Type your answer (numbers only)' : 'Type your answer'} autoComplete="off" />
+                    <input inputMode="text" name={`q_${q.id}`} className="admin-input" placeholder={q.type === 'calculation' ? 'Type your answer (numbers only)' : 'Type your answer'} autoComplete="off" />
                   )}
                 </div>
               </fieldset>
@@ -197,7 +197,7 @@ export default async function ReadingPage({ searchParams }: { searchParams: Prom
           <div className="mb-5"><Notice tone="amber">No student is linked to your account yet, so class reading is not shown. Please contact the school office.</Notice></div>
         ) : null}
 
-        <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
           <StatCard label="Reading available" value={visible.length} hint="Published for your children's classes" icon={<BookMarked className="h-4 w-4" />} />
           <StatCard label="Responses submitted" value={completedCount} hint="Across linked children" tone="green" icon={<CheckCircle2 className="h-4 w-4" />} />
           <StatCard label="Points available" value={visible.reduce((sum, r) => sum + Number(r.points || 0), 0)} hint="Maximum reading points still on offer" tone="gold" icon={<FileText className="h-4 w-4" />} />
@@ -226,7 +226,7 @@ export default async function ReadingPage({ searchParams }: { searchParams: Prom
               const eligible = students.filter((s) => !resource.class_name || s.class_name === resource.class_name);
               const resourceSubmissions = ownSubmissions.filter((s) => s.resource_id === resource.id);
               return (
-                <article key={resource.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <article key={resource.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -245,7 +245,7 @@ export default async function ReadingPage({ searchParams }: { searchParams: Prom
                   {resource.summary ? <p className="mt-3 text-sm leading-7 text-slate-700">{resource.summary}</p> : null}
 
                   {resource.content ? (
-                    <details className="mt-3 rounded-2xl border border-slate-200 bg-slate-50/60" open={resource.content.length < 700}>
+                    <details className="mt-3 rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/60" open={resource.content.length < 700}>
                       <summary className="cursor-pointer list-none px-4 py-3 text-xs font-semibold text-brand-blue">Read the passage</summary>
                       <div className="max-h-[520px] overflow-y-auto border-t border-slate-200 bg-white px-4 py-4 text-sm leading-8 text-slate-700 whitespace-pre-wrap rounded-b-2xl">
                         {resource.content}
@@ -269,7 +269,7 @@ export default async function ReadingPage({ searchParams }: { searchParams: Prom
                         const submission = resourceSubmissions.find((s) => s.student_id === student.id);
                         const hasScore = submission && submission.score !== null && submission.total !== null;
                         return (
-                          <div key={student.id} className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4">
+                          <div key={student.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/50 p-3 sm:p-4">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <p className="text-xs font-semibold text-slate-800">{fullName(student)} · {student.class_name}</p>
                               {submission ? (
@@ -331,18 +331,18 @@ export default async function ReadingPage({ searchParams }: { searchParams: Prom
         description="Publish stories, passages and discovery texts with optional comprehension questions. Objective questions are auto-marked; students earn the resource points when they score at least 50% on an auto-marked question."
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Reading resources" value={resources.length} hint={`${resources.filter((r) => r.published).length} published`} icon={<BookMarked className="h-4 w-4" />} />
         <StatCard label="Weekend reading" value={resources.filter((r) => r.weekend).length} hint="Flagged as weekend reading" tone="gold" icon={<Clock className="h-4 w-4" />} />
         <StatCard label="Responses received" value={submissions.length} hint="Across all published resources" tone="green" icon={<CheckCircle2 className="h-4 w-4" />} />
         <StatCard label="Points on offer" value={resources.reduce((sum, r) => sum + Number(r.points || 0), 0)} hint="Maximum per learner across all resources" tone="blue" icon={<FileText className="h-4 w-4" />} />
       </div>
 
-      <details className="mb-6 rounded-2xl border border-slate-200 bg-white shadow-sm" open={resources.length === 0}>
+      <details className="mb-6 rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm" open={resources.length === 0}>
         <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-heading text-sm font-bold text-slate-900">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-blue text-white"><Plus className="h-4 w-4" /></span> Add a reading resource
         </summary>
-        <div className="border-t border-slate-100 p-5">
+        <div className="border-t border-slate-100 p-3 sm:p-5">
           <ActionForm action={saveReadingResourceAction} submitLabel="Save reading resource" resetOnSuccess>
             <ResourceFields classes={classes} />
           </ActionForm>
@@ -369,7 +369,7 @@ export default async function ReadingPage({ searchParams }: { searchParams: Prom
               const questions = parseQuestions(resource.questions);
               const count = submissions.filter((s) => s.resource_id === resource.id).length;
               return (
-                <article key={resource.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <article key={resource.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">

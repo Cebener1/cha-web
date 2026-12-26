@@ -73,6 +73,7 @@ export function LoginForm({ mode = 'admin' }: { mode?: 'admin' | 'portal' }) {
       <div>
         <label htmlFor="admin-email" className="field-label">Email Address</label>
         <input
+          inputMode="email"
           id="admin-email"
           type="email"
           autoComplete="email"
@@ -88,6 +89,7 @@ export function LoginForm({ mode = 'admin' }: { mode?: 'admin' | 'portal' }) {
         <label htmlFor="admin-password" className="field-label">Password</label>
         <div className="relative">
           <input
+            inputMode="text"
             id="admin-password"
             type={showPassword ? 'text' : 'password'}
             autoComplete="current-password"

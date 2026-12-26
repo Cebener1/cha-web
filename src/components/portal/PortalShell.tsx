@@ -172,7 +172,7 @@ export function PortalShell({
         <Link
           href="/portal/profile"
           onClick={() => setOpen(false)}
-          className="group flex items-center gap-3 rounded-2xl p-2 transition hover:bg-white/10"
+          className="group flex items-center gap-3 rounded-xl sm:rounded-2xl p-2 transition hover:bg-white/10"
         >
           <Avatar name={displayName} url={profile.avatar_url} className="h-10 w-10 text-sm" />
           <span className="min-w-0 flex-1">
@@ -435,7 +435,7 @@ export function PortalShell({
             </div>
           </header>
 
-          <main className="p-3.5 pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] sm:p-6 lg:p-8">
+          <main className="p-2.5 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:p-6 lg:p-8">
             <div key={pathname} className="page-enter mx-auto w-full max-w-[1500px]">
               {children}
             </div>

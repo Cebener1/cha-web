@@ -17,10 +17,10 @@ function ActivityFields({ activity }: { activity?: StudentLifeActivity }) {
     <div className="grid gap-4 md:grid-cols-2">
       {activity ? <input type="hidden" name="id" value={activity.id} /> : null}
       <Field label="Activity Title *" htmlFor={`title-${key}`}>
-        <input id={`title-${key}`} name="title" required defaultValue={activity?.title ?? ''} className="admin-input" />
+        <input inputMode="text" id={`title-${key}`} name="title" required defaultValue={activity?.title ?? ''} className="admin-input" />
       </Field>
       <Field label="Category" htmlFor={`cat-${key}`} hint="e.g. Sports, Creative Activities, Clubs & Societies">
-        <input id={`cat-${key}`} name="category" defaultValue={activity?.category ?? ''} className="admin-input" />
+        <input inputMode="text" id={`cat-${key}`} name="category" defaultValue={activity?.category ?? ''} className="admin-input" />
       </Field>
       <Field label="Description" htmlFor={`desc-${key}`} className="md:col-span-2">
         <textarea id={`desc-${key}`} name="description" rows={3} defaultValue={activity?.description ?? ''} className="admin-input" />
@@ -34,7 +34,7 @@ function ActivityFields({ activity }: { activity?: StudentLifeActivity }) {
         />
       </div>
       <Field label="Sort Order" htmlFor={`sort-${key}`}>
-        <input id={`sort-${key}`} name="sort_order" type="number" defaultValue={activity?.sort_order ?? 0} className="admin-input max-w-[140px]" />
+        <input inputMode="numeric" id={`sort-${key}`} name="sort_order" type="number" defaultValue={activity?.sort_order ?? 0} className="admin-input max-w-[140px]" />
       </Field>
       <div className="flex items-end pb-1">
         <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-slate-700">

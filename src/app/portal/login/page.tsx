@@ -79,7 +79,7 @@ export default async function PortalLoginPage() {
             </Link>
           </div>
           <div className="card p-7 sm:p-8">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-blueSoft text-brand-blue">
+            <span className="flex h-12 w-12 items-center justify-center rounded-xl sm:rounded-2xl bg-brand-blueSoft text-brand-blue">
               <LayoutGrid className="h-6 w-6" />
             </span>
             <h2 className="mt-4 text-2xl font-bold">School Portal Sign In</h2>

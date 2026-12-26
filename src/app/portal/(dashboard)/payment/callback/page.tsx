@@ -41,7 +41,9 @@ export default async function PaymentCallbackPage({
       <Outcome
         tone="success"
         title="Payment confirmed"
-        message={`We have already confirmed your payment of ${formatNaira(payment.amount)}. Reference: ${payment.reference}.`}
+        amount={Number(payment.amount)}
+        reference={payment.reference}
+        message="This payment has already been confirmed and credited to the student's fees account."
       />
     );
   }
@@ -116,7 +118,8 @@ export default async function PaymentCallbackPage({
         <Outcome
           tone="pending"
           title="Confirmation is being processed"
-          message={`Your payment was successful, but we could not update the record yet. Please refresh this page or contact the school office with reference ${payment.reference}.`}
+          reference={payment.reference}
+          message="Your payment was successful, but we could not update the record yet. Please refresh this page or contact the school office with your payment reference."
         />
       );
     }
@@ -125,7 +128,9 @@ export default async function PaymentCallbackPage({
       <Outcome
         tone="success"
         title="Payment successful"
-        message={`Thank you, ${session.profile.full_name || 'friend'}. Your payment of ${formatNaira(payment.amount)} has been confirmed. Reference: ${payment.reference}.`}
+        amount={Number(payment.amount)}
+        reference={payment.reference}
+        message={`Thank you, ${session.profile.full_name || 'friend'}. Your payment has been confirmed and credited to the student's fees account.`}
       />
     );
   } catch (error) {
@@ -134,31 +139,62 @@ export default async function PaymentCallbackPage({
       <Outcome
         tone="pending"
         title="We could not verify the payment right now"
-        message={`Please do not pay again yet. Refresh this page in a moment or contact the school office with reference ${payment.reference}.`}
+        reference={payment.reference}
+        message="Please do not pay again yet. Refresh this page in a moment or contact the school office with your payment reference."
       />
     );
   }
 }
 
-function Outcome({ tone, title, message }: { tone: 'success' | 'error' | 'pending'; title: string; message: string }) {
-  const styles = {
-    success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-    error: 'border-red-200 bg-red-50 text-red-700',
-    pending: 'border-amber-200 bg-amber-50 text-amber-800',
+function Outcome({
+  tone,
+  title,
+  message,
+  amount,
+  reference,
+}: {
+  tone: 'success' | 'error' | 'pending';
+  title: string;
+  message: string;
+  amount?: number;
+  reference?: string;
+}) {
+  const accent = {
+    success: { ring: 'bg-emerald-100 text-emerald-700', pill: 'bg-emerald-50 text-emerald-700', label: 'Confirmed' },
+    error: { ring: 'bg-red-100 text-red-600', pill: 'bg-red-50 text-red-700', label: 'Not completed' },
+    pending: { ring: 'bg-amber-100 text-amber-700', pill: 'bg-amber-50 text-amber-800', label: 'Pending' },
   }[tone];
   const Icon = tone === 'success' ? CheckCircle2 : tone === 'error' ? CircleX : Clock;
   return (
-    <div className="mx-auto max-w-2xl">
-      <div className={`rounded-3xl border p-8 text-center ${styles}`}>
-        <Icon className="mx-auto h-12 w-12" />
-        <h1 className="mt-4 font-heading text-2xl font-bold">{title}</h1>
-        <p className="mx-auto mt-2 max-w-lg text-sm leading-7">{message}</p>
-        <Link
-          href="/portal/fees"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-blue px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-blueDark"
-        >
-          <ArrowLeft className="h-4 w-4" /> Back to fees & payments
-        </Link>
+    <div className="mx-auto w-full max-w-lg">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft sm:rounded-3xl">
+        <div className="flex flex-col items-center px-4 pb-5 pt-6 text-center sm:px-8 sm:pb-7 sm:pt-8">
+          <span className={`flex h-14 w-14 items-center justify-center rounded-full ${accent.ring}`}>
+            <Icon className="h-8 w-8" />
+          </span>
+          <span className={`mt-3 inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${accent.pill}`}>
+            {accent.label}
+          </span>
+          <h1 className="mt-2 break-words font-heading text-xl font-extrabold text-slate-900 sm:text-2xl">{title}</h1>
+          {typeof amount === 'number' && Number.isFinite(amount) ? (
+            <p className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-emerald-700 sm:text-4xl">{formatNaira(amount)}</p>
+          ) : null}
+          <p className="mx-auto mt-2 max-w-md break-words text-xs leading-5 text-slate-600 sm:text-sm sm:leading-6">{message}</p>
+        </div>
+        {reference ? (
+          <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3 text-center sm:px-8">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Payment reference</p>
+            <p className="mt-0.5 select-all break-all font-mono text-xs font-semibold text-slate-800 sm:text-sm">{reference}</p>
+          </div>
+        ) : null}
+        <div className="border-t border-slate-100 p-3">
+          <Link
+            href="/portal/fees"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-blue px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-blueDark"
+          >
+            <ArrowLeft className="h-4 w-4" /> Back to fees &amp; payments
+          </Link>
+        </div>
       </div>
     </div>
   );

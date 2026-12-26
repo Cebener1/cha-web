@@ -1,5 +1,7 @@
+import { cache } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
+import { getSession } from '@/lib/auth';
 import { getDivisionContext, type DivisionContext } from './division';
 
 /**
@@ -139,19 +141,13 @@ export function wrapPortalSupabase(supabase: SupabaseClient, ctx: DivisionContex
  * Server-side Supabase client for the portal. Behaves exactly like the normal
  * server client, but automatically scopes section-aware tables to the signed-in
  * member's school section (or the section they selected in the switcher).
+ * Cached per request and reuses the request's session lookup instead of
+ * calling Supabase Auth and profiles again on every page.
  */
-export async function getPortalClient(): Promise<SupabaseClient> {
+export const getPortalClient = cache(async (): Promise<SupabaseClient> => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return supabase;
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role, division')
-    .eq('id', user.id)
-    .maybeSingle();
-  if (!profile) return supabase;
-  const ctx = await getDivisionContext(profile as { role?: string | null; division?: string | null });
+  const session = await getSession();
+  if (!session) return supabase;
+  const ctx = await getDivisionContext(session.profile as { role?: string | null; division?: string | null });
   return wrapPortalSupabase(supabase, ctx);
-}
+});

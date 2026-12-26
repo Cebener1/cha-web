@@ -99,15 +99,15 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                   actions={<Badge tone={summary.balance > 0 ? 'orange' : 'green'}>{summary.balance > 0 ? `${formatNaira(summary.balance)} outstanding` : 'Fees up to date'}</Badge>}
                 >
                   <div className="grid gap-4 sm:grid-cols-3">
-                    <div className="rounded-2xl bg-brand-blueSoft/60 p-4">
+                    <div className="rounded-xl sm:rounded-2xl bg-brand-blueSoft/60 p-3 sm:p-4">
                       <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-blue">Total billed</p>
                       <p className="mt-1 font-heading text-xl font-bold text-slate-900">{formatNaira(summary.total)}</p>
                     </div>
-                    <div className="rounded-2xl bg-emerald-50 p-4">
+                    <div className="rounded-xl sm:rounded-2xl bg-emerald-50 p-3 sm:p-4">
                       <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Total paid</p>
                       <p className="mt-1 font-heading text-xl font-bold text-slate-900">{formatNaira(summary.paid)}</p>
                     </div>
-                    <div className={`rounded-2xl p-4 ${summary.balance > 0 ? 'bg-brand-orangeSoft' : 'bg-slate-50'}`}>
+                    <div className={`rounded-xl sm:rounded-2xl p-3 sm:p-4 ${summary.balance > 0 ? 'bg-brand-orangeSoft' : 'bg-slate-50'}`}>
                       <p className={`text-[11px] font-semibold uppercase tracking-wide ${summary.balance > 0 ? 'text-brand-orange' : 'text-slate-500'}`}>Balance</p>
                       <p className="mt-1 font-heading text-xl font-bold text-slate-900">{formatNaira(summary.balance)}</p>
                     </div>
@@ -122,7 +122,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                     </div>
                   </div>
 
-                  <div className="mt-5 overflow-x-auto rounded-2xl border border-slate-200">
+                  <div className="mt-5 overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200">
                     <table className="w-full min-w-[640px] text-left text-xs">
                       <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                         <tr>
@@ -158,7 +158,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                   </div>
 
                   {summary.balance > 0 && config?.enabled && payableCategories.length > 1 ? (
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-blue/20 bg-brand-blueSoft/40 p-4">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl sm:rounded-2xl border border-brand-blue/20 bg-brand-blueSoft/40 p-3 sm:p-4">
                       <div>
                         <p className="text-sm font-semibold text-slate-800">Pay the full outstanding balance</p>
                         <p className="text-xs text-slate-500">One secure Paystack payment of {formatNaira(summary.balance)} covering all outstanding fees.</p>
@@ -170,7 +170,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                   {studentPayments.length > 0 ? (
                     <div className="mt-6">
                       <h3 className="font-heading text-sm font-bold text-slate-900">Payment history</h3>
-                      <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
+                      <div className="mt-3 overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200">
                         <table className="w-full min-w-[620px] text-left text-xs">
                           <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                             <tr>
@@ -302,41 +302,41 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
         }
       >
         <div className="grid gap-4 lg:grid-cols-[1.1fr_1.9fr]">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-blue to-brand-blueDark p-5 text-white shadow-soft">
+          <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-brand-blue to-brand-blueDark p-3.5 text-white shadow-soft sm:rounded-2xl sm:p-5">
             <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-brand-gold/25 blur-2xl" />
             <div className="relative flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-blue-100">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-blue-100 sm:text-[11px]">
                   {daily.isToday ? "Today's collection" : 'Collection total'}
                 </p>
-                <p className="mt-1.5 font-heading text-3xl font-extrabold leading-tight">{formatNaira(daily.total)}</p>
-                <p className="mt-1 text-xs text-blue-100">
+                <p className="mt-1 font-heading text-2xl font-extrabold leading-tight sm:mt-1.5 sm:text-3xl">{formatNaira(daily.total)}</p>
+                <p className="mt-0.5 text-[11px] text-blue-100 sm:mt-1 sm:text-xs">
                   {daily.count} completed payment{daily.count === 1 ? '' : 's'} · {dailyDayLabel}
                 </p>
                 {daily.count > 0 ? (
-                  <p className="mt-0.5 text-xs text-blue-100/90">Average {formatNaira(daily.average)} per payment</p>
+                  <p className="mt-0.5 text-[11px] text-blue-100/90 sm:text-xs">Average {formatNaira(daily.average)} per payment</p>
                 ) : null}
               </div>
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15">
+              <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-white/15 sm:flex">
                 <Banknote className="h-5 w-5" />
               </span>
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
             {dailyMethodTiles.map((method) => {
               const Icon = METHOD_ICONS[method.key];
               const bucket = daily.byMethod[method.key];
               return (
-                <div key={method.key} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 transition hover:border-brand-blue/30 hover:bg-white hover:shadow-sm">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{method.label}</p>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-brand-blue shadow-sm ring-1 ring-inset ring-slate-200">
+                <div key={method.key} className="rounded-xl border border-slate-200 bg-slate-50/70 p-2 transition hover:border-brand-blue/30 hover:bg-white hover:shadow-sm sm:rounded-2xl sm:p-3">
+                  <div className="flex items-center justify-between gap-1 sm:gap-2">
+                    <p className="truncate text-[9px] font-bold uppercase tracking-wide text-slate-500 sm:text-[11px]">{method.label}</p>
+                    <span className="hidden h-8 w-8 items-center justify-center rounded-xl bg-white text-brand-blue shadow-sm ring-1 ring-inset ring-slate-200 sm:flex">
                       <Icon className="h-4 w-4" />
                     </span>
                   </div>
-                  <p className="mt-2 font-heading text-xl font-extrabold text-slate-900">{formatNaira(bucket.total)}</p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
+                  <p className="mt-1 truncate font-heading text-sm font-extrabold text-slate-900 sm:mt-2 sm:text-xl">{formatNaira(bucket.total)}</p>
+                  <p className="mt-0.5 text-[10px] text-slate-500 sm:text-[11px]">
                     {bucket.count} payment{bucket.count === 1 ? '' : 's'}
                   </p>
                 </div>
@@ -345,13 +345,13 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
           </div>
         </div>
 
-        <div className="mt-4">
+        <div className="mt-3 sm:mt-4">
           <div className="mb-2 flex items-center justify-between gap-2">
             <h3 className="font-heading text-sm font-bold text-slate-900">Payments received {daily.isToday ? 'today' : `on ${dailyDayLabel}`}</h3>
             <span className="text-[11px] text-slate-500">{daily.count} recorded</span>
           </div>
           {dailyShownPayments.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-center">
+            <div className="rounded-xl sm:rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-center">
               <p className="text-sm font-semibold text-slate-700">No payments recorded for this day</p>
               <p className="mt-1 text-xs text-slate-500">Record a payment below or choose another date to review the daily collection.</p>
             </div>
@@ -388,7 +388,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
         </div>
       </Panel>
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Total billed" value={formatNaira(totals.billed)} hint={`${activeStudents.length} active students`} icon={<ReceiptText className="h-4 w-4" />} />
         <StatCard label="Total collected" value={formatNaira(totals.paid)} hint="Confirmed payments" tone="green" icon={<Wallet className="h-4 w-4" />} />
         <StatCard label="Outstanding" value={formatNaira(totals.balance)} hint={`${debtors.length} student${debtors.length === 1 ? '' : 's'} owing`} tone="orange" icon={<CreditCard className="h-4 w-4" />} />
@@ -397,11 +397,11 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
 
       {activeCategories.length === 0 ? <div className="mb-6"><Notice tone="amber">No active fee categories are configured, so every student currently has a zero bill. Add fee categories first.</Notice></div> : null}
 
-      <details className="mb-6 rounded-2xl border border-slate-200 bg-white shadow-sm" open={payments.length === 0}>
-        <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-heading text-sm font-bold text-slate-900">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-blue text-white"><Wallet className="h-4 w-4" /></span> Record a payment
+      <details className="mb-4 rounded-xl border border-slate-200 bg-white shadow-sm sm:mb-6 sm:rounded-2xl" open={payments.length === 0}>
+        <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-3 font-heading text-[13px] font-bold text-slate-900 sm:px-5 sm:py-4 sm:text-sm">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-blue text-white sm:h-8 sm:w-8"><Wallet className="h-4 w-4" /></span> Record a payment
         </summary>
-        <div className="border-t border-slate-100 p-5">
+        <div className="border-t border-slate-100 p-3 sm:p-5">
           <ActionForm action={recordPaymentAction} submitLabel="Record payment" resetOnSuccess>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               <PaymentRecordFields students={paymentStudents} categories={paymentCategories} />
@@ -413,7 +413,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                 </select>
               </Field>
               <Field label="Payment reference" htmlFor="pay-reference" hint="Leave blank to generate one automatically. Must be unique.">
-                <input id="pay-reference" name="reference" maxLength={80} className="admin-input font-mono" placeholder="Auto-generated" />
+                <input inputMode="text" id="pay-reference" name="reference" maxLength={80} className="admin-input font-mono" placeholder="Auto-generated" />
               </Field>
               <Field label="Date paid" htmlFor="pay-date" hint="Leave blank for today.">
                 <input id="pay-date" name="paid_at" type="date" className="admin-input" />
@@ -424,10 +424,10 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                 </select>
               </Field>
               <Field label="Session" htmlFor="pay-session">
-                <input id="pay-session" name="session" defaultValue={settings.current_session} className="admin-input" />
+                <input inputMode="text" id="pay-session" name="session" defaultValue={settings.current_session} className="admin-input" />
               </Field>
               <Field label="Notes" htmlFor="pay-notes">
-                <input id="pay-notes" name="notes" maxLength={500} className="admin-input" placeholder="e.g. Part payment, teller number" />
+                <input inputMode="text" id="pay-notes" name="notes" maxLength={500} className="admin-input" placeholder="e.g. Part payment, teller number" />
               </Field>
             </div>
           </ActionForm>
@@ -435,7 +435,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
         </div>
       </details>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_1fr]">
+      <div className="grid gap-3 sm:gap-6 xl:grid-cols-[1fr_1fr]">
         <Panel
           title="Student balances"
           description={
@@ -445,7 +445,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
           }
         >
           <form method="get" className="mb-4 flex gap-2">
-            <input name="q" defaultValue={q} className="admin-input" placeholder="Search students…" aria-label="Search students" />
+            <input inputMode="text" name="q" defaultValue={q} className="admin-input" placeholder="Search students…" aria-label="Search students" />
             <button type="submit" className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-blueDark"><Search className="h-4 w-4" /> Search</button>
           </form>
           {filteredSummaries.length === 0 ? (
@@ -466,7 +466,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                 const student = studentMap.get(p.student_id);
                 const category = p.category_id ? categoryMap.get(p.category_id) : null;
                 return (
-                  <div key={p.id} className="rounded-xl border border-slate-200 p-3.5">
+                  <div key={p.id} className="rounded-xl border border-slate-200 p-2.5 sm:p-3.5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-slate-800">{student ? fullName(student) : 'Unknown student'} <span className="font-normal text-slate-500">· {student?.class_name ?? ''}</span></p>

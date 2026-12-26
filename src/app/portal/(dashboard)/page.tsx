@@ -35,21 +35,22 @@ export default async function PortalDashboardPage({
   const firstName = (session.profile.full_name || session.profile.email || 'there').split(/\s+/)[0];
   const can = (feature: Parameters<typeof canAccessFeature>[1]) => canAccessFeature(role, feature);
 
-  const announcementsRes = await supabase
+  const announcementsPromise = supabase
     .from('portal_announcements')
     .select('*')
     .order('published_at', { ascending: false })
     .limit(3);
-  const announcements = (announcementsRes.data ?? []) as PortalAnnouncement[];
 
   const quickLinks = PORTAL_NAV.filter((item) => item.feature !== 'dashboard' && canAccessFeature(role, item.feature));
 
   if (family) {
-    const [studentsRes, categoriesRes, paymentsRes] = await Promise.all([
+    const [announcementsRes, studentsRes, categoriesRes, paymentsRes] = await Promise.all([
+      announcementsPromise,
       supabase.from('students').select('*').order('first_name', { ascending: true }),
       supabase.from('fee_categories').select('*'),
       supabase.from('payments').select('*').eq('status', 'completed'),
     ]);
+    const announcements = (announcementsRes.data ?? []) as PortalAnnouncement[];
     const students = (studentsRes.data ?? []) as PortalStudent[];
     const categories = (categoriesRes.data ?? []) as FeeCategory[];
     const payments = (paymentsRes.data ?? []) as Payment[];
@@ -64,21 +65,21 @@ export default async function PortalDashboardPage({
         />
         {denied ? <div className="mb-5"><Notice tone="amber">You do not have access to that area. The dashboard below shows the tools available to your role.</Notice></div> : null}
 
-        <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Linked students" value={students.length} hint={students.map((s) => fullName(s)).join(', ') || 'Ask the school office to link your child'} icon={<GraduationCap className="h-4 w-4" />} />
-          <StatCard label="Outstanding fees" value={formatNaira(totalBalance)} hint="Based on active fee categories" tone={totalBalance > 0 ? 'orange' : 'green'} icon={<Wallet className="h-4 w-4" />} />
-          <StatCard label="Announcements" value={announcements.length} hint="Latest school updates for you" tone="gold" icon={<Megaphone className="h-4 w-4" />} />
-          <StatCard label="Available tools" value={quickLinks.length} hint="For your role" tone="blue" icon={<Sparkles className="h-4 w-4" />} />
+        <div className="mb-4 grid grid-cols-2 gap-2 sm:mb-6 sm:gap-4 xl:grid-cols-4">
+          <StatCard href="/portal/profile" label="Linked students" value={students.length} hint={students.map((s) => fullName(s)).join(', ') || 'Ask the school office to link your child'} icon={<GraduationCap className="h-4 w-4" />} />
+          <StatCard href="/portal/fees" label="Outstanding fees" value={formatNaira(totalBalance)} hint="Based on active fee categories" tone={totalBalance > 0 ? 'orange' : 'green'} icon={<Wallet className="h-4 w-4" />} />
+          <StatCard href="/portal/announcements" label="Announcements" value={announcements.length} hint="Latest school updates for you" tone="gold" icon={<Megaphone className="h-4 w-4" />} />
+          <StatCard href="/portal#quick-links" label="Available tools" value={quickLinks.length} hint="For your role" tone="blue" icon={<Sparkles className="h-4 w-4" />} />
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <div className="grid gap-3 sm:gap-6 lg:grid-cols-[1.4fr_1fr]">
           <Panel title="Your students" description="Only records linked to your account are shown.">
             {summaries.length === 0 ? (
               <EmptyState icon={<GraduationCap className="h-5 w-5" />} title="No student is linked yet" description="Please contact the school office so your child’s record can be linked to your portal account." />
             ) : (
               <div className="space-y-3">
                 {summaries.map(({ student, summary }) => (
-                  <div key={student.id} className="rounded-2xl border border-slate-200 p-4">
+                  <div key={student.id} className="rounded-xl border border-slate-200 p-3 sm:rounded-2xl sm:p-3">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <p className="font-heading text-sm font-bold text-slate-900">{fullName(student)}</p>
@@ -115,21 +116,24 @@ export default async function PortalDashboardPage({
           </Panel>
         </div>
 
-        <Panel title="Quick links" className="mt-6" collapsible>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {quickLinks.map((item) => (
-              <Link key={item.href} href={item.href} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand-blue hover:bg-brand-blueSoft/50 hover:text-brand-blue">
-                {item.label}
-              </Link>
-            ))}
-          </div>
-        </Panel>
+        <div id="quick-links" className="mt-4 scroll-mt-20 sm:mt-6">
+          <Panel title="Quick links" collapsible>
+            <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+              {quickLinks.map((item) => (
+                <Link key={item.href} href={item.href} className="truncate rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-brand-blue hover:bg-brand-blueSoft/50 hover:text-brand-blue sm:px-4 sm:py-3 sm:text-sm">
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </Panel>
+        </div>
       </div>
     );
   }
 
   // Staff dashboard
   const [
+    announcementsRes,
     studentsCountRes,
     admissionsCountRes,
     classesCountRes,
@@ -138,7 +142,9 @@ export default async function PortalDashboardPage({
     categoriesRes,
     paymentsRes,
     staffCountRes,
+    studentsDataRes,
   ] = await Promise.all([
+    announcementsPromise,
     can('students') || can('fee-analytics')
       ? supabase.from('students').select('id', { count: 'exact', head: true }).eq('status', 'active')
       : Promise.resolve({ count: null }),
@@ -153,14 +159,17 @@ export default async function PortalDashboardPage({
     role === 'school_admin' || role === 'super_admin'
       ? supabase.from('profiles').select('id', { count: 'exact', head: true }).in('role', ['school_admin', 'registrar', 'accountant', 'teacher', 'librarian', 'parent', 'student'])
       : Promise.resolve({ count: null }),
+    can('fee-analytics')
+      ? supabase.from('students').select('*').eq('status', 'active')
+      : Promise.resolve({ data: [] }),
   ]);
+  const announcements = (announcementsRes.data ?? []) as PortalAnnouncement[];
 
   let finance: { billed: number; collected: number; outstanding: number; todayCollected: number; todayCount: number } | null = null;
   if (can('fee-analytics')) {
     const categories = (categoriesRes.data ?? []) as FeeCategory[];
     const payments = (paymentsRes.data ?? []) as Payment[];
-    const { data: studentsData } = await supabase.from('students').select('*').eq('status', 'active');
-    const students = (studentsData ?? []) as PortalStudent[];
+    const students = (studentsDataRes.data ?? []) as PortalStudent[];
     const totals = students.reduce(
       (acc, student) => {
         const summary = summariseStudentFees(student, categories, payments);
@@ -199,33 +208,33 @@ export default async function PortalDashboardPage({
         </div>
       ) : null}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Active students" value={studentsCountRes.count ?? '—'} hint="Enrolled and active" icon={<GraduationCap className="h-4 w-4" />} />
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:mb-6 sm:gap-4 xl:grid-cols-4">
+        <StatCard href="/portal/students" label="Active students" value={studentsCountRes.count ?? '—'} hint="Enrolled and active" icon={<GraduationCap className="h-4 w-4" />} />
         {can('admissions') ? (
-          <StatCard label="Open applications" value={admissionsCountRes.count ?? '—'} hint="New to assessment stage" tone="gold" icon={<ClipboardList className="h-4 w-4" />} />
+          <StatCard href="/portal/admissions" label="Open applications" value={admissionsCountRes.count ?? '—'} hint="New to assessment stage" tone="gold" icon={<ClipboardList className="h-4 w-4" />} />
         ) : (
-          <StatCard label="Announcements" value={announcementsCountRes.count ?? '—'} hint="Published to the portal" tone="gold" icon={<Megaphone className="h-4 w-4" />} />
+          <StatCard href="/portal/announcements" label="Announcements" value={announcementsCountRes.count ?? '—'} hint="Published to the portal" tone="gold" icon={<Megaphone className="h-4 w-4" />} />
         )}
         {finance ? (
           <>
-            <StatCard label="Fees collected" value={formatNaira(finance.collected)} hint={`Billed: ${formatNaira(finance.billed)}`} tone="green" icon={<Wallet className="h-4 w-4" />} />
-            <StatCard label="Outstanding fees" value={formatNaira(finance.outstanding)} hint="Active students" tone="orange" icon={<TrendingUp className="h-4 w-4" />} />
+            <StatCard href="/portal/fee-analytics" label="Fees collected" value={formatNaira(finance.collected)} hint={`Billed: ${formatNaira(finance.billed)}`} tone="green" icon={<Wallet className="h-4 w-4" />} />
+            <StatCard href="/portal/fees" label="Outstanding fees" value={formatNaira(finance.outstanding)} hint="Active students" tone="orange" icon={<TrendingUp className="h-4 w-4" />} />
           </>
         ) : can('academics') ? (
           <>
-            <StatCard label="Active classes" value={classesCountRes.count ?? '—'} hint="Academic settings" icon={<Users className="h-4 w-4" />} />
-            <StatCard label="Active subjects" value={subjectsCountRes.count ?? '—'} hint="Academic settings" tone="orange" icon={<BookOpen className="h-4 w-4" />} />
+            <StatCard href="/portal/academics" label="Active classes" value={classesCountRes.count ?? '—'} hint="Academic settings" icon={<Users className="h-4 w-4" />} />
+            <StatCard href="/portal/academics" label="Active subjects" value={subjectsCountRes.count ?? '—'} hint="Academic settings" tone="orange" icon={<BookOpen className="h-4 w-4" />} />
           </>
         ) : (
           <>
-            <StatCard label="Announcements" value={announcementsCountRes.count ?? '—'} hint="Published to the portal" tone="gold" icon={<Megaphone className="h-4 w-4" />} />
-            <StatCard label="Available tools" value={quickLinks.length} hint="For your role" tone="blue" icon={<Sparkles className="h-4 w-4" />} />
+            <StatCard href="/portal/announcements" label="Announcements" value={announcementsCountRes.count ?? '—'} hint="Published to the portal" tone="gold" icon={<Megaphone className="h-4 w-4" />} />
+            <StatCard href="/portal#quick-links" label="Available tools" value={quickLinks.length} hint="For your role" tone="blue" icon={<Sparkles className="h-4 w-4" />} />
           </>
         )}
       </div>
 
       {finance ? (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm sm:mb-6 sm:gap-3 sm:rounded-2xl sm:px-4 sm:py-3">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
               <Wallet className="h-4 w-4" />
@@ -249,21 +258,23 @@ export default async function PortalDashboardPage({
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <Panel title="Quick actions" description="The tools available to your role.">
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {quickLinks.slice(0, 12).map((item) => (
-              <Link key={item.href} href={item.href} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand-blue hover:bg-brand-blueSoft/50 hover:text-brand-blue">
-                {item.label}
-              </Link>
-            ))}
-          </div>
-          {role === 'super_admin' ? (
-            <div className="mt-4 flex items-center gap-2 rounded-xl bg-brand-blueSoft/60 px-4 py-3 text-xs text-brand-blue">
-              <ShieldCheck className="h-4 w-4" /> You also have access to the Website CMS from the top bar.
+      <div className="grid gap-3 sm:gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <div id="quick-links" className="scroll-mt-20">
+          <Panel title="Quick actions" description="The tools available to your role.">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-3">
+              {quickLinks.slice(0, 12).map((item) => (
+                <Link key={item.href} href={item.href} className="truncate rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-brand-blue hover:bg-brand-blueSoft/50 hover:text-brand-blue sm:px-4 sm:py-3 sm:text-sm">
+                  {item.label}
+                </Link>
+              ))}
             </div>
-          ) : null}
-        </Panel>
+            {role === 'super_admin' ? (
+              <div className="mt-3 flex items-center gap-2 rounded-xl bg-brand-blueSoft/60 px-3 py-2.5 text-[11px] text-brand-blue sm:mt-4 sm:px-4 sm:py-3 sm:text-xs">
+                <ShieldCheck className="h-4 w-4 shrink-0" /> You also have access to the Website CMS from the top bar.
+              </div>
+            ) : null}
+          </Panel>
+        </div>
 
         <Panel collapsible title="Latest announcements" actions={<Link href="/portal/announcements" className="text-xs font-semibold text-brand-blue hover:underline">View all</Link>}>
           {announcements.length === 0 ? (
@@ -283,7 +294,7 @@ export default async function PortalDashboardPage({
       </div>
 
       {can('attendance') ? (
-        <div className="mt-6">
+        <div className="mt-4 sm:mt-6">
           <Panel title="Daily attendance shortcut" description="Mark attendance for a class in a few clicks." collapsible defaultOpen={false}>
             <Link href="/portal/attendance" className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blueDark">
               <CalendarCheck className="h-4 w-4" /> Open attendance register

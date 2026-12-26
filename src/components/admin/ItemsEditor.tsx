@@ -99,6 +99,7 @@ export function ItemsEditor({
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               <input
+                inputMode="text"
                 type="text"
                 value={item.title}
                 onChange={(e) => update(index, { title: e.target.value })}
@@ -107,6 +108,7 @@ export function ItemsEditor({
                 className="admin-input"
               />
               <input
+                inputMode="text"
                 type="text"
                 value={item.text}
                 onChange={(e) => update(index, { text: e.target.value })}
@@ -122,6 +124,7 @@ export function ItemsEditor({
       <div className="mt-3 rounded-xl border border-brand-line bg-brand-blueSoft/50 p-3">
         <div className="grid gap-2 sm:grid-cols-2">
           <input
+            inputMode="text"
             type="text"
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
@@ -130,6 +133,7 @@ export function ItemsEditor({
             className="admin-input"
           />
           <input
+            inputMode="text"
             type="text"
             value={newText}
             onChange={(e) => setNewText(e.target.value)}

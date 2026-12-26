@@ -148,7 +148,7 @@
   }
 
   .admin-card {
-    @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm;
+    @apply rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:rounded-2xl sm:p-5;
   }
 
   .admin-input {

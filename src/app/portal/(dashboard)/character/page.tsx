@@ -22,16 +22,16 @@ function ChallengeFields({ item }: { item?: CharacterChallenge }) {
     <>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Field label="Challenge title *" htmlFor={`ch-title-${key}`} className="md:col-span-2">
-          <input id={`ch-title-${key}`} name="title" defaultValue={item?.title ?? ''} required maxLength={180} className="admin-input" placeholder="e.g. Practise patience this week" />
+          <input inputMode="text" id={`ch-title-${key}`} name="title" defaultValue={item?.title ?? ''} required maxLength={180} className="admin-input" placeholder="e.g. Practise patience this week" />
         </Field>
         <Field label="Week label" htmlFor={`ch-week-${key}`}>
-          <input id={`ch-week-${key}`} name="week_label" defaultValue={item?.week_label ?? ''} maxLength={40} className="admin-input" placeholder="e.g. Week 4" />
+          <input inputMode="text" id={`ch-week-${key}`} name="week_label" defaultValue={item?.week_label ?? ''} maxLength={40} className="admin-input" placeholder="e.g. Week 4" />
         </Field>
         <Field label="Due date" htmlFor={`ch-due-${key}`}>
           <input id={`ch-due-${key}`} name="due_date" type="date" defaultValue={item?.due_date ?? ''} className="admin-input" />
         </Field>
         <Field label="Points *" htmlFor={`ch-points-${key}`} hint="Awarded when the student submits a reflection.">
-          <input id={`ch-points-${key}`} name="points" type="number" min={0} max={1000} defaultValue={item?.points ?? 10} required className="admin-input" />
+          <input inputMode="numeric" id={`ch-points-${key}`} name="points" type="number" min={0} max={1000} defaultValue={item?.points ?? 10} required className="admin-input" />
         </Field>
         <div className="flex items-end pb-2 lg:col-span-3">
           <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
@@ -88,7 +88,7 @@ export default async function CharacterPage() {
           <div className="mb-5"><Notice tone="amber">No student is linked to your account yet. Please contact the school office so your child&apos;s record is linked.</Notice></div>
         ) : null}
 
-        <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
           <StatCard label="Open challenges" value={published.length} hint="Published by the school" icon={<HeartHandshake className="h-4 w-4" />} />
           <StatCard label="Reflections submitted" value={ownEntries.length} hint="Across linked children" tone="green" icon={<CheckCircle2 className="h-4 w-4" />} />
           <StatCard label="Teacher nominations" value={ownNominations.length} hint="Recognition for character shown in school" tone="gold" icon={<Medal className="h-4 w-4" />} />
@@ -103,7 +103,7 @@ export default async function CharacterPage() {
             {published.map((challenge) => {
               const challengeEntries = ownEntries.filter((e) => e.challenge_id === challenge.id);
               return (
-                <article key={challenge.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <article key={challenge.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-goldSoft text-brand-blue"><HeartHandshake className="h-5 w-5" /></span>
                     <h2 className="font-heading text-lg font-bold text-slate-900">{challenge.title}</h2>
@@ -115,7 +115,7 @@ export default async function CharacterPage() {
                   {challenge.description ? <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-700">{challenge.description}</p> : null}
 
                   {challenge.reflection_prompt ? (
-                    <div className="mt-4 rounded-2xl border border-brand-blue/15 bg-brand-blueSoft/40 px-4 py-3">
+                    <div className="mt-4 rounded-xl sm:rounded-2xl border border-brand-blue/15 bg-brand-blueSoft/40 px-4 py-3">
                       <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-brand-blue"><PenLine className="h-3.5 w-3.5" /> Reflection prompt</p>
                       <p className="mt-1 whitespace-pre-wrap text-sm leading-7 text-slate-700">{challenge.reflection_prompt}</p>
                     </div>
@@ -125,7 +125,7 @@ export default async function CharacterPage() {
                     {students.map((student) => {
                       const entry = challengeEntries.find((e) => e.student_id === student.id);
                       return (
-                        <div key={student.id} className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4">
+                        <div key={student.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/50 p-3 sm:p-4">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="text-xs font-semibold text-slate-800">{fullName(student)} · {student.class_name}</p>
                             {entry ? (
@@ -214,18 +214,18 @@ export default async function CharacterPage() {
         description="Run CHA's character development programme: publish weekly challenges, review student reflections and nominate students who show outstanding character. Students earn challenge points automatically on submission."
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Challenges" value={challenges.length} hint={`${challenges.filter((c) => c.published).length} published`} icon={<HeartHandshake className="h-4 w-4" />} />
         <StatCard label="Reflections received" value={reflectionCount} hint={`${entries.length} total submission${entries.length === 1 ? '' : 's'}`} tone="green" icon={<CheckCircle2 className="h-4 w-4" />} />
         <StatCard label="Engagement" value={`${rate}%`} hint="Reflections out of published challenge opportunities" tone="gold" icon={<Award className="h-4 w-4" />} />
         <StatCard label="Nominations" value={nominations.length} hint={`${nominations.reduce((sum, n) => sum + Number(n.points || 0), 0)} recognition points given`} tone="blue" icon={<Medal className="h-4 w-4" />} />
       </div>
 
-      <details className="mb-6 rounded-2xl border border-slate-200 bg-white shadow-sm" open={challenges.length === 0}>
+      <details className="mb-6 rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm" open={challenges.length === 0}>
         <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-heading text-sm font-bold text-slate-900">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-blue text-white"><Plus className="h-4 w-4" /></span> Publish a character challenge
         </summary>
-        <div className="border-t border-slate-100 p-5">
+        <div className="border-t border-slate-100 p-3 sm:p-5">
           <ActionForm action={saveCharacterChallengeAction} submitLabel="Save challenge" resetOnSuccess>
             <ChallengeFields />
           </ActionForm>
@@ -241,7 +241,7 @@ export default async function CharacterPage() {
             challenges.map((challenge) => {
               const ownEntries = entries.filter((e) => e.challenge_id === challenge.id);
               return (
-                <article key={challenge.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <article key={challenge.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -316,7 +316,7 @@ export default async function CharacterPage() {
                     </select>
                   </Field>
                   <Field label="Points" htmlFor="nom-points" hint="Between 0 and 500. Leave at 0 for recognition without points.">
-                    <input id="nom-points" name="points" type="number" min={0} max={500} defaultValue={5} className="admin-input" />
+                    <input inputMode="numeric" id="nom-points" name="points" type="number" min={0} max={500} defaultValue={5} className="admin-input" />
                   </Field>
                   <Field label="Note *" htmlFor="nom-note" hint="At least 5 characters. Describe what the student did.">
                     <textarea id="nom-note" name="note" required minLength={5} maxLength={1000} rows={3} className="admin-input" placeholder="e.g. Helped a new pupil settle in without being asked…" />

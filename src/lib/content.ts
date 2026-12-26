@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createPublicClient } from '@/lib/supabase/public';
 import { DEFAULT_SETTINGS } from '@/lib/defaults';
@@ -59,7 +60,8 @@ function normalizeBlock(row: Record<string, unknown>): ContentBlock {
   };
 }
 
-export async function getSettings(client?: SupabaseClient): Promise<SiteSettings> {
+/** Cached per request so layouts and pages share one settings lookup. */
+export const getSettings = cache(async (client?: SupabaseClient): Promise<SiteSettings> => {
   try {
     const { data } = await db(client).from('site_settings').select('*').eq('id', 1).maybeSingle();
     if (!data) return DEFAULT_SETTINGS;
@@ -67,7 +69,7 @@ export async function getSettings(client?: SupabaseClient): Promise<SiteSettings
   } catch {
     return DEFAULT_SETTINGS;
   }
-}
+});
 
 export async function getBlocks(page: string, client?: SupabaseClient): Promise<ContentBlock[]> {
   try {

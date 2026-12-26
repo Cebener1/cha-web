@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import {
   allowedDivisions,
@@ -34,10 +35,10 @@ function isFamily(role: string | null | undefined) {
  *   cookie; parents/students keep an unrestricted ('all') view because their
  *   rows are already limited to their own linked children by RLS.
  */
-export async function getDivisionContext(profile: {
+export const getDivisionContext = cache(async (profile: {
   role?: string | null;
   division?: string | null;
-}): Promise<DivisionContext> {
+}): Promise<DivisionContext> => {
   const stored = (await cookies()).get(DIVISION_COOKIE)?.value;
   const profileDivision: Division = isDivisionKey(profile.division) ? profile.division : 'all';
   const staff = Boolean(profile.role) && !isFamily(profile.role);
@@ -53,4 +54,4 @@ export async function getDivisionContext(profile: {
     allowed: allowedDivisions(active),
     forcedDivision: profileDivision === 'all' ? null : profileDivision,
   };
-}
+});

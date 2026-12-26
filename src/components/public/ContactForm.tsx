@@ -85,19 +85,19 @@ export function ContactForm() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="c_name" className="field-label">Your Name *</label>
-          <input id="c_name" name="name" type="text" required autoComplete="name" className="input" placeholder="Full name" />
+          <input inputMode="text" id="c_name" name="name" type="text" required autoComplete="name" className="input" placeholder="Full name" />
         </div>
         <div>
           <label htmlFor="c_email" className="field-label">Email Address *</label>
-          <input id="c_email" name="email" type="email" required autoComplete="email" className="input" placeholder="you@example.com" />
+          <input inputMode="email" id="c_email" name="email" type="email" required autoComplete="email" className="input" placeholder="you@example.com" />
         </div>
         <div>
           <label htmlFor="c_phone" className="field-label">Phone Number</label>
-          <input id="c_phone" name="phone" type="tel" autoComplete="tel" className="input" placeholder="Optional" />
+          <input inputMode="tel" id="c_phone" name="phone" type="tel" autoComplete="tel" className="input" placeholder="Optional" />
         </div>
         <div>
           <label htmlFor="c_subject" className="field-label">Subject</label>
-          <input id="c_subject" name="subject" type="text" className="input" placeholder="e.g. Admissions, Boarding" />
+          <input inputMode="text" id="c_subject" name="subject" type="text" className="input" placeholder="e.g. Admissions, Boarding" />
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="c_message" className="field-label">Message *</label>
@@ -107,7 +107,7 @@ export function ContactForm() {
 
       <div className="hidden" aria-hidden="true">
         <label htmlFor="c_website">Website</label>
-        <input id="c_website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+        <input inputMode="text" id="c_website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
       <button type="submit" disabled={state === 'submitting'} className="btn-primary w-full sm:w-auto">

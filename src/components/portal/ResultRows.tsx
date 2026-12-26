@@ -54,7 +54,7 @@ export function ResultRows({ initial }: { initial?: SubjectResult[] }) {
   return (
     <div>
       <input type="hidden" name="subjects" value={JSON.stringify(clean)} />
-      <div className="overflow-x-auto rounded-2xl border border-slate-200">
+      <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200">
         <table className="w-full min-w-[680px] text-left text-xs">
           <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
             <tr>
@@ -74,6 +74,7 @@ export function ResultRows({ initial }: { initial?: SubjectResult[] }) {
                 <tr key={row._key}>
                   <td className="px-3 py-2">
                     <input
+                      inputMode="text"
                       value={row.subject}
                       onChange={(e) => update(index, 'subject', e.target.value)}
                       list="subjects-list"
@@ -85,6 +86,7 @@ export function ResultRows({ initial }: { initial?: SubjectResult[] }) {
                   {(['ca1', 'ca2', 'ca3', 'exam'] as const).map((field) => (
                     <td key={field} className="px-3 py-2">
                       <input
+                        inputMode="decimal"
                         type="number"
                         min={0}
                         max={100}

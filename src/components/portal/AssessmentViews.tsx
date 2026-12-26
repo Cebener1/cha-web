@@ -75,19 +75,19 @@ function AssessmentFields({
       <datalist id="subjects-list">{subjects.map((s) => <option key={s.name} value={s.name} />)}</datalist>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Field label="Title *" htmlFor={`as-title-${key}`} className="md:col-span-2">
-          <input id={`as-title-${key}`} name="title" defaultValue={item?.title ?? ''} required maxLength={180} className="admin-input" placeholder={kind === 'quiz' ? 'e.g. Week 4 Mathematics Quiz' : 'e.g. First Term CBT — English'} />
+          <input inputMode="text" id={`as-title-${key}`} name="title" defaultValue={item?.title ?? ''} required maxLength={180} className="admin-input" placeholder={kind === 'quiz' ? 'e.g. Week 4 Mathematics Quiz' : 'e.g. First Term CBT — English'} />
         </Field>
         <Field label="Class *" htmlFor={`as-class-${key}`}>
-          <input id={`as-class-${key}`} name="class_name" list="classes-list" defaultValue={item?.class_name ?? ''} required maxLength={80} className="admin-input" placeholder="e.g. JSS 1" />
+          <input inputMode="text" id={`as-class-${key}`} name="class_name" list="classes-list" defaultValue={item?.class_name ?? ''} required maxLength={80} className="admin-input" placeholder="e.g. JSS 1" />
         </Field>
         <Field label="Subject" htmlFor={`as-subject-${key}`}>
-          <input id={`as-subject-${key}`} name="subject" list="subjects-list" defaultValue={item?.subject ?? ''} maxLength={80} className="admin-input" placeholder="e.g. Mathematics" />
+          <input inputMode="text" id={`as-subject-${key}`} name="subject" list="subjects-list" defaultValue={item?.subject ?? ''} maxLength={80} className="admin-input" placeholder="e.g. Mathematics" />
         </Field>
         <Field label="Instructions" htmlFor={`as-instructions-${key}`} className="md:col-span-2 lg:col-span-4">
           <textarea id={`as-instructions-${key}`} name="instructions" defaultValue={item?.instructions ?? ''} rows={2} maxLength={3000} className="admin-input" placeholder="Optional guidance shown to students before they begin…" />
         </Field>
         <Field label="Session" htmlFor={`as-session-${key}`}>
-          <input id={`as-session-${key}`} name="session" defaultValue={item?.session ?? defaults.current_session} maxLength={20} className="admin-input" placeholder="2026/2027" />
+          <input inputMode="text" id={`as-session-${key}`} name="session" defaultValue={item?.session ?? defaults.current_session} maxLength={20} className="admin-input" placeholder="2026/2027" />
         </Field>
         <Field label="Term" htmlFor={`as-term-${key}`}>
           <select id={`as-term-${key}`} name="term" defaultValue={item?.term ?? defaults.current_term} className="admin-input">
@@ -102,13 +102,13 @@ function AssessmentFields({
           <input id={`as-closes-${key}`} name="closes_at" type="datetime-local" defaultValue={toDateTimeLocal(item?.closes_at)} className="admin-input" />
         </Field>
         <Field label="Duration (minutes) *" htmlFor={`as-duration-${key}`}>
-          <input id={`as-duration-${key}`} name="duration_minutes" type="number" min={1} max={300} defaultValue={item?.duration_minutes ?? 30} required className="admin-input" />
+          <input inputMode="numeric" id={`as-duration-${key}`} name="duration_minutes" type="number" min={1} max={300} defaultValue={item?.duration_minutes ?? 30} required className="admin-input" />
         </Field>
         <Field label="Pass mark (%) *" htmlFor={`as-pass-${key}`}>
-          <input id={`as-pass-${key}`} name="pass_mark" type="number" min={0} max={100} defaultValue={item?.pass_mark ?? 50} required className="admin-input" />
+          <input inputMode="decimal" id={`as-pass-${key}`} name="pass_mark" type="number" min={0} max={100} defaultValue={item?.pass_mark ?? 50} required className="admin-input" />
         </Field>
         <Field label="Attempts allowed *" htmlFor={`as-attempts-${key}`}>
-          <input id={`as-attempts-${key}`} name="attempts_allowed" type="number" min={1} max={20} defaultValue={item?.attempts_allowed ?? 1} required className="admin-input" />
+          <input inputMode="numeric" id={`as-attempts-${key}`} name="attempts_allowed" type="number" min={1} max={20} defaultValue={item?.attempts_allowed ?? 1} required className="admin-input" />
         </Field>
         <div className="flex flex-col justify-end gap-2 pb-1">
           <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
@@ -203,11 +203,11 @@ export async function AssessmentListPage({ kind }: { kind: 'quiz' | 'cbt' }) {
       ) : null}
 
       {canEdit ? (
-        <details className="mb-6 rounded-2xl border border-slate-200 bg-white shadow-sm" open={assessments.length === 0}>
+        <details className="mb-6 rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm" open={assessments.length === 0}>
           <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-heading text-sm font-bold text-slate-900">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-blue text-white"><Plus className="h-4 w-4" /></span> Create a {label.toLowerCase()}
           </summary>
-          <div className="border-t border-slate-100 p-5">
+          <div className="border-t border-slate-100 p-3 sm:p-5">
             {classes.length === 0 ? (
               <Notice tone="amber">Add classes in <Link href="/portal/academics" className="font-semibold underline">Academic settings</Link> before creating {label.toLowerCase()}s.</Notice>
             ) : (
@@ -235,7 +235,7 @@ export async function AssessmentListPage({ kind }: { kind: 'quiz' | 'cbt' }) {
             const itemAttempts = attempts.filter((a) => a.assessment_id === item.id);
             const myStudents = students.filter((s) => s.class_name === item.class_name);
             return (
-              <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <article key={item.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -402,7 +402,7 @@ export async function AssessmentDetailPage({ kind, id }: { kind: 'quiz' | 'cbt';
           {attempts.length === 0 ? (
             <EmptyState icon={<FileQuestion className="h-5 w-5" />} title="No attempts yet" description="Student attempts will appear here as soon as they are submitted." />
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200">
+            <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200">
               <table className="w-full min-w-[820px] text-left text-xs">
                 <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <tr>
@@ -466,19 +466,19 @@ export async function AssessmentDetailPage({ kind, id }: { kind: 'quiz' | 'cbt';
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Questions</p>
           <p className="mt-1 font-heading text-lg font-bold text-slate-900">{questions.length}</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Time limit</p>
           <p className="mt-1 font-heading text-lg font-bold text-slate-900">{assessment.duration_minutes} min</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Attempts allowed</p>
           <p className="mt-1 font-heading text-lg font-bold text-slate-900">{assessment.attempts_allowed}</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Opens / closes</p>
           <p className="mt-1 text-[11px] font-semibold leading-5 text-slate-800">
             {assessment.opens_at ? formatPortalDateTime(assessment.opens_at) : 'Immediately'}
@@ -518,7 +518,7 @@ export async function AssessmentDetailPage({ kind, id }: { kind: 'quiz' | 'cbt';
               {ownAttempts.length === 0 ? (
                 <p className="text-xs text-slate-500">No attempts have been recorded for this student yet.</p>
               ) : (
-                <div className="overflow-x-auto rounded-2xl border border-slate-200">
+                <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200">
                   <table className="w-full min-w-[520px] text-left text-xs">
                     <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                       <tr>
@@ -579,14 +579,15 @@ export async function AssessmentDetailPage({ kind, id }: { kind: 'quiz' | 'cbt';
                   durationMinutes={assessment.duration_minutes}
                   questions={prepareForStudent(assessment, questions)}
                   studentId={student.id}
+                  paged={assessment.kind === 'cbt'}
                 />
               </Panel>
             ) : null}
 
             {role === 'parent' ? (
-              <details className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <details className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <summary className="cursor-pointer list-none px-5 py-4 font-heading text-sm font-bold text-slate-900">View the question paper</summary>
-                <div className="border-t border-slate-100 p-5">
+                <div className="border-t border-slate-100 p-3 sm:p-5">
                   <ReadOnlyQuestions questions={sanitiseQuestionsForStudent(questions)} showAnswers={false} />
                 </div>
               </details>
@@ -596,9 +597,9 @@ export async function AssessmentDetailPage({ kind, id }: { kind: 'quiz' | 'cbt';
       })}
 
       {role === 'student' && eligibleStudents.length > 0 && state === 'closed' ? (
-        <details className="mt-2 rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <details className="mt-2 rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm">
           <summary className="cursor-pointer list-none px-5 py-4 font-heading text-sm font-bold text-slate-900">View the question paper</summary>
-          <div className="border-t border-slate-100 p-5">
+          <div className="border-t border-slate-100 p-3 sm:p-5">
             <ReadOnlyQuestions questions={sanitiseQuestionsForStudent(questions)} showAnswers={false} />
           </div>
         </details>

@@ -152,10 +152,10 @@ export default async function AdminPageEditor({ params }: { params: Promise<{ pa
                     ) : (
                       <>
                         <Field label="Title" htmlFor={`title-${block.id}`}>
-                          <input id={`title-${block.id}`} name="title" defaultValue={block.title ?? ''} className="admin-input" />
+                          <input inputMode="text" id={`title-${block.id}`} name="title" defaultValue={block.title ?? ''} className="admin-input" />
                         </Field>
                         <Field label="Subtitle" htmlFor={`subtitle-${block.id}`}>
-                          <input id={`subtitle-${block.id}`} name="subtitle" defaultValue={block.subtitle ?? ''} className="admin-input" />
+                          <input inputMode="text" id={`subtitle-${block.id}`} name="subtitle" defaultValue={block.subtitle ?? ''} className="admin-input" />
                         </Field>
                         <Field label="Body Text" htmlFor={`body-${block.id}`} className="md:col-span-2" hint="Separate paragraphs with a blank line.">
                           <textarea id={`body-${block.id}`} name="body" rows={4} defaultValue={block.body ?? ''} className="admin-input" />
@@ -177,6 +177,7 @@ export default async function AdminPageEditor({ params }: { params: Promise<{ pa
                     )}
                     <Field label="Sort Order" htmlFor={`sort-${block.id}`} hint="Lower numbers appear first.">
                       <input
+                        inputMode="numeric"
                         id={`sort-${block.id}`}
                         name="sort_order"
                         type="number"

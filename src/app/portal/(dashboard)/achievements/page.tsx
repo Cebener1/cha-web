@@ -81,10 +81,10 @@ function BadgeFields({ item }: { item?: BadgeRow }) {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
       <Field label="Badge name *" htmlFor={`bdg-name-${key}`}>
-        <input id={`bdg-name-${key}`} name="name" defaultValue={item?.name ?? ''} required maxLength={100} className="admin-input" placeholder="e.g. Maths Star" />
+        <input inputMode="text" id={`bdg-name-${key}`} name="name" defaultValue={item?.name ?? ''} required maxLength={100} className="admin-input" placeholder="e.g. Maths Star" />
       </Field>
       <Field label="Description" htmlFor={`bdg-desc-${key}`} className="lg:col-span-2">
-        <input id={`bdg-desc-${key}`} name="description" defaultValue={item?.description ?? ''} maxLength={400} className="admin-input" placeholder="What is this badge awarded for?" />
+        <input inputMode="text" id={`bdg-desc-${key}`} name="description" defaultValue={item?.description ?? ''} maxLength={400} className="admin-input" placeholder="What is this badge awarded for?" />
       </Field>
       <Field label="Icon *" htmlFor={`bdg-icon-${key}`}>
         <select id={`bdg-icon-${key}`} name="icon" defaultValue={item?.icon ?? 'award'} className="admin-input">
@@ -110,16 +110,16 @@ function RewardFields({ item }: { item?: Reward }) {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <Field label="Reward name *" htmlFor={`rwd-name-${key}`}>
-        <input id={`rwd-name-${key}`} name="name" defaultValue={item?.name ?? ''} required maxLength={120} className="admin-input" placeholder="e.g. Stationery pack" />
+        <input inputMode="text" id={`rwd-name-${key}`} name="name" defaultValue={item?.name ?? ''} required maxLength={120} className="admin-input" placeholder="e.g. Stationery pack" />
       </Field>
       <Field label="Description" htmlFor={`rwd-desc-${key}`}>
-        <input id={`rwd-desc-${key}`} name="description" defaultValue={item?.description ?? ''} maxLength={500} className="admin-input" placeholder="What the student receives" />
+        <input inputMode="text" id={`rwd-desc-${key}`} name="description" defaultValue={item?.description ?? ''} maxLength={500} className="admin-input" placeholder="What the student receives" />
       </Field>
       <Field label="Cost in points *" htmlFor={`rwd-cost-${key}`}>
-        <input id={`rwd-cost-${key}`} name="cost" type="number" min={1} max={100000} defaultValue={item?.cost ?? 50} required className="admin-input" />
+        <input inputMode="decimal" id={`rwd-cost-${key}`} name="cost" type="number" min={1} max={100000} defaultValue={item?.cost ?? 50} required className="admin-input" />
       </Field>
       <Field label="Stock *" htmlFor={`rwd-stock-${key}`} hint="Number available in the rewards shop.">
-        <input id={`rwd-stock-${key}`} name="stock" type="number" min={0} max={100000} defaultValue={item?.stock ?? 0} required className="admin-input" />
+        <input inputMode="numeric" id={`rwd-stock-${key}`} name="stock" type="number" min={0} max={100000} defaultValue={item?.stock ?? 0} required className="admin-input" />
       </Field>
       <div className="flex items-end pb-2 lg:col-span-4">
         <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
@@ -181,7 +181,7 @@ export default async function AchievementsPage() {
           <div className="mb-5"><Notice tone="amber">No student is linked to your account yet. Please contact the school office so your child&apos;s record is linked before using points and rewards.</Notice></div>
         ) : null}
 
-        <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
           <StatCard label="Total points" value={totalBalance} hint="Across linked children" tone="gold" icon={<Award className="h-4 w-4" />} />
           <StatCard label="Badges earned" value={ownBadges.length} hint="Awarded by teachers" tone="blue" icon={<Medal className="h-4 w-4" />} />
           <StatCard label="Pending reward requests" value={redemptions.filter((r) => r.status === 'pending').length} hint="Awaiting confirmation" tone="orange" icon={<Gift className="h-4 w-4" />} />
@@ -216,7 +216,7 @@ export default async function AchievementsPage() {
                       {earnedBadges.map((sb) => {
                         const badge = badgeMap.get(sb.badge_id);
                         return (
-                          <span key={sb.id} className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
+                          <span key={sb.id} className="inline-flex items-center gap-2 rounded-xl sm:rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
                             <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${badgeTone(badge?.tone ?? 'gold') === 'gold' ? 'bg-brand-goldSoft text-brand-blue' : badgeTone(badge?.tone ?? 'gold') === 'blue' ? 'bg-brand-blueSoft text-brand-blue' : badgeTone(badge?.tone ?? 'gold') === 'green' ? 'bg-emerald-50 text-emerald-700' : badgeTone(badge?.tone ?? 'gold') === 'orange' ? 'bg-brand-orangeSoft text-brand-orange' : 'bg-purple-50 text-purple-700'}`}>
                               <BadgeIcon icon={badge?.icon ?? 'award'} className="h-4 w-4" />
                             </span>
@@ -236,7 +236,7 @@ export default async function AchievementsPage() {
                   {own.length === 0 ? (
                     <p className="text-xs text-slate-500">No points have been earned yet. Completing assignments, quizzes, reading and character challenges earns points.</p>
                   ) : (
-                    <div className="overflow-x-auto rounded-2xl border border-slate-200">
+                    <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200">
                       <table className="w-full min-w-[520px] text-left text-xs">
                         <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                           <tr><th className="px-4 py-3">Date</th><th className="px-4 py-3">Reason</th><th className="px-4 py-3">Category</th><th className="px-4 py-3 text-right">Points</th></tr>
@@ -269,7 +269,7 @@ export default async function AchievementsPage() {
                 const eligible = students.filter((s) => balanceFor(s.id) - reservedFor(s.id) >= reward.cost);
                 const outOfStock = reward.stock <= 0;
                 return (
-                  <article key={reward.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                  <article key={reward.id} className="flex flex-col rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="font-heading text-sm font-bold text-slate-900">{reward.name}</h3>
                       <Badge tone="gold"><Gift className="mr-1 h-3 w-3" /> {reward.cost} pts</Badge>
@@ -303,7 +303,7 @@ export default async function AchievementsPage() {
           {redemptions.length === 0 ? (
             <p className="text-sm text-slate-500">No reward requests have been made yet.</p>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200">
+            <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200">
               <table className="w-full min-w-[560px] text-left text-xs">
                 <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <tr><th className="px-4 py-3">Reward</th><th className="px-4 py-3">Student</th><th className="px-4 py-3 text-right">Cost</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Requested</th><th className="px-4 py-3">Handled</th></tr>
@@ -352,7 +352,7 @@ export default async function AchievementsPage() {
         description="Reward effort with behaviour points, badges and a rewards shop. Points are earned automatically from learning activity and can be awarded or adjusted here; families request rewards and staff confirm them."
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Points awarded" value={points.filter((p) => p.points > 0).reduce((sum, p) => sum + Number(p.points), 0)} hint={`${points.length} point entr${points.length === 1 ? 'y' : 'ies'} recorded`} tone="gold" icon={<Award className="h-4 w-4" />} />
         <StatCard label="Badges awarded" value={studentBadges.length} hint={`${badges.length} badge${badges.length === 1 ? '' : 's'} in the catalogue`} tone="blue" icon={<Medal className="h-4 w-4" />} />
         <StatCard label="Pending redemptions" value={pendingRedemptions.length} hint="Requests waiting for confirmation" tone={pendingRedemptions.length > 0 ? 'orange' : 'green'} icon={<Gift className="h-4 w-4" />} />
@@ -364,7 +364,7 @@ export default async function AchievementsPage() {
           <EmptyState icon={<Award className="h-5 w-5" />} title="No students yet" description="Add students before awarding points." />
         ) : (
           <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 self-start">
+            <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200 self-start">
               <table className="w-full min-w-[520px] text-left text-xs">
                 <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <tr><th className="px-4 py-3">#</th><th className="px-4 py-3">Student</th><th className="px-4 py-3">Class</th><th className="px-4 py-3 text-right">Points</th><th className="px-4 py-3 text-right">Reserved</th><th className="px-4 py-3 text-right">Available</th></tr>
@@ -387,7 +387,7 @@ export default async function AchievementsPage() {
               </table>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+            <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
               <h3 className="font-heading text-sm font-bold text-slate-900">Award or deduct points</h3>
               <p className="mb-3 mt-1 text-[11px] leading-5 text-slate-500">Use a positive number to award points or a negative number to deduct them.</p>
               <ActionForm action={awardPointsAction} submitLabel="Save points">
@@ -400,7 +400,7 @@ export default async function AchievementsPage() {
                   </Field>
                   <div className="grid grid-cols-2 gap-3">
                     <Field label="Points *" htmlFor="points-value">
-                      <input id="points-value" name="points" type="number" min={-10000} max={10000} defaultValue={10} required className="admin-input" />
+                      <input inputMode="numeric" id="points-value" name="points" type="number" min={-10000} max={10000} defaultValue={10} required className="admin-input" />
                     </Field>
                     <Field label="Category *" htmlFor="points-category">
                       <select id="points-category" name="category" defaultValue="admin" className="admin-input">
@@ -409,7 +409,7 @@ export default async function AchievementsPage() {
                     </Field>
                   </div>
                   <Field label="Reason *" htmlFor="points-reason">
-                    <input id="points-reason" name="reason" required minLength={2} maxLength={300} className="admin-input" placeholder="e.g. Helping a classmate" />
+                    <input inputMode="text" id="points-reason" name="reason" required minLength={2} maxLength={300} className="admin-input" placeholder="e.g. Helping a classmate" />
                   </Field>
                 </div>
               </ActionForm>
@@ -422,7 +422,7 @@ export default async function AchievementsPage() {
         {points.length === 0 ? (
           <p className="text-sm text-slate-500">No points have been recorded yet.</p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-slate-200">
+          <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200">
             <table className="w-full min-w-[760px] text-left text-xs">
               <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                 <tr><th className="px-4 py-3">Date</th><th className="px-4 py-3">Student</th><th className="px-4 py-3">Reason</th><th className="px-4 py-3">Category</th><th className="px-4 py-3 text-right">Points</th><th className="px-4 py-3 text-right">Action</th></tr>
@@ -453,11 +453,11 @@ export default async function AchievementsPage() {
 
       <div className="mb-6 grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
         <Panel title="Badges" description="Create badges and award them to students for character, effort and achievement.">
-          <details className="mb-5 rounded-2xl border border-slate-200" open={badges.length === 0}>
+          <details className="mb-5 rounded-xl sm:rounded-2xl border border-slate-200" open={badges.length === 0}>
             <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 font-heading text-sm font-bold text-slate-900">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-blue text-white"><Plus className="h-3.5 w-3.5" /></span> Create a badge
             </summary>
-            <div className="border-t border-slate-100 p-4">
+            <div className="border-t border-slate-100 p-3 sm:p-4">
               <ActionForm action={saveBadgeAction} submitLabel="Create badge" resetOnSuccess>
                 <BadgeFields />
               </ActionForm>
@@ -469,7 +469,7 @@ export default async function AchievementsPage() {
           ) : (
             <div className="mb-5 space-y-2">
               {badges.map((badge) => (
-                <details key={badge.id} className="rounded-2xl border border-slate-200">
+                <details key={badge.id} className="rounded-xl sm:rounded-2xl border border-slate-200">
                   <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-4 py-3">
                     <span className="flex items-center gap-2">
                       <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-blueSoft text-brand-blue"><BadgeIcon icon={badge.icon} /></span>
@@ -483,7 +483,7 @@ export default async function AchievementsPage() {
                       {!badge.active ? <Badge tone="slate">Inactive</Badge> : null}
                     </span>
                   </summary>
-                  <div className="border-t border-slate-100 p-4">
+                  <div className="border-t border-slate-100 p-3 sm:p-4">
                     <ActionForm action={saveBadgeAction} submitLabel="Save changes">
                       <input type="hidden" name="id" value={badge.id} />
                       <BadgeFields item={badge} />
@@ -500,7 +500,7 @@ export default async function AchievementsPage() {
             </div>
           )}
 
-          <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+          <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
             <h3 className="font-heading text-sm font-bold text-slate-900">Award a badge</h3>
             {students.length === 0 || activeBadges.length === 0 ? (
               <p className="mt-2 text-xs text-slate-500">{students.length === 0 ? 'Add students first.' : 'Create an active badge first.'}</p>
@@ -521,7 +521,7 @@ export default async function AchievementsPage() {
                       </select>
                     </Field>
                     <Field label="Note (optional)" htmlFor="award-badge-note" className="sm:col-span-2">
-                      <input id="award-badge-note" name="note" maxLength={300} className="admin-input" placeholder="Why is this badge being awarded?" />
+                      <input inputMode="text" id="award-badge-note" name="note" maxLength={300} className="admin-input" placeholder="Why is this badge being awarded?" />
                     </Field>
                   </div>
                 </ActionForm>
@@ -559,11 +559,11 @@ export default async function AchievementsPage() {
       </div>
 
       <Panel title="Rewards & redemptions" description="Set up the rewards shop and confirm family requests. Fulfilling a request deducts the points and reduces stock; declining releases any reserved points.">
-        <details className="mb-5 rounded-2xl border border-slate-200" open={rewards.length === 0}>
+        <details className="mb-5 rounded-xl sm:rounded-2xl border border-slate-200" open={rewards.length === 0}>
           <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 font-heading text-sm font-bold text-slate-900">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-blue text-white"><Plus className="h-3.5 w-3.5" /></span> Add a reward
           </summary>
-          <div className="border-t border-slate-100 p-4">
+          <div className="border-t border-slate-100 p-3 sm:p-4">
             <ActionForm action={saveRewardAction} submitLabel="Add reward" resetOnSuccess>
               <RewardFields />
             </ActionForm>
@@ -581,7 +581,7 @@ export default async function AchievementsPage() {
                 const reward = rewardMap.get(redemption.reward_id);
                 const balance = student ? balanceFor(student.id) : 0;
                 return (
-                  <article key={redemption.id} className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50/50 p-4 lg:flex-row lg:items-center lg:justify-between">
+                  <article key={redemption.id} className="flex flex-col gap-3 rounded-xl sm:rounded-2xl border border-amber-200 bg-amber-50/50 p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
                     <div className="min-w-0">
                       <p className="font-heading text-sm font-bold text-slate-900">{reward?.name ?? 'Reward removed'} <span className="ml-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-brand-blue">{redemption.cost} pts</span></p>
                       <p className="mt-1 text-[11px] leading-5 text-slate-600">
@@ -615,7 +615,7 @@ export default async function AchievementsPage() {
           ) : (
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {rewards.map((reward) => (
-                <article key={reward.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <article key={reward.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
                   <div className="flex items-start justify-between gap-2">
                     <h4 className="font-heading text-sm font-bold text-slate-900">{reward.name}</h4>
                     <Badge tone="gold">{reward.cost} pts</Badge>
@@ -648,7 +648,7 @@ export default async function AchievementsPage() {
           {redemptions.length === 0 ? (
             <p className="text-xs text-slate-500">No reward requests have been made yet.</p>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200">
+            <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200">
               <table className="w-full min-w-[720px] text-left text-xs">
                 <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <tr><th className="px-4 py-3">Reward</th><th className="px-4 py-3">Student</th><th className="px-4 py-3 text-right">Cost</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Requested</th><th className="px-4 py-3">Handled</th></tr>

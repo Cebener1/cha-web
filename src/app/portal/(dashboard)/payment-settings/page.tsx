@@ -20,17 +20,17 @@ export default async function PaymentSettingsPage() {
       />
 
       <div className="mb-6 grid gap-4 lg:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Online payments</p>
           <p className="mt-2 font-heading text-xl font-bold text-slate-900">{settings.resolved.enabled ? 'Enabled' : 'Not enabled'}</p>
           <p className="mt-1 text-xs text-slate-500">Active source: {settings.resolved.source === 'database' ? 'Database settings' : settings.resolved.source === 'env' ? 'Server environment variables' : 'None'}</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Mode</p>
           <p className="mt-2 font-heading text-xl font-bold text-slate-900">{settings.resolved.mode === 'live' ? 'Live' : 'Test'}</p>
           <p className="mt-1 text-xs text-slate-500">Use test mode until the school is ready to collect real payments.</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Server environment</p>
           <p className="mt-2 font-heading text-xl font-bold text-slate-900">{settings.envConfigured ? 'Configured' : 'Not set'}</p>
           <p className="mt-1 text-xs text-slate-500">PAYSTACK_SECRET_KEY and NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY act as a fallback when database settings are disabled.</p>
@@ -58,11 +58,11 @@ export default async function PaymentSettingsPage() {
           </div>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+            <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
               <p className="flex items-center gap-2 font-heading text-sm font-bold text-slate-900"><KeyRound className="h-4 w-4 text-brand-blue" /> Test keys</p>
               <div className="mt-4 space-y-3">
                 <Field label="Test public key" htmlFor="test-public">
-                  <input id="test-public" name="test_public_key" defaultValue={row?.test_public_key ?? ''} className="admin-input font-mono text-xs" placeholder="pk_test_…" autoComplete="off" />
+                  <input inputMode="text" id="test-public" name="test_public_key" defaultValue={row?.test_public_key ?? ''} className="admin-input font-mono text-xs" placeholder="pk_test_…" autoComplete="off" />
                 </Field>
                 <Field label="Test secret key" htmlFor="test-secret" hint={row?.has_test_secret ? `Saved: ${row.test_secret_key}. Leave blank to keep it.` : 'Not saved yet.'}>
                   <input id="test-secret" name="test_secret_key" type="password" className="admin-input font-mono text-xs" placeholder="sk_test_… (leave blank to keep saved key)" autoComplete="new-password" />
@@ -75,11 +75,11 @@ export default async function PaymentSettingsPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+            <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
               <p className="flex items-center gap-2 font-heading text-sm font-bold text-slate-900"><CreditCard className="h-4 w-4 text-brand-orange" /> Live keys</p>
               <div className="mt-4 space-y-3">
                 <Field label="Live public key" htmlFor="live-public">
-                  <input id="live-public" name="live_public_key" defaultValue={row?.live_public_key ?? ''} className="admin-input font-mono text-xs" placeholder="pk_live_…" autoComplete="off" />
+                  <input inputMode="text" id="live-public" name="live_public_key" defaultValue={row?.live_public_key ?? ''} className="admin-input font-mono text-xs" placeholder="pk_live_…" autoComplete="off" />
                 </Field>
                 <Field label="Live secret key" htmlFor="live-secret" hint={row?.has_live_secret ? `Saved: ${row.live_secret_key}. Leave blank to keep it.` : 'Not saved yet.'}>
                   <input id="live-secret" name="live_secret_key" type="password" className="admin-input font-mono text-xs" placeholder="sk_live_… (leave blank to keep saved key)" autoComplete="new-password" />

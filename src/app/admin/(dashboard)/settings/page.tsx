@@ -26,28 +26,28 @@ export default async function AdminSettingsPage() {
           <p className="mb-4 mt-0.5 text-sm text-slate-500">Provisional details from the public listing — please confirm with school management.</p>
           <div className="grid gap-4 md:grid-cols-2">
             <Field label="School Name *" htmlFor="school_name">
-              <input id="school_name" name="school_name" required defaultValue={settings.school_name} className="admin-input" />
+              <input inputMode="text" id="school_name" name="school_name" required defaultValue={settings.school_name} className="admin-input" />
             </Field>
             <Field label="Tagline" htmlFor="tagline">
-              <input id="tagline" name="tagline" defaultValue={settings.tagline ?? ''} className="admin-input" />
+              <input inputMode="text" id="tagline" name="tagline" defaultValue={settings.tagline ?? ''} className="admin-input" />
             </Field>
             <Field label="Full Address" htmlFor="address" className="md:col-span-2">
-              <input id="address" name="address" defaultValue={settings.address ?? ''} className="admin-input" />
+              <input inputMode="text" id="address" name="address" defaultValue={settings.address ?? ''} className="admin-input" />
             </Field>
             <Field label="Primary Phone" htmlFor="phone_primary">
-              <input id="phone_primary" name="phone_primary" defaultValue={settings.phone_primary ?? ''} className="admin-input" placeholder="e.g. 0806 091 5447" />
+              <input inputMode="tel" id="phone_primary" name="phone_primary" defaultValue={settings.phone_primary ?? ''} className="admin-input" placeholder="e.g. 0806 091 5447" />
             </Field>
             <Field label="Secondary Phone" htmlFor="phone_secondary">
-              <input id="phone_secondary" name="phone_secondary" defaultValue={settings.phone_secondary ?? ''} className="admin-input" />
+              <input inputMode="tel" id="phone_secondary" name="phone_secondary" defaultValue={settings.phone_secondary ?? ''} className="admin-input" />
             </Field>
             <Field label="Email Address" htmlFor="email" hint="Add a confirmed school email when available.">
-              <input id="email" name="email" type="email" defaultValue={settings.email ?? ''} className="admin-input" placeholder="info@example.com" />
+              <input inputMode="email" id="email" name="email" type="email" defaultValue={settings.email ?? ''} className="admin-input" placeholder="info@example.com" />
             </Field>
             <Field label="WhatsApp Number" htmlFor="whatsapp" hint="International format without + or spaces, e.g. 2348060915447.">
               <input id="whatsapp" name="whatsapp" defaultValue={settings.whatsapp ?? ''} className="admin-input" inputMode="numeric" />
             </Field>
             <Field label="Footer Note" htmlFor="footer_text" className="md:col-span-2">
-              <input id="footer_text" name="footer_text" defaultValue={settings.footer_text ?? ''} className="admin-input" />
+              <input inputMode="text" id="footer_text" name="footer_text" defaultValue={settings.footer_text ?? ''} className="admin-input" />
             </Field>
           </div>
         </section>
@@ -79,16 +79,16 @@ export default async function AdminSettingsPage() {
           <h2 className="font-heading text-lg font-bold text-slate-900">Social Media &amp; Map</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <Field label="Facebook URL" htmlFor="facebook_url">
-              <input id="facebook_url" name="facebook_url" type="url" defaultValue={settings.facebook_url ?? ''} className="admin-input" placeholder="https://facebook.com/..." />
+              <input inputMode="url" id="facebook_url" name="facebook_url" type="url" defaultValue={settings.facebook_url ?? ''} className="admin-input" placeholder="https://facebook.com/..." />
             </Field>
             <Field label="Instagram URL" htmlFor="instagram_url">
-              <input id="instagram_url" name="instagram_url" type="url" defaultValue={settings.instagram_url ?? ''} className="admin-input" />
+              <input inputMode="url" id="instagram_url" name="instagram_url" type="url" defaultValue={settings.instagram_url ?? ''} className="admin-input" />
             </Field>
             <Field label="X / Twitter URL" htmlFor="twitter_url">
-              <input id="twitter_url" name="twitter_url" type="url" defaultValue={settings.twitter_url ?? ''} className="admin-input" />
+              <input inputMode="url" id="twitter_url" name="twitter_url" type="url" defaultValue={settings.twitter_url ?? ''} className="admin-input" />
             </Field>
             <Field label="YouTube URL" htmlFor="youtube_url">
-              <input id="youtube_url" name="youtube_url" type="url" defaultValue={settings.youtube_url ?? ''} className="admin-input" />
+              <input inputMode="url" id="youtube_url" name="youtube_url" type="url" defaultValue={settings.youtube_url ?? ''} className="admin-input" />
             </Field>
             <Field
               label="Google Maps Embed URL"
@@ -96,7 +96,7 @@ export default async function AdminSettingsPage() {
               className="md:col-span-2"
               hint="Use the embed URL from Google Maps → Share → Embed a map. The current map search link works without an API key."
             >
-              <input id="map_embed_url" name="map_embed_url" type="url" defaultValue={settings.map_embed_url ?? ''} className="admin-input" />
+              <input inputMode="url" id="map_embed_url" name="map_embed_url" type="url" defaultValue={settings.map_embed_url ?? ''} className="admin-input" />
             </Field>
           </div>
         </section>
@@ -105,7 +105,7 @@ export default async function AdminSettingsPage() {
           <h2 className="font-heading text-lg font-bold text-slate-900">SEO &amp; Social Preview</h2>
           <div className="mt-4 grid gap-4">
             <Field label="Default SEO Title" htmlFor="seo_title">
-              <input id="seo_title" name="seo_title" defaultValue={settings.seo_title ?? ''} className="admin-input" />
+              <input inputMode="text" id="seo_title" name="seo_title" defaultValue={settings.seo_title ?? ''} className="admin-input" />
             </Field>
             <Field label="Default Meta Description" htmlFor="seo_description" hint="Aim for 150–160 characters.">
               <textarea id="seo_description" name="seo_description" rows={3} defaultValue={settings.seo_description ?? ''} className="admin-input" />

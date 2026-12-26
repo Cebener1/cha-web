@@ -29,17 +29,17 @@ export default async function TutorPage() {
       />
 
       <div className="mb-6 grid gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
           <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-slate-500"><Clock className="h-3.5 w-3.5 text-brand-blue" /> Daily question limit</p>
           <p className="mt-1.5 font-heading text-lg font-bold text-slate-900">Up to 12 questions a day</p>
           <p className="mt-1 text-xs leading-6 text-slate-500">Your daily allowance resets each day. If you reach the limit, keep practising with your notes and come back tomorrow.</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
           <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-slate-500"><ShieldCheck className="h-3.5 w-3.5 text-brand-blue" /> Safe by design</p>
           <p className="mt-1.5 font-heading text-lg font-bold text-slate-900">School learning only</p>
           <p className="mt-1 text-xs leading-6 text-slate-500">The coach refuses unsafe topics, social media chat and personal details. It explains methods rather than doing homework for you.</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
           <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-slate-500"><WifiOff className="h-3.5 w-3.5 text-brand-blue" /> Offline fallback</p>
           <p className="mt-1.5 font-heading text-lg font-bold text-slate-900">Guidance even without AI</p>
           <p className="mt-1 text-xs leading-6 text-slate-500">If the AI service is unavailable, the coach switches to prepared study guidance for arithmetic, fractions, photosynthesis, essay writing and study timetables.</p>

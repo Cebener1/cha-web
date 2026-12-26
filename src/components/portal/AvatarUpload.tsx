@@ -66,8 +66,8 @@ export function AvatarUpload({
   return (
     <div>
       <p className="admin-label">Profile photo</p>
-      <div className="flex flex-col gap-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-4 sm:flex-row sm:items-center">
-        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-blue to-brand-blueMid shadow-soft ring-4 ring-white">
+      <div className="flex flex-col gap-4 rounded-xl sm:rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-3 sm:p-4 sm:flex-row sm:items-center">
+        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-br from-brand-blue to-brand-blueMid shadow-soft ring-4 ring-white">
           {shown ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={shown} alt="Profile photo preview" className="h-full w-full object-cover" />

@@ -63,6 +63,7 @@ export function NewsForm({ post }: { post?: NewsPost }) {
               Title *
             </label>
             <input
+              inputMode="text"
               id="news-title"
               name="title"
               required
@@ -78,6 +79,7 @@ export function NewsForm({ post }: { post?: NewsPost }) {
               URL Slug
             </label>
             <input
+              inputMode="text"
               id="news-slug"
               name="slug"
               value={effectiveSlug}
@@ -98,6 +100,7 @@ export function NewsForm({ post }: { post?: NewsPost }) {
               Category
             </label>
             <input
+              inputMode="text"
               id="news-category"
               name="category"
               defaultValue={post?.category ?? ''}
@@ -211,6 +214,7 @@ export function NewsForm({ post }: { post?: NewsPost }) {
               SEO Title
             </label>
             <input
+              inputMode="text"
               id="news-seo-title"
               name="seo_title"
               defaultValue={post?.seo_title ?? ''}

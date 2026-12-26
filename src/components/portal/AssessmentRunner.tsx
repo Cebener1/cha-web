@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, CheckCircle2, Clock, Loader2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Clock, Loader2 } from 'lucide-react';
 import type { ActionState } from '@/lib/types';
 import type { LearningQuestion } from '@/lib/portal/types';
 import { notifyPortalFeedback } from '@/components/portal/PortalFeedback';
@@ -18,6 +18,7 @@ export function AssessmentRunner({
   durationMinutes,
   questions,
   studentId,
+  paged = false,
 }: {
   action: SubmitAction;
   assessmentId: string;
@@ -26,17 +27,34 @@ export function AssessmentRunner({
   durationMinutes: number;
   questions: LearningQuestion[];
   studentId: string;
+  /** Show one question per page with Previous/Next controls (used for CBT tests). */
+  paged?: boolean;
 }) {
   const router = useRouter();
   const [state, formAction, pending] = useActionState(action, { ok: false, message: '' });
   const totalSeconds = Math.max(1, durationMinutes) * 60;
   const [secondsLeft, setSecondsLeft] = useState(totalSeconds);
   const [answered, setAnswered] = useState<Record<string, boolean>>({});
+  const [currentIndex, setCurrentIndex] = useState(0);
   const submittedRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
   const lastFeedback = useRef<ActionState | null>(null);
 
+  const total = questions.length;
+  const oneAtATime = paged && total > 1;
+  const safeIndex = Math.min(Math.max(currentIndex, 0), Math.max(total - 1, 0));
+  const isLastQuestion = safeIndex >= total - 1;
+
   const answeredCount = useMemo(() => Object.values(answered).filter(Boolean).length, [answered]);
+
+  function goTo(index: number) {
+    if (total === 0) return;
+    setCurrentIndex(Math.min(Math.max(index, 0), total - 1));
+    window.requestAnimationFrame(() => {
+      topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
 
   useEffect(() => {
     if (state.ok) router.refresh();
@@ -99,7 +117,7 @@ export function AssessmentRunner({
 
   if (state.ok) {
     return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-800">
+      <div className="rounded-xl sm:rounded-2xl border border-emerald-200 bg-emerald-50 p-3 sm:p-5 text-sm text-emerald-800">
         <CheckCircle2 className="mb-2 h-5 w-5" />
         {state.message}
       </div>
@@ -114,17 +132,19 @@ export function AssessmentRunner({
         return formAction(fd);
       }}
       onChange={(event) => syncAnswered(event.currentTarget)}
-      className="space-y-5"
+      className="space-y-4 sm:space-y-5"
     >
+      <div ref={topRef} aria-hidden="true" className="scroll-mt-24" />
       <input type="hidden" name="assessment_id" value={assessmentId} />
       <input type="hidden" name="student_id" value={studentId} />
       <input type="hidden" name="time_spent_seconds" value={elapsed} />
 
-      <div className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur-md">
+      <div className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl sm:rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur-md">
         <div className="min-w-0">
           <p className="truncate font-heading text-base font-bold text-slate-900">{title}</p>
           {instructions ? <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-slate-500">{instructions}</p> : null}
           <p className="mt-1 text-[11px] font-semibold text-slate-500">
+            {oneAtATime ? `Question ${safeIndex + 1} of ${total} · ` : ''}
             {answeredCount} of {questions.length} answered
           </p>
         </div>
@@ -141,20 +161,35 @@ export function AssessmentRunner({
       </div>
 
       {questions.length > 1 ? (
-        <nav aria-label="Question navigator" className="flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white p-3">
-          {questions.map((q, index) => (
-            <a
-              key={q.id}
-              href={`#question-${index + 1}`}
-              aria-label={`Go to question ${index + 1}`}
-              className={cn(
-                'flex h-8 w-8 items-center justify-center rounded-lg text-[11px] font-bold transition-all duration-200 hover:-translate-y-0.5',
-                answered[q.id] ? 'bg-brand-blue text-white shadow-sm' : 'bg-slate-100 text-slate-500 hover:bg-brand-blueSoft hover:text-brand-blue',
-              )}
-            >
-              {index + 1}
-            </a>
-          ))}
+        <nav aria-label="Question navigator" className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-2.5 sm:rounded-2xl sm:p-3">
+          {questions.map((q, index) => {
+            const chipClass = cn(
+              'flex h-8 w-8 items-center justify-center rounded-lg text-[11px] font-bold transition-all duration-200 hover:-translate-y-0.5',
+              answered[q.id] ? 'bg-brand-blue text-white shadow-sm' : 'bg-slate-100 text-slate-500 hover:bg-brand-blueSoft hover:text-brand-blue',
+              oneAtATime && index === safeIndex && 'ring-2 ring-brand-gold ring-offset-1',
+            );
+            return oneAtATime ? (
+              <button
+                key={q.id}
+                type="button"
+                onClick={() => goTo(index)}
+                aria-label={`Go to question ${index + 1}`}
+                aria-current={index === safeIndex ? 'step' : undefined}
+                className={chipClass}
+              >
+                {index + 1}
+              </button>
+            ) : (
+              <a
+                key={q.id}
+                href={`#question-${index + 1}`}
+                aria-label={`Go to question ${index + 1}`}
+                className={chipClass}
+              >
+                {index + 1}
+              </a>
+            );
+          })}
         </nav>
       ) : null}
 
@@ -165,7 +200,12 @@ export function AssessmentRunner({
       ) : null}
 
       {questions.map((q, index) => (
-        <fieldset key={q.id} id={`question-${index + 1}`} className="scroll-mt-36 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-300 focus-within:border-brand-blue/40 focus-within:shadow-soft sm:p-5">
+        <fieldset
+          key={q.id}
+          id={`question-${index + 1}`}
+          hidden={oneAtATime && index !== safeIndex}
+          className="scroll-mt-36 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all duration-300 focus-within:border-brand-blue/40 focus-within:shadow-soft sm:rounded-2xl sm:p-5"
+        >
           <legend className="sr-only">Question {index + 1}</legend>
           <div className="flex items-start justify-between gap-3">
             <p className="text-sm font-semibold leading-6 text-slate-900">
@@ -196,31 +236,70 @@ export function AssessmentRunner({
                 ))}
               </div>
             ) : q.type === 'essay' ? (
-              <textarea name={`q_${q.id}`} rows={5} className="admin-input" placeholder="Write your answer here…" />
+              <textarea name={`q_${q.id}`} rows={5} inputMode="text" className="admin-input" placeholder="Write your answer here…" />
             ) : (
               <input
                 name={`q_${q.id}`}
+                inputMode={q.type === 'calculation' ? 'decimal' : 'text'}
                 className="admin-input"
                 placeholder={q.type === 'calculation' ? 'Type your answer (numbers only)' : 'Type your answer'}
                 autoComplete="off"
+                autoCapitalize={q.type === 'calculation' ? 'off' : 'sentences'}
               />
             )}
           </div>
         </fieldset>
       ))}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+      {oneAtATime ? (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-2 sm:rounded-2xl sm:p-3">
+          <button
+            type="button"
+            onClick={() => goTo(safeIndex - 1)}
+            disabled={safeIndex === 0 || pending}
+            className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-brand-blue hover:text-brand-blue active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:px-4 sm:text-sm"
+          >
+            <ChevronLeft className="h-4 w-4" /> Previous
+          </button>
+          <span className="hidden text-xs font-semibold text-slate-500 sm:inline" aria-live="polite">
+            Question {safeIndex + 1} of {total}
+          </span>
+          {isLastQuestion ? (
+            <button
+              type="submit"
+              disabled={pending}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-blue px-4 py-2.5 text-xs font-semibold text-white transition-all duration-300 hover:bg-brand-blueDark hover:shadow-soft active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:px-5 sm:text-sm"
+            >
+              {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              {pending ? 'Submitting…' : 'Submit answers'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => goTo(safeIndex + 1)}
+              disabled={pending}
+              className="inline-flex items-center justify-center gap-1 rounded-xl bg-brand-blue px-4 py-2.5 text-xs font-semibold text-white transition-all duration-300 hover:bg-brand-blueDark hover:shadow-soft active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:px-5 sm:text-sm"
+            >
+              Next <ChevronRight className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 sm:rounded-2xl sm:px-4 sm:py-3">
         <p className="text-[11px] leading-5 text-slate-500">
           {lowTime ? 'Less than a minute left — your answers submit automatically when the timer ends.' : 'The timer keeps running if you leave this page. Answers submit automatically at 00:00.'}
         </p>
-        <button
-          type="submit"
-          disabled={pending}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-blue px-5 py-3 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-blueDark hover:shadow-soft active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          {pending ? 'Submitting…' : 'Submit answers'}
-        </button>
+        {!oneAtATime ? (
+          <button
+            type="submit"
+            disabled={pending}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-blue px-5 py-3 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-blueDark hover:shadow-soft active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+            {pending ? 'Submitting…' : 'Submit answers'}
+          </button>
+        ) : null}
       </div>
     </form>
   );

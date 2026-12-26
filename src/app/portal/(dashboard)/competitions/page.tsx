@@ -38,7 +38,7 @@ function CompetitionFields({
       <datalist id="comp-terms-list">{termOptions.map((t) => <option key={t} value={t} />)}</datalist>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Field label="Title *" htmlFor={`comp-title-${key}`} className="md:col-span-2">
-          <input id={`comp-title-${key}`} name="title" defaultValue={item?.title ?? ''} required maxLength={180} className="admin-input" placeholder="e.g. Inter-house Mathematics Challenge" />
+          <input inputMode="text" id={`comp-title-${key}`} name="title" defaultValue={item?.title ?? ''} required maxLength={180} className="admin-input" placeholder="e.g. Inter-house Mathematics Challenge" />
         </Field>
         <Field label="Status *" htmlFor={`comp-status-${key}`}>
           <select id={`comp-status-${key}`} name="status" defaultValue={item?.status ?? 'announced'} className="admin-input">
@@ -46,19 +46,19 @@ function CompetitionFields({
           </select>
         </Field>
         <Field label="Term" htmlFor={`comp-term-${key}`}>
-          <input id={`comp-term-${key}`} name="term" list="comp-terms-list" defaultValue={item?.term ?? ''} maxLength={40} className="admin-input" placeholder="e.g. First Term" />
+          <input inputMode="text" id={`comp-term-${key}`} name="term" list="comp-terms-list" defaultValue={item?.term ?? ''} maxLength={40} className="admin-input" placeholder="e.g. First Term" />
         </Field>
         <Field label="Opens on" htmlFor={`comp-opens-${key}`}>
           <input id={`comp-opens-${key}`} name="opens_at" type="date" defaultValue={item?.opens_at ?? ''} className="admin-input" />
         </Field>
         <Field label="Prize / recognition" htmlFor={`comp-prize-${key}`}>
-          <input id={`comp-prize-${key}`} name="prize" defaultValue={item?.prize ?? ''} maxLength={200} className="admin-input" placeholder="e.g. Trophy, books, house points" />
+          <input inputMode="text" id={`comp-prize-${key}`} name="prize" defaultValue={item?.prize ?? ''} maxLength={200} className="admin-input" placeholder="e.g. Trophy, books, house points" />
         </Field>
         <Field label="Subjects (comma separated)" htmlFor={`comp-subjects-${key}`}>
-          <input id={`comp-subjects-${key}`} name="subjects" list="comp-subjects-list" defaultValue={(item?.subjects ?? []).join(', ')} maxLength={300} className="admin-input" placeholder="Mathematics, Science" />
+          <input inputMode="text" id={`comp-subjects-${key}`} name="subjects" list="comp-subjects-list" defaultValue={(item?.subjects ?? []).join(', ')} maxLength={300} className="admin-input" placeholder="Mathematics, Science" />
         </Field>
         <Field label="Classes (comma separated)" htmlFor={`comp-classes-${key}`} hint="Leave blank for the whole school.">
-          <input id={`comp-classes-${key}`} name="classes" list="comp-classes-list" defaultValue={(item?.classes ?? []).join(', ')} maxLength={300} className="admin-input" placeholder="All classes" />
+          <input inputMode="text" id={`comp-classes-${key}`} name="classes" list="comp-classes-list" defaultValue={(item?.classes ?? []).join(', ')} maxLength={300} className="admin-input" placeholder="All classes" />
         </Field>
         <Field label="Description" htmlFor={`comp-desc-${key}`} className="md:col-span-2 lg:col-span-4">
           <textarea id={`comp-desc-${key}`} name="description" defaultValue={item?.description ?? ''} rows={3} maxLength={4000} className="admin-input" placeholder="What is the competition about, who can enter and what happens?" />
@@ -79,7 +79,7 @@ function ScoresList({ scores, showDelete }: { scores: CompetitionScore[]; showDe
   const sorted = [...scores].sort((a, b) => Number(b.score) - Number(a.score));
   const top = Number(sorted[0].score);
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200">
+    <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200">
       <table className="w-full min-w-[460px] text-left text-xs">
         <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
           <tr>
@@ -149,18 +149,18 @@ export default async function CompetitionsPage() {
         }
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
         <StatCard label="Competitions" value={competitions.length} hint={`${live.length} upcoming or in progress`} icon={<Medal className="h-4 w-4" />} />
         <StatCard label="Completed" value={completed.length} hint="Finished competitions" tone={completed.length > 0 ? 'green' : 'slate'} icon={<Trophy className="h-4 w-4" />} />
         <StatCard label="Scores recorded" value={scores.length} hint="Across all competitions" tone="gold" icon={<Award className="h-4 w-4" />} />
       </div>
 
       {canEdit ? (
-        <details className="mb-6 rounded-2xl border border-slate-200 bg-white shadow-sm" open={competitions.length === 0}>
+        <details className="mb-6 rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm" open={competitions.length === 0}>
           <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 font-heading text-sm font-bold text-slate-900">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-blue text-white"><Plus className="h-4 w-4" /></span> Create a competition
           </summary>
-          <div className="border-t border-slate-100 p-5">
+          <div className="border-t border-slate-100 p-3 sm:p-5">
             <ActionForm action={saveCompetitionAction} submitLabel="Save competition" resetOnSuccess>
               <CompetitionFields classes={classes} subjects={subjects} termOptions={termOptions} />
             </ActionForm>
@@ -181,7 +181,7 @@ export default async function CompetitionsPage() {
           {competitions.map((competition) => {
             const ownScores = scores.filter((s) => s.competition_id === competition.id);
             return (
-              <article key={competition.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <article key={competition.id} className="rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -202,25 +202,25 @@ export default async function CompetitionsPage() {
 
                 <div className="mt-4 grid gap-4 lg:grid-cols-2">
                   {competition.description ? (
-                    <div className="rounded-2xl bg-slate-50 p-4">
+                    <div className="rounded-xl sm:rounded-2xl bg-slate-50 p-3 sm:p-4">
                       <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500"><ScrollText className="h-3.5 w-3.5" /> About this competition</p>
                       <p className="whitespace-pre-wrap text-xs leading-6 text-slate-700">{competition.description}</p>
                     </div>
                   ) : null}
                   {competition.prize ? (
-                    <div className="rounded-2xl bg-brand-goldSoft/50 p-4">
+                    <div className="rounded-xl sm:rounded-2xl bg-brand-goldSoft/50 p-3 sm:p-4">
                       <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500"><Trophy className="h-3.5 w-3.5" /> Prize &amp; recognition</p>
                       <p className="whitespace-pre-wrap text-xs leading-6 text-slate-700">{competition.prize}</p>
                     </div>
                   ) : null}
                   {competition.rules ? (
-                    <div className="rounded-2xl border border-slate-200 p-4">
+                    <div className="rounded-xl sm:rounded-2xl border border-slate-200 p-3 sm:p-4">
                       <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">Rules</p>
                       <p className="whitespace-pre-wrap text-xs leading-6 text-slate-700">{competition.rules}</p>
                     </div>
                   ) : null}
                   {competition.prep_materials ? (
-                    <div className="rounded-2xl border border-slate-200 p-4">
+                    <div className="rounded-xl sm:rounded-2xl border border-slate-200 p-3 sm:p-4">
                       <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">How to prepare</p>
                       <p className="whitespace-pre-wrap text-xs leading-6 text-slate-700">{competition.prep_materials}</p>
                     </div>
@@ -234,7 +234,7 @@ export default async function CompetitionsPage() {
 
                 {canEdit ? (
                   <>
-                    <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+                    <div className="mt-4 rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
                       <h3 className="mb-1 font-heading text-sm font-bold text-slate-900">Record a class score</h3>
                       <p className="mb-3 text-[11px] leading-5 text-slate-500">Add a score each time a class completes a round or the final. Scores are shown highest first.</p>
                       {classOptions.length === 0 ? (
@@ -244,10 +244,10 @@ export default async function CompetitionsPage() {
                           <input type="hidden" name="competition_id" value={competition.id} />
                           <div className="grid gap-3 sm:grid-cols-2">
                             <Field label="Class *" htmlFor={`score-class-${competition.id}`}>
-                              <input id={`score-class-${competition.id}`} name="class_name" list="comp-classes-list" required maxLength={80} className="admin-input" placeholder="e.g. JSS 2" />
+                              <input inputMode="text" id={`score-class-${competition.id}`} name="class_name" list="comp-classes-list" required maxLength={80} className="admin-input" placeholder="e.g. JSS 2" />
                             </Field>
                             <Field label="Score *" htmlFor={`score-value-${competition.id}`}>
-                              <input id={`score-value-${competition.id}`} name="score" type="number" min={0} max={10000} step="0.01" required className="admin-input" placeholder="0" />
+                              <input inputMode="decimal" id={`score-value-${competition.id}`} name="score" type="number" min={0} max={10000} step="0.01" required className="admin-input" placeholder="0" />
                             </Field>
                           </div>
                         </ActionForm>

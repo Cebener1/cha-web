@@ -13,10 +13,10 @@ export function PortalPageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-4 flex flex-col gap-2.5 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="font-heading text-[22px] font-bold leading-tight text-slate-900 sm:text-[28px]">{title}</h1>
-        {description ? <p className="mt-1 max-w-3xl text-[13px] leading-6 text-slate-500 sm:text-sm">{description}</p> : null}
+        <h1 className="font-heading text-xl font-bold leading-tight text-slate-900 sm:text-[28px]">{title}</h1>
+        {description ? <p className="mt-0.5 max-w-3xl text-xs leading-5 text-slate-500 sm:mt-1 sm:text-sm sm:leading-6">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -51,11 +51,11 @@ export function Panel({
       <details
         open={defaultOpen}
         className={cn(
-          'group/panel rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 open:shadow-[0_18px_44px_-26px_rgba(10,30,92,0.28)]',
+          'group/panel rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-300 open:shadow-[0_18px_44px_-26px_rgba(10,30,92,0.28)] sm:rounded-2xl',
           className,
         )}
       >
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 sm:px-5 [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3.5 [&::-webkit-details-marker]:hidden">
           <span className="flex min-w-0 items-center gap-3">
             {icon ? (
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-blueSoft text-brand-blue">
@@ -64,17 +64,17 @@ export function Panel({
             ) : null}
             <span className="min-w-0">
               <span className="flex flex-wrap items-center gap-2">
-                <span className="font-heading text-sm font-bold text-slate-900 sm:text-base">{title}</span>
+                <span className="font-heading text-[13px] font-bold text-slate-900 sm:text-base">{title}</span>
                 {summaryBadge}
               </span>
-              {description ? <span className="mt-0.5 block text-xs leading-5 text-slate-500">{description}</span> : null}
+              {description ? <span className="mt-0.5 block text-[11px] leading-4 text-slate-500 sm:text-xs sm:leading-5">{description}</span> : null}
             </span>
           </span>
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition group-open/panel:rotate-180 group-open/panel:bg-brand-blueSoft group-open/panel:text-brand-blue">
             <ChevronDown className="h-4 w-4" />
           </span>
         </summary>
-        <div className={cn('border-t border-slate-100', bodyClassName ?? 'p-4 sm:p-5')}>
+        <div className={cn('border-t border-slate-100', bodyClassName ?? 'p-3 sm:p-5')}>
           {actions ? <div className="mb-3 flex flex-wrap items-center gap-2">{actions}</div> : null}
           {children}
         </div>
@@ -83,24 +83,24 @@ export function Panel({
   }
 
   return (
-    <section className={cn('rounded-2xl border border-slate-200 bg-white shadow-sm', className)}>
+    <section className={cn('rounded-xl border border-slate-200 bg-white shadow-sm sm:rounded-2xl', className)}>
       {title || actions ? (
-        <div className="flex flex-col gap-3 border-b border-slate-100 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
-          <div className="flex min-w-0 items-start gap-3">
+        <div className="flex flex-col gap-2 border-b border-slate-100 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-start gap-2.5 sm:gap-3">
             {icon ? (
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-blueSoft text-brand-blue">
                 {icon}
               </span>
             ) : null}
             <div className="min-w-0">
-              {title ? <h2 className="font-heading text-sm font-bold text-slate-900 sm:text-base">{title}</h2> : null}
-              {description ? <p className="mt-0.5 text-xs leading-5 text-slate-500">{description}</p> : null}
+              {title ? <h2 className="font-heading text-[13px] font-bold text-slate-900 sm:text-base">{title}</h2> : null}
+              {description ? <p className="mt-0.5 text-[11px] leading-4 text-slate-500 sm:text-xs sm:leading-5">{description}</p> : null}
             </div>
           </div>
           {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
         </div>
       ) : null}
-      <div className={bodyClassName ?? 'p-4 sm:p-5'}>{children}</div>
+      <div className={bodyClassName ?? 'p-3 sm:p-5'}>{children}</div>
     </section>
   );
 }
@@ -129,8 +129,8 @@ export function Collapsible({
     gold: 'border-brand-gold/30 bg-brand-goldSoft/50',
   };
   return (
-    <details open={defaultOpen} className={cn('group/collapse rounded-2xl border transition-all duration-300', tones[tone], className)}>
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-3 sm:px-4 [&::-webkit-details-marker]:hidden">
+    <details open={defaultOpen} className={cn('group/collapse rounded-xl border transition-all duration-300 sm:rounded-2xl', tones[tone], className)}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 sm:px-4 sm:py-3 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-heading text-xs font-bold text-slate-800 sm:text-sm">{title}</span>
@@ -144,7 +144,7 @@ export function Collapsible({
           <ChevronDown className="h-3.5 w-3.5" />
         </span>
       </summary>
-      <div className="border-t border-slate-200/70 p-3.5 sm:p-4">{children}</div>
+      <div className="border-t border-slate-200/70 p-3 sm:p-4">{children}</div>
     </details>
   );
 }
@@ -174,19 +174,19 @@ export function StatCard({
     slate: 'bg-slate-100 text-slate-600',
   };
   const body = (
-    <div className="flex items-start justify-between gap-2.5">
+    <div className="flex items-start justify-between gap-1.5 sm:gap-2.5">
       <div className="min-w-0">
-        <p className="truncate text-[10px] font-bold uppercase tracking-wide text-slate-500 sm:text-[11px]">{label}</p>
-        <p className="mt-0.5 truncate font-heading text-lg font-extrabold leading-tight text-slate-900 sm:text-2xl">{value}</p>
-        {hint ? <p className="mt-0.5 truncate text-[10px] text-slate-500 sm:text-[11px]">{hint}</p> : null}
+        <p className="truncate text-[9px] font-bold uppercase tracking-wide text-slate-500 sm:text-[11px]">{label}</p>
+        <p className="mt-0.5 truncate font-heading text-base font-extrabold leading-tight text-slate-900 sm:text-2xl">{value}</p>
+        {hint ? <p className="mt-0.5 hidden truncate text-[11px] text-slate-500 sm:block">{hint}</p> : null}
       </div>
       {icon ? (
-        <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-xl sm:h-9 sm:w-9', tones[tone])}>{icon}</span>
+        <span className={cn('hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:flex [&_svg]:h-4 [&_svg]:w-4', tones[tone])}>{icon}</span>
       ) : null}
     </div>
   );
   const classes = cn(
-    'rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4',
+    'rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm sm:rounded-2xl sm:p-4',
     href && 'group block transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-blue/35 hover:shadow-soft active:scale-[0.99]',
     className,
   );
@@ -227,16 +227,16 @@ export function LinkTile({
     <Link
       href={href}
       className={cn(
-        'group flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-blue/35 hover:shadow-soft active:scale-[0.98] sm:p-3.5',
+        'group flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-2.5 text-left shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-blue/35 hover:shadow-soft active:scale-[0.98] sm:gap-3 sm:rounded-2xl sm:p-3.5',
         className,
       )}
     >
-      <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-300 group-hover:scale-105', tones[tone])}>
+      <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-all duration-300 group-hover:scale-105 sm:h-9 sm:w-9', tones[tone])}>
         {icon ?? <ArrowUpRight className="h-4 w-4" />}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-semibold text-slate-800 group-hover:text-brand-blue">{label}</span>
-        {hint ? <span className="mt-0.5 block truncate text-[10px] text-slate-500 sm:text-[11px]">{hint}</span> : null}
+        <span className="block truncate text-xs font-semibold text-slate-800 group-hover:text-brand-blue sm:text-[13px]">{label}</span>
+        {hint ? <span className="mt-0.5 hidden truncate text-[11px] text-slate-500 sm:block">{hint}</span> : null}
       </span>
       <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-300 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-blue" />
     </Link>
@@ -255,12 +255,12 @@ export function EmptyState({
   children?: ReactNode;
 }) {
   return (
-    <div className="py-8 text-center sm:py-10">
+    <div className="py-6 text-center sm:py-10">
       {icon ? (
-        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">{icon}</div>
+        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">{icon}</div>
       ) : null}
-      <h3 className="mt-3 font-heading text-base font-bold text-slate-800">{title}</h3>
-      {description ? <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-500">{description}</p> : null}
+      <h3 className="mt-2.5 font-heading text-sm font-bold text-slate-800 sm:text-base">{title}</h3>
+      {description ? <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-slate-500 sm:text-sm sm:leading-6">{description}</p> : null}
       {children ? <div className="mt-4 flex flex-wrap justify-center gap-2">{children}</div> : null}
     </div>
   );
@@ -324,7 +324,7 @@ export function Notice({
     red: 'border-red-200 bg-red-50 text-red-700',
     amber: 'border-amber-200 bg-amber-50 text-amber-800',
   };
-  return <div className={cn('rounded-xl border px-4 py-3 text-xs leading-6', tones[tone])}>{children}</div>;
+  return <div className={cn('rounded-xl border px-3 py-2.5 text-[11px] leading-5 sm:px-4 sm:py-3 sm:text-xs sm:leading-6', tones[tone])}>{children}</div>;
 }
 
 export function PageTabs({

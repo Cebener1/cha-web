@@ -175,6 +175,7 @@ export function HeroSlidesEditor({ defaultItems }: { defaultItems: BlockItem[] }
                     Headline (typed first)
                   </label>
                   <input
+                    inputMode="text"
                     id={`hero-title-${slide.key}`}
                     type="text"
                     value={slide.title}
@@ -202,6 +203,7 @@ export function HeroSlidesEditor({ defaultItems }: { defaultItems: BlockItem[] }
                       Typing speed (ms per letter)
                     </label>
                     <input
+                      inputMode="numeric"
                       id={`hero-type-${slide.key}`}
                       type="number"
                       min={MIN_TYPE_MS}
@@ -229,6 +231,7 @@ export function HeroSlidesEditor({ defaultItems }: { defaultItems: BlockItem[] }
                       Hold after typing (seconds)
                     </label>
                     <input
+                      inputMode="numeric"
                       id={`hero-hold-${slide.key}`}
                       type="number"
                       min={MIN_HOLD_MS / 1000}
