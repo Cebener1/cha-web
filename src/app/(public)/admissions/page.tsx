@@ -71,7 +71,7 @@ export default async function AdmissionsPage() {
                 {settings.phone_primary ? (
                   <a
                     href={telHref(settings.phone_primary)}
-                    className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm font-semibold transition hover:bg-white/20"
+                    className="group flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm font-semibold transition-all duration-300 hover:translate-x-1 hover:bg-white/20"
                   >
                     <Phone className="h-4 w-4 text-brand-gold" /> {settings.phone_primary}
                   </a>
@@ -79,7 +79,7 @@ export default async function AdmissionsPage() {
                 {settings.phone_secondary ? (
                   <a
                     href={telHref(settings.phone_secondary)}
-                    className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm font-semibold transition hover:bg-white/20"
+                    className="group flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm font-semibold transition-all duration-300 hover:translate-x-1 hover:bg-white/20"
                   >
                     <Phone className="h-4 w-4 text-brand-gold" /> {settings.phone_secondary}
                   </a>
@@ -89,7 +89,7 @@ export default async function AdmissionsPage() {
                     href={wa}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 rounded-2xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-600"
+                    className="group flex items-center gap-3 rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-[0_10px_22px_-12px_rgba(5,150,105,0.9)] transition-all duration-300 hover:translate-x-1 hover:bg-emerald-500"
                   >
                     <MessageCircle className="h-4 w-4" /> WhatsApp Enquiry
                   </a>
@@ -97,8 +97,8 @@ export default async function AdmissionsPage() {
               </div>
             </div>
 
-            <div className="card">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-goldSoft text-brand-blue">
+            <div className="card group">
+              <span className="tile-hover flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-goldSoft text-brand-blue ring-1 ring-inset ring-brand-gold/45">
                 <MapPin className="h-5 w-5" />
               </span>
               <h3 className="mt-4 text-lg font-bold">Visit the school</h3>
@@ -107,15 +107,15 @@ export default async function AdmissionsPage() {
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address || settings.school_name)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue hover:gap-2.5"
+                className="group mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue transition-all duration-300 hover:gap-2.5"
               >
                 Get directions <ArrowRight className="h-4 w-4" />
               </a>
             </div>
 
             {contact?.body ? (
-              <div className="card bg-brand-goldSoft/60">
-                <Sparkles className="h-6 w-6 text-brand-orange" />
+              <div className="card group border-brand-gold/35 bg-brand-goldSoft/60">
+                <Sparkles className="h-6 w-6 text-brand-orange transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110" />
                 <h3 className="mt-3 text-lg font-bold">{contact.title || 'Need help with your enquiry?'}</h3>
                 <p className="mt-2 text-sm leading-7 text-brand-muted">{contact.body}</p>
               </div>
@@ -136,11 +136,11 @@ export default async function AdmissionsPage() {
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {process.items.map((step, idx) => (
                 <Reveal key={step.title || idx} delay={idx * 0.07}>
-                  <div className="relative h-full rounded-3xl border border-brand-line bg-white p-6 pt-8 shadow-soft">
-                    <span className="absolute right-5 top-3 font-heading text-5xl font-extrabold text-brand-blueSoft">
+                  <div className="site-card group h-full p-6 pt-8">
+                    <span className="pointer-events-none absolute right-5 top-3 font-heading text-5xl font-extrabold text-brand-blue/15 transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-110">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
-                    <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-blue to-brand-blueMid text-white">
+                    <span className="tile-hover relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-blue to-brand-blueMid text-white">
                       <ClipboardList className="h-5 w-5" />
                     </span>
                     <h3 className="relative mt-4 text-lg font-bold">{step.title}</h3>
@@ -165,8 +165,8 @@ export default async function AdmissionsPage() {
             <div className="grid gap-6 md:grid-cols-2">
               {requirements.items.map((item, idx) => (
                 <Reveal key={item.title || idx} delay={idx * 0.07}>
-                  <div className="card flex h-full gap-4">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-goldSoft text-brand-blue">
+                  <div className="card group flex h-full gap-4">
+                    <span className="tile-hover flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-goldSoft text-brand-blue ring-1 ring-inset ring-brand-gold/45">
                       <CheckCircle2 className="h-5 w-5" />
                     </span>
                     <div>
@@ -193,13 +193,13 @@ export default async function AdmissionsPage() {
             <div className="mx-auto max-w-3xl space-y-3">
               {faqs.items.map((faq, idx) => (
                 <Reveal key={faq.title || idx} delay={idx * 0.04}>
-                  <details className="group rounded-2xl border border-brand-line bg-white px-6 py-4 shadow-soft">
+                  <details className="faq-item group rounded-2xl border border-brand-blue/15 bg-white px-6 py-4 shadow-soft">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left font-heading text-base font-semibold text-brand-ink">
                       <span className="flex items-start gap-3">
                         <HelpCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-blue" />
                         {faq.title}
                       </span>
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-blueSoft text-brand-blue transition group-open:rotate-45">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-blueSoft text-brand-blue ring-1 ring-inset ring-brand-blue/15 transition duration-300 group-hover:scale-110 group-open:rotate-45 group-open:bg-brand-blue group-open:text-white">
                         +
                       </span>
                     </summary>

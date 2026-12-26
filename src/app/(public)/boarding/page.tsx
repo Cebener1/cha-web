@@ -102,7 +102,7 @@ export default async function BoardingPage() {
             </div>
           </Reveal>
           <Reveal delay={0.1} className="relative">
-            <div className="overflow-hidden rounded-[2.2rem] border border-brand-line bg-brand-blueSoft p-2 shadow-card">
+            <div className="img-zoom rounded-[2.2rem] border border-brand-blue/15 bg-brand-blueSoft p-2 shadow-card">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={intro?.image_url || CHA_IMAGES.campusWalkway}
@@ -112,7 +112,7 @@ export default async function BoardingPage() {
               />
             </div>
             {!intro?.image_url ? (
-              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-goldSoft px-3 py-1 text-[11px] font-semibold text-brand-blue">
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-goldSoft px-3 py-1 text-[11px] font-semibold text-brand-blue ring-1 ring-inset ring-brand-gold/50">
                 <ImageIcon className="h-3.5 w-3.5" /> Temporary illustrative image — official school photograph pending
               </span>
             ) : null}
@@ -128,17 +128,17 @@ export default async function BoardingPage() {
               const Icon = ICONS[block.block_key] || BedDouble;
               return (
                 <Reveal key={block.id} delay={idx * 0.06}>
-                  <article className="card h-full">
+                  <article className="card group h-full">
                     {block.image_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={block.image_url}
                         alt={block.title || 'Boarding facility'}
                         loading="lazy"
-                        className="mb-5 h-44 w-full rounded-2xl object-cover"
+                        className="mb-5 h-44 w-full rounded-2xl object-cover transition duration-500 group-hover:scale-[1.03]"
                       />
                     ) : null}
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-goldSoft text-brand-blue">
+                    <span className="tile-hover flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-goldSoft text-brand-blue ring-1 ring-inset ring-brand-gold/45">
                       <Icon className="h-5 w-5" />
                     </span>
                     <h3 className="mt-4 text-xl font-bold">{block.title}</h3>
@@ -156,7 +156,7 @@ export default async function BoardingPage() {
         <div className="container-x">
           <Reveal>
             <div className="relative overflow-hidden rounded-[2.2rem] bg-hero-glow px-6 py-12 text-white shadow-card sm:px-12">
-              <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-gold/25 blur-2xl" />
+              <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-gold/25 blur-2xl drift-soft" />
               <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
                 <div className="max-w-2xl">
                   <span className="eyebrow bg-white/15 text-brand-gold">Boarding Enquiries</span>

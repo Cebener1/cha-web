@@ -30,7 +30,7 @@ export default async function GalleryPage() {
             <p className="mx-auto mb-8 max-w-3xl text-center text-[15px] leading-8 text-brand-muted">{intro.body}</p>
           ) : null}
           {hasPlaceholders ? (
-            <div className="mx-auto mb-8 flex max-w-2xl items-start gap-3 rounded-2xl border border-brand-gold/40 bg-brand-goldSoft/70 px-5 py-4 text-sm leading-7 text-brand-ink">
+            <div className="mx-auto mb-8 flex max-w-2xl items-start gap-3 rounded-2xl border border-brand-gold/50 bg-brand-goldSoft px-5 py-4 shadow-soft text-sm leading-7 text-brand-ink">
               <Info className="mt-0.5 h-5 w-5 shrink-0 text-brand-blue" />
               <p>
                 Some images are clearly labelled <strong>illustrative placeholders</strong>. They are not actual school

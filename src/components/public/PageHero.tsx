@@ -19,11 +19,11 @@ export function PageHero({
   return (
     <section className="relative overflow-hidden bg-hero-glow text-white">
       <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.16)_1px,transparent_1px)] [background-size:26px_26px]" />
-      <div className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-brand-gold/20 blur-3xl" />
-      <div className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-brand-orange/20 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-brand-gold/20 blur-3xl drift-soft" />
+      <div className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-brand-orange/20 blur-3xl drift-soft [animation-delay:-6s]" />
       <div className={cn('container-x relative', compact ? 'py-14 sm:py-16' : 'py-16 sm:py-20 lg:py-24')}>
         <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold">
-          <span className="h-1.5 w-1.5 rounded-full bg-brand-gold" /> {eyebrow}
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-gold" /> {eyebrow}
         </span>
         <h1 className="max-w-4xl text-4xl font-extrabold leading-[1.1] text-white sm:text-5xl lg:text-6xl">
           {title}
@@ -49,9 +49,9 @@ export function CtaBanner({
 }) {
   return (
     <section className="container-x pb-16 sm:pb-20">
-      <div className="relative overflow-hidden rounded-[2.2rem] bg-hero-glow px-6 py-12 text-white shadow-card sm:px-12 sm:py-14">
-        <div className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full bg-brand-gold/25 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-16 left-1/3 h-52 w-52 rounded-full bg-brand-orange/20 blur-2xl" />
+      <div className="group relative overflow-hidden rounded-[2.2rem] border border-white/10 bg-hero-glow px-6 py-12 text-white shadow-card transition-all duration-500 hover:shadow-[0_36px_80px_-36px_rgba(10,30,92,0.75)] sm:px-12 sm:py-14">
+        <div className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full bg-brand-gold/25 blur-2xl drift-soft" />
+        <div className="pointer-events-none absolute -bottom-16 left-1/3 h-52 w-52 rounded-full bg-brand-orange/20 blur-2xl drift-soft [animation-delay:-5s]" />
         <div className="relative flex flex-col items-start justify-between gap-7 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
             <span className="eyebrow bg-white/15 text-brand-gold">Admissions</span>
@@ -59,8 +59,8 @@ export function CtaBanner({
             <p className="mt-3 text-base leading-7 text-blue-100/90">{text}</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/admissions#enquiry" className="btn-gold">
-              Apply for Admission <ArrowRight className="h-4 w-4" />
+            <Link href="/admissions#enquiry" className="btn-gold group/cta">
+              Apply for Admission <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/cta:translate-x-1" />
             </Link>
             <Link href="/contact" className="btn-ghost-light">
               Contact Us

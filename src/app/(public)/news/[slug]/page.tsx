@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, CalendarDays, Newspaper } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, Newspaper } from 'lucide-react';
 import { ArticleBody } from '@/components/public/ArticleBody';
 import { ShareButtons } from '@/components/public/ShareButtons';
 import { getNewsPost, getNewsPosts } from '@/lib/content';
@@ -65,8 +65,8 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
 
       <section className="bg-hero-glow text-white">
         <div className="container-x py-14 sm:py-16">
-          <Link href="/news" className="inline-flex items-center gap-2 text-sm font-semibold text-blue-100 transition hover:text-brand-gold">
-            <ArrowLeft className="h-4 w-4" /> Back to News
+          <Link href="/news" className="group inline-flex items-center gap-2 text-sm font-semibold text-blue-100 transition hover:text-brand-gold">
+            <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" /> Back to News
           </Link>
           <div className="mt-5 flex flex-wrap items-center gap-3 text-xs font-semibold">
             {post.category ? (
@@ -90,7 +90,7 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
         <div className="container-x">
           <div className="mx-auto max-w-3xl">
             {post.featured_image_url ? (
-              <div className="mb-8 overflow-hidden rounded-[2rem] border border-brand-line bg-brand-blueSoft p-2 shadow-card">
+              <div className="img-zoom mb-8 rounded-[2rem] border border-brand-blue/15 bg-brand-blueSoft p-2 shadow-card">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={post.featured_image_url} alt={post.title} className="aspect-[16/9] w-full rounded-[1.6rem] object-cover" />
               </div>
@@ -115,11 +115,14 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
                   <Link
                     key={item.id}
                     href={`/news/${item.slug}`}
-                    className="group card transition duration-300 hover:-translate-y-1 hover:shadow-card"
+                    className="group site-card block p-6"
                   >
-                    <p className="text-xs font-semibold text-brand-blue">{item.category || 'News'}</p>
+                    <span className="inline-flex rounded-full bg-brand-goldSoft px-3 py-1 text-xs font-semibold text-brand-blue ring-1 ring-inset ring-brand-gold/50">{item.category || 'News'}</span>
                     <h3 className="mt-2 text-lg font-bold leading-snug transition group-hover:text-brand-blue">{item.title}</h3>
-                    <p className="mt-2 text-xs text-brand-muted">{formatDate(item.published_at || item.created_at)}</p>
+                    <p className="mt-2 flex items-center justify-between text-xs text-brand-muted">
+                      {formatDate(item.published_at || item.created_at)}
+                      <ArrowRight className="arrow-slide h-4 w-4 text-brand-blue" />
+                    </p>
                   </Link>
                 ))}
               </div>

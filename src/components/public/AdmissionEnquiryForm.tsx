@@ -89,9 +89,9 @@ export function AdmissionEnquiryForm({ whatsappNumber }: { whatsappNumber?: stri
   }
 
   return (
-    <form key={formKey} onSubmit={onSubmit} className="card space-y-5" noValidate>
-      <div className="flex items-center gap-3 border-b border-brand-line pb-4">
-        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-blueSoft text-brand-blue">
+    <form key={formKey} onSubmit={onSubmit} className="site-card space-y-5" noValidate>
+      <div className="flex items-center gap-3 border-b border-brand-blue/10 pb-4">
+        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-blueSoft text-brand-blue ring-1 ring-inset ring-brand-blue/15">
           <Send className="h-5 w-5" />
         </span>
         <div>

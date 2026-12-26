@@ -16,6 +16,13 @@ const QUICK_LINKS = [
   { href: '/admin/login', label: 'Website Admin' },
 ];
 
+const QUICK_ACCESS = [
+  { href: '/admissions#enquiry', label: 'Apply for Admission' },
+  { href: '/portal/login', label: 'School Portal' },
+  { href: '/news', label: 'News & Events' },
+  { href: '/contact', label: 'Contact Us' },
+];
+
 export function SiteFooter({ settings }: { settings: SiteSettings }) {
   const wa = whatsappHref(settings.whatsapp);
   const year = new Date().getFullYear();
@@ -28,17 +35,17 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
 
   return (
     <footer className="relative overflow-hidden bg-brand-blueDark text-blue-100">
-      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-gold/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-brand-orange/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-gold/10 blur-3xl drift-soft" />
+      <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-brand-orange/10 blur-3xl drift-soft [animation-delay:-7s]" />
       <div className="container-x relative py-14 sm:py-16">
-        <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr_1.2fr]">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.85fr_0.85fr_1.2fr]">
           <div>
             <div className="flex items-center gap-3">
               {settings.logo_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={settings.logo_url} alt={`${settings.school_name} logo`} className="h-14 w-auto rounded-2xl bg-white p-2" />
+                <img src={settings.logo_url} alt={`${settings.school_name} logo`} className="h-14 w-auto rounded-2xl bg-white p-2 shadow-lg transition-transform duration-500 hover:-rotate-2 hover:scale-105" />
               ) : (
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-gold to-brand-orange font-heading text-base font-extrabold text-brand-blueDark">
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-gold to-brand-orange font-heading text-base font-extrabold text-brand-blueDark shadow-gold transition-transform duration-500 hover:-rotate-3 hover:scale-105">
                   CHA
                 </span>
               )}
@@ -52,7 +59,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
                 'A caring learning community committed to an innovative, encouraging and character-based learning environment.'}
             </p>
             {socials.length > 0 ? (
-              <div className="mt-5 flex items-center gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-3">
                 {socials.map(({ href, label, Icon }) => (
                   <a
                     key={label}
@@ -60,7 +67,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:border-brand-gold hover:bg-brand-gold hover:text-brand-blueDark"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:rotate-6 hover:scale-110 hover:border-brand-gold hover:bg-brand-gold hover:text-brand-blueDark hover:shadow-gold"
                   >
                     <Icon className="h-4 w-4" />
                   </a>
@@ -74,7 +81,24 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
             <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm lg:grid-cols-1">
               {QUICK_LINKS.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="text-blue-100/85 transition hover:text-brand-gold">
+                  <Link href={link.href} className="inline-flex items-center text-blue-100/85 transition-all duration-300 hover:translate-x-1 hover:text-brand-gold">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-heading text-sm font-bold uppercase tracking-[0.18em] text-brand-gold">Quick Access</h3>
+            <ul className="mt-5 grid gap-2.5 text-sm">
+              {QUICK_ACCESS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-blue-50/90 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-gold/60 hover:bg-brand-gold/15 hover:text-brand-gold hover:shadow-[0_10px_24px_-14px_rgba(245,180,0,0.65)]"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-brand-gold transition-transform duration-300 group-hover:scale-150" aria-hidden="true" />
                     {link.label}
                   </Link>
                 </li>
@@ -95,11 +119,11 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
                 <li className="flex gap-3">
                   <Phone className="mt-0.5 h-4 w-4 shrink-0 text-brand-gold" />
                   <span className="flex flex-col gap-0.5">
-                    <a href={telHref(settings.phone_primary)} className="text-blue-100/90 hover:text-brand-gold">
+                    <a href={telHref(settings.phone_primary)} className="inline-block w-fit text-blue-100/90 transition-all duration-300 hover:translate-x-1 hover:text-brand-gold">
                       {settings.phone_primary}
                     </a>
                     {settings.phone_secondary ? (
-                      <a href={telHref(settings.phone_secondary)} className="text-blue-100/90 hover:text-brand-gold">
+                      <a href={telHref(settings.phone_secondary)} className="inline-block w-fit text-blue-100/90 transition-all duration-300 hover:translate-x-1 hover:text-brand-gold">
                         {settings.phone_secondary}
                       </a>
                     ) : null}
@@ -120,7 +144,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
                     href={wa}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-600"
+                    className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-2 text-xs font-semibold text-white shadow-[0_10px_24px_-14px_rgba(16,185,129,0.9)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-400 hover:shadow-[0_14px_28px_-12px_rgba(16,185,129,0.9)]"
                   >
                     <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
                   </a>

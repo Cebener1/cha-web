@@ -46,7 +46,7 @@ export default async function NewsPage({
           <div className="mx-auto max-w-4xl">
             {intro?.body ? <p className="mb-8 text-center text-[15px] leading-8 text-brand-muted">{intro.body}</p> : null}
 
-            <form method="get" action="/news" className="mx-auto flex max-w-xl items-center gap-2 rounded-full border border-brand-line bg-white p-2 shadow-soft">
+            <form method="get" action="/news" className="mx-auto flex max-w-xl items-center gap-2 rounded-full border border-brand-blue/15 bg-white p-2 shadow-soft transition-all duration-300 focus-within:border-brand-blue/40 focus-within:shadow-card">
               <Search className="ml-3 h-4 w-4 shrink-0 text-brand-muted" />
               <label htmlFor="news-search" className="sr-only">
                 Search news
@@ -70,7 +70,7 @@ export default async function NewsPage({
                 <Link
                   href={buildHref({ q: q || undefined })}
                   className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                    !category ? 'bg-brand-blue text-white' : 'bg-brand-blueSoft text-brand-blue hover:bg-blue-100'
+                    !category ? 'bg-brand-blue text-white shadow-soft' : 'bg-brand-blueSoft text-brand-blue ring-1 ring-inset ring-brand-blue/10 hover:-translate-y-0.5 hover:bg-blue-100'
                   }`}
                 >
                   All
@@ -80,7 +80,7 @@ export default async function NewsPage({
                     key={cat}
                     href={buildHref({ q: q || undefined, category: cat })}
                     className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                      category === cat ? 'bg-brand-blue text-white' : 'bg-brand-blueSoft text-brand-blue hover:bg-blue-100'
+                      category === cat ? 'bg-brand-blue text-white shadow-soft' : 'bg-brand-blueSoft text-brand-blue ring-1 ring-inset ring-brand-blue/10 hover:-translate-y-0.5 hover:bg-blue-100'
                     }`}
                   >
                     {cat}
@@ -91,7 +91,7 @@ export default async function NewsPage({
           </div>
 
           {posts.length === 0 ? (
-            <div className="mx-auto mt-12 max-w-xl rounded-3xl border border-dashed border-brand-blue/25 bg-brand-blueSoft/40 p-8 text-center">
+            <div className="mx-auto mt-12 max-w-xl rounded-3xl border-2 border-dashed border-brand-blue/25 bg-white p-8 text-center shadow-soft">
               <Newspaper className="mx-auto h-10 w-10 text-brand-blue/60" />
               <h3 className="mt-3 text-xl font-bold">
                 {q || category ? 'No matching articles found' : 'News & announcements coming soon'}
@@ -119,26 +119,26 @@ export default async function NewsPage({
               <div className="mt-10 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
                 {posts.map((post, idx) => (
                   <Reveal key={post.id} delay={Math.min(idx * 0.06, 0.3)}>
-                    <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-brand-line bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-card">
-                      <Link href={`/news/${post.slug}`} className="block overflow-hidden">
+                    <article className="site-card group flex h-full flex-col overflow-hidden">
+                      <Link href={`/news/${post.slug}`} className="img-zoom block overflow-hidden">
                         {post.featured_image_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={post.featured_image_url}
                             alt={post.title}
                             loading="lazy"
-                            className="h-52 w-full object-cover transition duration-500 hover:scale-105"
+                            className="h-52 w-full object-cover transition duration-500 group-hover:scale-105"
                           />
                         ) : (
                           <div className="flex h-52 items-center justify-center bg-gradient-to-br from-brand-blue to-brand-blueMid">
-                            <Newspaper className="h-12 w-12 text-brand-gold" />
+                            <Newspaper className="h-12 w-12 text-brand-gold transition-transform duration-500 group-hover:rotate-6 group-hover:scale-110" />
                           </div>
                         )}
                       </Link>
                       <div className="flex flex-1 flex-col p-6">
                         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-brand-muted">
                           {post.category ? (
-                            <span className="rounded-full bg-brand-goldSoft px-3 py-1 text-brand-blue">{post.category}</span>
+                            <span className="rounded-full bg-brand-goldSoft px-3 py-1 text-brand-blue ring-1 ring-inset ring-brand-gold/50">{post.category}</span>
                           ) : null}
                           <span className="inline-flex items-center gap-1.5">
                             <CalendarDays className="h-3.5 w-3.5" /> {formatDate(post.published_at || post.created_at)}
@@ -154,7 +154,7 @@ export default async function NewsPage({
                           href={`/news/${post.slug}`}
                           className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-brand-blue transition hover:gap-2.5"
                         >
-                          Read article <ArrowRight className="h-4 w-4" />
+                          Read article <ArrowRight className="arrow-slide h-4 w-4" />
                         </Link>
                       </div>
                     </article>

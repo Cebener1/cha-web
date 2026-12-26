@@ -46,7 +46,7 @@ export default async function AboutPage() {
       <section className="section">
         <div className="container-x grid items-center gap-12 lg:grid-cols-2">
           <Reveal className="relative">
-            <div className="overflow-hidden rounded-[2.2rem] border border-brand-line bg-brand-blueSoft p-2 shadow-card">
+            <div className="img-zoom rounded-[2.2rem] border border-brand-blue/15 bg-brand-blueSoft p-2 shadow-card">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={intro?.image_url || CHA_IMAGES.about}
@@ -55,7 +55,7 @@ export default async function AboutPage() {
               />
             </div>
             {!intro?.image_url ? (
-              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-goldSoft px-3 py-1 text-[11px] font-semibold text-brand-blue">
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-goldSoft px-3 py-1 text-[11px] font-semibold text-brand-blue ring-1 ring-inset ring-brand-gold/50">
               <ImageIcon className="h-3.5 w-3.5" /> Temporary illustrative image — official school photograph pending
               </span>
             ) : null}
@@ -81,11 +81,11 @@ export default async function AboutPage() {
         <div className="container-x">
           <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
             <Reveal>
-              <div className="card h-full">
+              <div className="card group h-full">
                 <span className="eyebrow mb-4">Our Story</span>
                 <h2 className="text-2xl font-bold sm:text-3xl">{story?.title || 'Our story'}</h2>
                 <TextBody text={story?.body} className="mt-4 space-y-4 text-[15px] leading-8 text-brand-muted" />
-                <div className="mt-6 rounded-2xl bg-brand-blueSoft/80 p-5">
+                <div className="mt-6 rounded-2xl bg-brand-blueSoft/80 p-5 ring-1 ring-inset ring-brand-blue/10">
                   <Quote className="h-6 w-6 text-brand-gold" />
                   <p className="mt-2 text-sm font-medium leading-7 text-brand-ink">
                     {settings.address}
@@ -95,8 +95,8 @@ export default async function AboutPage() {
             </Reveal>
             <div className="grid gap-6">
               <Reveal delay={0.06}>
-                <div className="card border-transparent bg-gradient-to-br from-brand-blue to-brand-blueMid text-white">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 text-brand-gold">
+                <div className="card group border-transparent bg-gradient-to-br from-brand-blue to-brand-blueMid text-white">
+                  <span className="tile-hover flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 text-brand-gold">
                     <Target className="h-5 w-5" />
                   </span>
                   <h2 className="mt-4 text-2xl font-bold text-white">{mission?.title || 'Our mission'}</h2>
@@ -104,8 +104,8 @@ export default async function AboutPage() {
                 </div>
               </Reveal>
               <Reveal delay={0.12}>
-                <div className="card">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-goldSoft text-brand-blue">
+                <div className="card group">
+                  <span className="tile-hover flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-goldSoft text-brand-blue ring-1 ring-inset ring-brand-gold/45">
                     <Eye className="h-5 w-5" />
                   </span>
                   <h2 className="mt-4 text-2xl font-bold">{vision?.title || 'Our vision'}</h2>
@@ -132,8 +132,8 @@ export default async function AboutPage() {
                 const Icon = icons[idx % icons.length];
                 return (
                   <Reveal key={item.title || idx} delay={idx * 0.07}>
-                    <div className="h-full rounded-3xl border border-brand-line bg-white p-6 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-card">
-                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-goldSoft text-brand-blue">
+                    <div className="site-card group h-full p-6">
+                      <span className="tile-hover flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-goldSoft text-brand-blue ring-1 ring-inset ring-brand-gold/45">
                         <Icon className="h-5 w-5" />
                       </span>
                       <h3 className="mt-4 text-lg font-bold">{item.title}</h3>
@@ -150,7 +150,7 @@ export default async function AboutPage() {
       {/* Philosophy */}
       <section className="section bg-brand-blueSoft/60">
         <div className="container-x">
-          <div className="mx-auto max-w-4xl rounded-[2.2rem] border border-brand-line bg-white p-8 text-center shadow-card sm:p-12">
+          <div className="site-card mx-auto max-w-4xl p-8 text-center sm:p-12">
             <span className="eyebrow mb-4">Educational Philosophy</span>
             <h2 className="text-3xl font-bold">{philosophy?.title || 'Educational philosophy'}</h2>
             {philosophy?.subtitle ? <p className="mt-2 font-heading text-lg font-semibold text-brand-blue">{philosophy.subtitle}</p> : null}
@@ -171,17 +171,17 @@ export default async function AboutPage() {
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {leadership.map((person, idx) => (
                 <Reveal key={person.id} delay={idx * 0.06}>
-                  <article className="card h-full text-center">
+                  <article className="card group h-full text-center">
                     {person.photo_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={person.photo_url}
                         alt={person.name}
                         loading="lazy"
-                        className="mx-auto h-28 w-28 rounded-full border-4 border-brand-goldSoft object-cover"
+                        className="mx-auto h-28 w-28 rounded-full border-4 border-brand-goldSoft object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     ) : (
-                      <span className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-brand-blueSoft font-heading text-2xl font-extrabold text-brand-blue">
+                      <span className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-brand-blueSoft font-heading text-2xl font-extrabold text-brand-blue ring-2 ring-inset ring-brand-blue/15 transition-transform duration-500 group-hover:scale-105">
                         {initials(person.name)}
                       </span>
                     )}

@@ -39,18 +39,18 @@ export default async function StudentLifePage() {
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {activities.map((activity, idx) => (
                   <Reveal key={activity.id} delay={idx * 0.06}>
-                    <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-brand-line bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-card">
+                    <article className="site-card group img-zoom flex h-full flex-col overflow-hidden">
                       {activity.image_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={activity.image_url} alt={activity.title} loading="lazy" className="h-48 w-full object-cover" />
                       ) : (
                         <div className="flex h-32 items-center justify-center bg-gradient-to-br from-brand-goldSoft via-brand-orangeSoft to-brand-blueSoft">
-                          <Sparkles className="h-10 w-10 text-brand-orange" />
+                          <Sparkles className="h-10 w-10 text-brand-orange transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110" />
                         </div>
                       )}
                       <div className="flex flex-1 flex-col p-6">
                         {activity.category ? (
-                          <span className="mb-2 inline-flex w-fit rounded-full bg-brand-blueSoft px-3 py-1 text-xs font-semibold text-brand-blue">
+                          <span className="mb-2 inline-flex w-fit rounded-full bg-brand-blueSoft px-3 py-1 text-xs font-semibold text-brand-blue ring-1 ring-inset ring-brand-blue/15">
                             {activity.category}
                           </span>
                         ) : null}
@@ -74,17 +74,17 @@ export default async function StudentLifePage() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {categoryBlocks.map((block, idx) => (
               <Reveal key={block.id} delay={idx * 0.05}>
-                <article className="card h-full">
+                <article className="card group h-full">
                   {block.image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={block.image_url}
                       alt={block.title || 'Student activity'}
                       loading="lazy"
-                      className="mb-4 h-36 w-full rounded-2xl object-cover"
+                      className="mb-4 h-36 w-full rounded-2xl object-cover transition duration-500 group-hover:scale-[1.03]"
                     />
                   ) : (
-                    <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-goldSoft text-brand-blue">
+                    <span className="tile-hover mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-goldSoft text-brand-blue ring-1 ring-inset ring-brand-gold/45">
                       <Sparkles className="h-5 w-5" />
                     </span>
                   )}

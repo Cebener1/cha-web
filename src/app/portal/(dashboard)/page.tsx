@@ -16,6 +16,7 @@ import { requirePortal } from '@/lib/portal/auth';
 import { getPortalClient } from '@/lib/portal/scoped-client';
 import { PORTAL_NAV, PORTAL_ROLE_LABELS, canAccessFeature, isFamilyRole, type PortalRole } from '@/lib/portal/access';
 import { summariseStudentFees } from '@/lib/portal/fees';
+import { summariseDailyCollection } from '@/lib/portal/daily-collection';
 import { formatNaira, fullName, formatPortalDate } from '@/lib/portal/utils';
 import type { FeeCategory, Payment, PortalAnnouncement, PortalStudent } from '@/lib/portal/types';
 
@@ -154,19 +155,21 @@ export default async function PortalDashboardPage({
       : Promise.resolve({ count: null }),
   ]);
 
-  let finance: { billed: number; collected: number; outstanding: number } | null = null;
+  let finance: { billed: number; collected: number; outstanding: number; todayCollected: number; todayCount: number } | null = null;
   if (can('fee-analytics')) {
     const categories = (categoriesRes.data ?? []) as FeeCategory[];
     const payments = (paymentsRes.data ?? []) as Payment[];
     const { data: studentsData } = await supabase.from('students').select('*').eq('status', 'active');
     const students = (studentsData ?? []) as PortalStudent[];
-    finance = students.reduce(
+    const totals = students.reduce(
       (acc, student) => {
         const summary = summariseStudentFees(student, categories, payments);
         return { billed: acc.billed + summary.total, collected: acc.collected + summary.paid, outstanding: acc.outstanding + summary.balance };
       },
       { billed: 0, collected: 0, outstanding: 0 },
     );
+    const today = summariseDailyCollection(payments);
+    finance = { ...totals, todayCollected: today.total, todayCount: today.count };
   }
 
   const setupIssues: string[] = [];
@@ -220,6 +223,31 @@ export default async function PortalDashboardPage({
           </>
         )}
       </div>
+
+      {finance ? (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+              <Wallet className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500 sm:text-[11px]">Fees Daily Collection · Today</p>
+              <p className="font-heading text-lg font-extrabold leading-tight text-slate-900">
+                {formatNaira(finance.todayCollected)}
+                <span className="ml-2 text-[11px] font-medium text-slate-500">
+                  {finance.todayCount} payment{finance.todayCount === 1 ? '' : 's'}
+                </span>
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/portal/fees"
+            className="text-xs font-semibold text-brand-blue transition hover:underline"
+          >
+            View daily collection →
+          </Link>
+        </div>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Panel title="Quick actions" description="The tools available to your role.">

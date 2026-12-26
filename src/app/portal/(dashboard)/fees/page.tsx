@@ -1,4 +1,5 @@
-import { CreditCard, ReceiptText, Search, Trash2, Wallet } from 'lucide-react';
+import Link from 'next/link';
+import { Banknote, Building2, CalendarDays, CreditCard, Globe, ReceiptText, Search, Trash2, Wallet } from 'lucide-react';
 import { PortalPageHeader, Panel, Field, Badge, EmptyState, StatCard, Notice } from '@/components/portal/ui';
 import { ActionForm } from '@/components/admin/ActionForm';
 import { PayNowButton } from '@/components/portal/PayNowButton';
@@ -9,22 +10,39 @@ import { getPortalSettings } from '@/lib/portal/data';
 import { summariseStudentFees } from '@/lib/portal/fees';
 import { resolvePaymentConfig } from '@/lib/portal/payments';
 import { formatNaira, formatPortalDate, fullName, PAYMENT_METHOD_LABELS, FEE_TYPE_LABELS } from '@/lib/portal/utils';
+import {
+  DAILY_COLLECTION_METHODS,
+  SCHOOL_TIME_ZONE,
+  formatSchoolDay,
+  formatSchoolTime,
+  normaliseDayKey,
+  summariseDailyCollection,
+  type DailyCollectionMethod,
+} from '@/lib/portal/daily-collection';
 import { deletePaymentAction, recordPaymentAction } from '@/actions/portal/fees';
 import type { FeeCategory, Payment, PortalStudent } from '@/lib/portal/types';
 
 export const dynamic = 'force-dynamic';
 const deleteButton = 'inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50';
 const TERMS = ['First Term', 'Second Term', 'Third Term'];
+const METHOD_ICONS: Record<DailyCollectionMethod, typeof Banknote> = {
+  cash: Banknote,
+  pos: CreditCard,
+  bank_transfer: Building2,
+  paystack: Globe,
+  other: ReceiptText,
+};
 
 function PaymentStatusBadge({ status }: { status: string }) {
   return <Badge tone={status === 'completed' ? 'green' : status === 'pending' ? 'gold' : 'red'}>{status === 'completed' ? 'Completed' : status === 'pending' ? 'Pending' : 'Failed'}</Badge>;
 }
 
-export default async function FeesPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default async function FeesPage({ searchParams }: { searchParams: Promise<{ q?: string; day?: string }> }) {
   const session = await requirePortal('fees');
   const role = session.profile.role;
   const params = await searchParams;
   const q = (params.q ?? '').trim().toLowerCase();
+  const dayParam = normaliseDayKey(params.day);
   const staffManager = canManage(role, 'fees');
   const family = isFamilyRole(role);
   const supabase = await getPortalClient();
@@ -207,10 +225,135 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
     : summaries;
   const activeCategories = categories.filter((c) => c.is_active);
   const recentPayments = payments.slice(0, 60);
+  const daily = summariseDailyCollection(payments, dayParam);
+  const dailyDayLabel = formatSchoolDay(daily.day, { weekday: 'long' });
+  const dailyMethodTiles = DAILY_COLLECTION_METHODS.filter(
+    (method) => method.key !== 'other' || daily.byMethod.other.count > 0,
+  );
+  const dailyShownPayments = daily.payments.slice(0, 25);
 
   return (
     <div>
       <PortalPageHeader title="Fees & payments" description="Record payments received at the school office, track outstanding balances and overview online Paystack payments." />
+
+      <Panel
+        title="Fees Daily Collection"
+        description={`Completed fee payments received on ${dailyDayLabel} (${SCHOOL_TIME_ZONE.replace('_', ' ')} time).`}
+        className="mb-6"
+        actions={
+          <form method="get" className="flex flex-wrap items-center gap-2">
+            {q ? <input type="hidden" name="q" value={q} /> : null}
+            <label htmlFor="collection-day" className="sr-only">Collection date</label>
+            <input
+              id="collection-day"
+              type="date"
+              name="day"
+              defaultValue={daily.day}
+              className="admin-input !w-auto !py-1.5 text-xs"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-blue px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-blueDark"
+            >
+              <CalendarDays className="h-3.5 w-3.5" /> View day
+            </button>
+            {!daily.isToday ? (
+              <Link
+                href={q ? `/portal/fees?q=${encodeURIComponent(q)}` : '/portal/fees'}
+                className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-brand-blue/40 hover:bg-brand-blueSoft/50 hover:text-brand-blue"
+              >
+                Today
+              </Link>
+            ) : null}
+          </form>
+        }
+      >
+        <div className="grid gap-4 lg:grid-cols-[1.1fr_1.9fr]">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-blue to-brand-blueDark p-5 text-white shadow-soft">
+            <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-brand-gold/25 blur-2xl" />
+            <div className="relative flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-blue-100">
+                  {daily.isToday ? "Today's collection" : 'Collection total'}
+                </p>
+                <p className="mt-1.5 font-heading text-3xl font-extrabold leading-tight">{formatNaira(daily.total)}</p>
+                <p className="mt-1 text-xs text-blue-100">
+                  {daily.count} completed payment{daily.count === 1 ? '' : 's'} · {dailyDayLabel}
+                </p>
+                {daily.count > 0 ? (
+                  <p className="mt-0.5 text-xs text-blue-100/90">Average {formatNaira(daily.average)} per payment</p>
+                ) : null}
+              </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15">
+                <Banknote className="h-5 w-5" />
+              </span>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            {dailyMethodTiles.map((method) => {
+              const Icon = METHOD_ICONS[method.key];
+              const bucket = daily.byMethod[method.key];
+              return (
+                <div key={method.key} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 transition hover:border-brand-blue/30 hover:bg-white hover:shadow-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{method.label}</p>
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-brand-blue shadow-sm ring-1 ring-inset ring-slate-200">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                  </div>
+                  <p className="mt-2 font-heading text-xl font-extrabold text-slate-900">{formatNaira(bucket.total)}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    {bucket.count} payment{bucket.count === 1 ? '' : 's'}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h3 className="font-heading text-sm font-bold text-slate-900">Payments received {daily.isToday ? 'today' : `on ${dailyDayLabel}`}</h3>
+            <span className="text-[11px] text-slate-500">{daily.count} recorded</span>
+          </div>
+          {dailyShownPayments.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-center">
+              <p className="text-sm font-semibold text-slate-700">No payments recorded for this day</p>
+              <p className="mt-1 text-xs text-slate-500">Record a payment below or choose another date to review the daily collection.</p>
+            </div>
+          ) : (
+            <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+              {dailyShownPayments.map((p) => {
+                const student = studentMap.get(p.student_id);
+                const category = p.category_id ? categoryMap.get(p.category_id) : null;
+                return (
+                  <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-800">
+                        {student ? fullName(student) : 'Unknown student'}
+                        <span className="font-normal text-slate-500"> · {student?.class_name ?? ''}</span>
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-slate-500">
+                        {category?.name ?? 'General payment'} · {PAYMENT_METHOD_LABELS[p.method] ?? p.method} · {formatSchoolTime(p.paid_at)}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <p className="font-heading text-sm font-bold text-slate-900">{formatNaira(p.amount)}</p>
+                      <PaymentStatusBadge status={p.status} />
+                    </div>
+                  </div>
+                );
+              })}
+              {daily.payments.length > dailyShownPayments.length ? (
+                <p className="pt-1 text-center text-[11px] text-slate-500">
+                  Showing the latest {dailyShownPayments.length} of {daily.payments.length} payments for this day. The total above includes all of them.
+                </p>
+              ) : null}
+            </div>
+          )}
+        </div>
+      </Panel>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total billed" value={formatNaira(totals.billed)} hint={`${activeStudents.length} active students`} icon={<ReceiptText className="h-4 w-4" />} />

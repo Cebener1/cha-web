@@ -26,8 +26,8 @@ export default async function AcademicsPage() {
 
       <section className="section">
         <div className="container-x">
-          <div className="mx-auto max-w-3xl rounded-[2.2rem] border border-brand-line bg-white p-8 text-center shadow-card sm:p-10">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-goldSoft text-brand-blue">
+          <div className="site-card mx-auto max-w-3xl p-8 text-center sm:p-10">
+            <span className="tile-hover mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-goldSoft text-brand-blue ring-1 ring-inset ring-brand-gold/45">
               <BookOpen className="h-6 w-6" />
             </span>
             <p className="mt-5 text-[15px] leading-8 text-brand-muted">{intro?.body}</p>
@@ -60,7 +60,7 @@ export default async function AcademicsPage() {
             <div className="grid gap-7 md:grid-cols-2">
               {programmes.map((programme, idx) => (
                 <Reveal key={programme.id} delay={idx * 0.07}>
-                  <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-brand-line bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-card">
+                  <article className="site-card group img-zoom flex h-full flex-col overflow-hidden">
                     {programme.image_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -71,12 +71,12 @@ export default async function AcademicsPage() {
                       />
                     ) : (
                       <div className="flex h-36 items-center justify-center bg-gradient-to-br from-brand-blue to-brand-blueMid">
-                        <GraduationCap className="h-12 w-12 text-brand-gold" />
+                        <GraduationCap className="h-12 w-12 text-brand-gold transition-transform duration-500 group-hover:rotate-6 group-hover:scale-110" />
                       </div>
                     )}
                     <div className="flex flex-1 flex-col p-7">
                       {programme.age_range ? (
-                        <span className="mb-2 inline-flex w-fit rounded-full bg-brand-goldSoft px-3 py-1 text-xs font-semibold text-brand-blue">
+                        <span className="mb-2 inline-flex w-fit rounded-full bg-brand-goldSoft px-3 py-1 text-xs font-semibold text-brand-blue ring-1 ring-inset ring-brand-gold/50">
                           {programme.age_range}
                         </span>
                       ) : null}
@@ -89,7 +89,7 @@ export default async function AcademicsPage() {
                           <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-blue">Learning objectives</p>
                           <ul className="mt-3 space-y-2">
                             {programme.objectives.map((objective) => (
-                              <li key={objective} className="flex gap-2.5 text-sm leading-6 text-brand-muted">
+                              <li key={objective} className="flex gap-2.5 text-sm leading-6 text-brand-muted transition-transform duration-300 hover:translate-x-0.5">
                                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange" /> {objective}
                               </li>
                             ))}
@@ -103,7 +103,7 @@ export default async function AcademicsPage() {
             </div>
           ) : (
             <Reveal>
-              <div className="mx-auto max-w-xl rounded-3xl border border-dashed border-brand-blue/25 bg-white p-8 text-center">
+              <div className="mx-auto max-w-xl rounded-3xl border-2 border-dashed border-brand-blue/25 bg-white p-8 text-center shadow-soft">
                 <ImageIcon className="mx-auto h-9 w-9 text-brand-blue/60" />
                 <h3 className="mt-3 text-xl font-bold">Programmes coming soon</h3>
                 <p className="mt-2 text-sm leading-7 text-brand-muted">

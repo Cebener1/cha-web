@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { Loader2 } from 'lucide-react';
-import { DIVISIONS, DIVISION_SHORT_LABELS, type Division } from '@/lib/portal/division-shared';
+import { DIVISION_KEYS, DIVISION_SHORT_LABELS, type Division } from '@/lib/portal/division-shared';
 import { cn } from '@/lib/utils';
 
 /**
@@ -48,7 +48,7 @@ export function DivisionSwitcher({
         className,
       )}
     >
-      {DIVISIONS.map((division) => {
+      {DIVISION_KEYS.map((division) => {
         const isActive = shown === division;
         return (
           <button

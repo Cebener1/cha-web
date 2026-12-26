@@ -48,7 +48,7 @@ export function SchoolSections({ className = '' }: { className?: string }) {
               <Reveal key={section.id} delay={idx * 0.08}>
                 <article
                   id={section.id}
-                  className="group card card-sheen relative flex h-full scroll-mt-28 flex-col overflow-hidden rounded-[2rem] border border-brand-line bg-white p-0 shadow-soft"
+                  className="group site-card img-zoom relative flex h-full scroll-mt-28 flex-col overflow-hidden rounded-[2rem] p-0"
                 >
                   <div className="relative overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -56,7 +56,7 @@ export function SchoolSections({ className = '' }: { className?: string }) {
                       src={section.image}
                       alt={section.alt}
                       loading="lazy"
-                      className="h-64 w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+                      className="h-64 w-full object-cover transition duration-700 group-hover:scale-[1.06]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-brand-blueDark/75 via-brand-blueDark/10 to-transparent" />
                     <span className="absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-blue backdrop-blur">
@@ -81,7 +81,7 @@ export function SchoolSections({ className = '' }: { className?: string }) {
                     </ul>
                     <div className="mt-7 flex flex-wrap gap-3 pt-1">
                       <Link href="/admissions#enquiry" className="btn-primary btn-sm">
-                        Apply for this section <ArrowRight className="h-4 w-4" />
+                        Apply for this section <ArrowRight className="arrow-slide h-4 w-4" />
                       </Link>
                       <Link href="/portal/login" className="btn-outline btn-sm">
                         Open school portal

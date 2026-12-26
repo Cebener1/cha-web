@@ -73,8 +73,8 @@ export function GalleryGrid({
             setIndex(null);
           }}
           className={cn(
-            'rounded-full px-4 py-2 text-sm font-semibold transition',
-            active === 'all' ? 'bg-brand-blue text-white shadow-soft' : 'bg-brand-blueSoft text-brand-blue hover:bg-blue-100',
+            'rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-inset transition-all duration-300 hover:-translate-y-0.5',
+            active === 'all' ? 'bg-brand-blue text-white shadow-soft ring-brand-blue' : 'bg-white text-brand-blue ring-brand-blue/15 hover:bg-blue-100 hover:shadow-soft',
           )}
         >
           All Photos
@@ -88,10 +88,10 @@ export function GalleryGrid({
               setIndex(null);
             }}
             className={cn(
-              'rounded-full px-4 py-2 text-sm font-semibold transition',
+              'rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-inset transition-all duration-300 hover:-translate-y-0.5',
               active === category.id
-                ? 'bg-brand-blue text-white shadow-soft'
-                : 'bg-brand-blueSoft text-brand-blue hover:bg-blue-100',
+                ? 'bg-brand-blue text-white shadow-soft ring-brand-blue'
+                : 'bg-white text-brand-blue ring-brand-blue/15 hover:bg-blue-100 hover:shadow-soft',
             )}
           >
             {category.name}
@@ -113,7 +113,7 @@ export function GalleryGrid({
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.45, delay: Math.min(i * 0.04, 0.3) }}
               onClick={() => setIndex(i)}
-              className="group relative mb-5 block w-full break-inside-avoid overflow-hidden rounded-3xl bg-brand-blueSoft text-left shadow-soft focus-visible:outline-none"
+              className="group relative mb-5 block w-full break-inside-avoid overflow-hidden rounded-3xl border border-brand-blue/10 bg-brand-blueSoft text-left shadow-soft transition-all duration-500 hover:-translate-y-1 hover:border-brand-blue/30 hover:shadow-card focus-visible:outline-none"
               aria-label={`Open image: ${image.title || 'Gallery image'}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -121,14 +121,14 @@ export function GalleryGrid({
                 src={image.image_url}
                 alt={image.alt_text || image.title || 'Creative Hands Academy gallery image'}
                 loading="lazy"
-                className="h-auto w-full transition duration-500 group-hover:scale-[1.03]"
+                className="h-auto w-full transition duration-700 group-hover:scale-[1.07]"
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-blueDark/80 via-brand-blueDark/10 to-transparent opacity-0 transition duration-300 group-hover:opacity-100" />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-2 p-5 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                 <p className="text-sm font-bold text-white">{image.title || 'School gallery'}</p>
                 <p className="mt-0.5 text-xs text-blue-100">{categoryName(image.category_id)}</p>
               </div>
-              <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-brand-blue opacity-0 shadow transition group-hover:opacity-100">
+              <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-brand-blue opacity-0 shadow-soft transition-all duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:opacity-100">
                 <Expand className="h-4 w-4" />
               </span>
               {image.is_placeholder ? (
