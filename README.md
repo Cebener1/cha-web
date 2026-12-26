@@ -263,7 +263,7 @@ The school's supplied logo and 23 photographs were optimised into `public/assets
 
 ## 7. Deployment
 
-Deployed to Vercel (project `boapetglobal-9012/cha-web`): https://cha-web-iota.vercel.app (latest production deployment `dpl_28WsFKgFcaLJcg5Qtgzur3Rojqjd`, commit `ec0107d`, also aliased to `cha-web-boapetglobal-9012.vercel.app` and reserved for `cha.com.ng`). The Vercel domain `cha.com.ng` has been added to the project and `NEXT_PUBLIC_SITE_URL` / Supabase Auth URLs now use `https://cha.com.ng`, but public DNS for `cha.com.ng` is not configured yet (it currently returns NXDOMAIN) — until DNS is set at the registrar, use the `cha-web-iota.vercel.app` URLs. Step-by-step DNS instructions are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#6-custom-domain).
+Deployed to Vercel (project `boapetglobal-9012/cha-web`): https://cha-web-iota.vercel.app (latest production deployment `dpl_BHPpdoGUVWyggXB4zc5Htjt4mjFi`, commit `6dedf86`, also aliased to `cha-web-boapetglobal-9012.vercel.app` and reserved for `cha.com.ng`). The Vercel domain `cha.com.ng` has been added to the project and `NEXT_PUBLIC_SITE_URL` / Supabase Auth URLs now use `https://cha.com.ng`, but public DNS for `cha.com.ng` is not configured yet (it currently returns NXDOMAIN) — until DNS is set at the registrar, use the `cha-web-iota.vercel.app` URLs. Step-by-step DNS instructions are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#6-custom-domain).
 
 GitHub repo: https://github.com/Cebener1/cha-web — `main` updated with the website, portal and latest enhancements (owner account `Cebener1`). Vercel is currently deployed via CLI; connect the repo in Vercel for automatic deploys. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#4-github-status-and-how-to-push).
 
@@ -273,7 +273,7 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for environment variables, redeploy
 
 ## 8. Verification summary
 
-The following were executed against the latest live deployment on Vercel (`https://cha-web-iota.vercel.app`, `dpl_28WsFKgFcaLJcg5Qtgzur3Rojqjd`, 26 December 2026):
+The following were executed against the live deployment on Vercel (`https://cha-web-iota.vercel.app`): the full suite on `dpl_28WsFKgFcaLJcg5Qtgzur3Rojqjd` (commit `ec0107d`), and typecheck, local production build plus `smoke.mjs` (22/22) on the footer-restyle deployment `dpl_BHPpdoGUVWyggXB4zc5Htjt4mjFi` (commit `6dedf86`) — all passed.
 
 - Typecheck: `tsgo --noEmit` (TypeScript native preview) passed on the final code; local `npm run build` also completed successfully (Next.js 15.5.31, all routes compiled).
 - `scripts/smoke.mjs https://cha-web-iota.vercel.app` — all 22 checks passed (all public pages, school sections, real logo/photos, day/night toggle, portal login + theme, sitemap, robots, admin redirect, login, 404, enquiry validation and honeypot)
