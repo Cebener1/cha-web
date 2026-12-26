@@ -9,14 +9,20 @@ import type { Payment } from '@/lib/portal/types';
 
 export const dynamic = 'force-dynamic';
 
+/** Paystack can append its own `reference` beside `trxref`, so a param may arrive as an array. */
+function firstParam(value: string | string[] | undefined) {
+  if (Array.isArray(value)) return (value[0] ?? '').trim();
+  return (value ?? '').trim();
+}
+
 export default async function PaymentCallbackPage({
   searchParams,
 }: {
-  searchParams: Promise<{ reference?: string; trxref?: string }>;
+  searchParams: Promise<{ reference?: string | string[]; trxref?: string | string[] }>;
 }) {
   const session = await requirePortal('fees');
   const params = await searchParams;
-  const reference = (params.reference || params.trxref || '').trim();
+  const reference = firstParam(params.reference) || firstParam(params.trxref);
 
   if (!reference) {
     return <Outcome tone="error" title="Missing payment reference" message="We could not find a payment reference to verify." />;
