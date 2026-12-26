@@ -9,7 +9,7 @@ A complete, premium school website, CMS and **school portal** for **Creative Han
 - **Live website:** https://cha-web-iota.vercel.app (custom domain `https://cha.com.ng` attached to Vercel and set as canonical, but public DNS is still pending — see §9)
 - **Admin CMS:** https://cha-web-iota.vercel.app/admin/login
 - **School portal:** https://cha-web-iota.vercel.app/portal/login
-- **Latest production deployment:** `dpl_GmdDZBbEkgphxA7yy2RgoAea8eS3` (26 Dec 2026, commit `4e6b182`)
+- **Latest production deployment:** `dpl_FisoCPTSoUDcYj3VcWF5zWf71u9q` (26 Dec 2026, commit `c111605`)
 - **Vercel project:** `boapetglobal-9012/cha-web`
 - **Source:** `G:\CHA\cha-web` (local Git repository, branch `main`)
 - **GitHub:** https://github.com/Cebener1/cha-web — `main` pushed as owner `Cebener1` (automatic Vercel deploys not connected yet)
@@ -83,7 +83,7 @@ A full KOK-style single-school portal adapted for CHA on the same Supabase proje
 13. **CBT/quiz runner polish** - `AssessmentRunner` (shared by quizzes and CBT) now shows a sticky timer/header, an answered-question count and jump navigator, highlights the last minute, warns before leaving while an attempt is open, and auto-submits at 00:00; answer keys remain server-only. CHA already had its own timed assessment engine, so KOK code was used as a parity reference rather than ported.
 14. **Team & account pages** - `/portal/team` and `/admin/users` were rebuilt with compact role/group cards, grouped collapsible user lists, `?group=` filter chips, compact create/edit forms and cross-links between portal team and Website CMS accounts.
 
-### Latest polish (26 December 2026, commits `ec0107d`, `6dedf86` and `4e6b182`)
+### Latest polish (26 December 2026, commits `ec0107d`, `6dedf86`, `4e6b182` and `c111605`)
 
 15. **Public website header/footer & day-mode contrast** - removed Gallery and Boarding from the header menu (pages remain live and are linked from the footer); footer's **Quick Links** block now uses a pill-style structure with four important links (Apply for Admission, School Portal, News & Events, Contact Us), and a separate **Quick Access** column carries four different important links (About Us, Academics, Boarding Facilities, Gallery). Day-mode cards now use `.site-card`/`.card` with stronger brand-blue borders (`rgba(18,48,143,0.16)`), deeper shadows, rings on icon chips and badges, and a deeper tinted background for `bg-brand-blueSoft/60` sections so white cards stand out; dark-mode overrides remain scoped under `.dark`.
 16. **Public animations** - added `drift-soft` background blobs, `tile-hover` icon chips, `arrow-slide` links/button arrows, `faq-item` open/hover states, image zoom frames, gallery pill hover/lift, header/footer hover effects and card lift across the home, about, academics, admissions, boarding, student-life, contact, news, article and gallery pages; all new motion is disabled under `prefers-reduced-motion` and neutralised on hover-less devices.
@@ -142,12 +142,12 @@ Where confirmed content does not exist yet:
 
 ## 5. Verification results
 
-The full verifier suite below ran and passed on production deployment `dpl_28WsFKgFcaLJcg5Qtgzur3Rojqjd` (commit `ec0107d`) on 26 December 2026. After the footer Quick Links (commit `6dedf86`) and Quick Access (commit `4e6b182`, `dpl_GmdDZBbEkgphxA7yy2RgoAea8eS3`) restyles, typecheck, production build, `smoke.mjs` (22/22) and live footer checks were re-run and passed; unless noted otherwise, earlier feature sections were verified on `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa` on 25 December 2026.
+The full verifier suite below ran and passed on production deployment `dpl_28WsFKgFcaLJcg5Qtgzur3Rojqjd` (commit `ec0107d`) on 26 December 2026. After the footer Quick Links (commit `6dedf86`) and Quick Access (commit `4e6b182`, `dpl_GmdDZBbEkgphxA7yy2RgoAea8eS3`) restyles and the full-screen portal action feedback (commit `c111605`, `dpl_FisoCPTSoUDcYj3VcWF5zWf71u9q`), typecheck, local production build, `smoke.mjs` (22/22), `verify-divisions.mjs` (30/30) and `verify-portal.mjs` (221/221) were re-run and passed, along with live footer checks and a client-bundle check confirming the overlay code ships; unless noted otherwise, earlier feature sections were verified on `dpl_4PwfFoKPxBp9pKcnJh72DfhtzjXa` on 25 December 2026.
 
 ### Build and types
 
 - `tsgo --noEmit` (TypeScript native preview) — passed with no errors after the latest changes. `npm run build` also completed successfully locally on 26 December 2026 after installing dependencies (Next.js 15.5.31, all routes compiled). On this low-memory machine regular `tsc` can hit Windows commit exhaustion, so `tsgo` is the quicker typecheck.
-- Vercel production builds - passed (Next.js 15.5.31, deployments READY and aliased to `cha-web-iota.vercel.app`), latest on `dpl_GmdDZBbEkgphxA7yy2RgoAea8eS3`.
+- Vercel production builds - passed (Next.js 15.5.31, deployments READY and aliased to `cha-web-iota.vercel.app`), latest on `dpl_FisoCPTSoUDcYj3VcWF5zWf71u9q`.
 - Earlier baseline (before the latest image/theme/section changes): local `npx tsc --noEmit` passed and a local `npm run build` passed.
 
 ### Production smoke test — `node scripts/smoke.mjs https://cha-web-iota.vercel.app`
