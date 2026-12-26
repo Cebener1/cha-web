@@ -4,19 +4,6 @@ import type { SiteSettings } from '@/lib/types';
 import { telHref, whatsappHref } from '@/lib/utils';
 
 const QUICK_LINKS = [
-  { href: '/about', label: 'About Us' },
-  { href: '/academics', label: 'Academics' },
-  { href: '/admissions', label: 'Admissions' },
-  { href: '/boarding', label: 'Boarding Facilities' },
-  { href: '/student-life', label: 'Student Life' },
-  { href: '/gallery', label: 'Gallery' },
-  { href: '/news', label: 'News & Events' },
-  { href: '/contact', label: 'Contact Us' },
-  { href: '/portal/login', label: 'School Portal' },
-  { href: '/admin/login', label: 'Website Admin' },
-];
-
-const QUICK_ACCESS = [
   { href: '/admissions#enquiry', label: 'Apply for Admission' },
   { href: '/portal/login', label: 'School Portal' },
   { href: '/news', label: 'News & Events' },
@@ -38,7 +25,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
       <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-gold/10 blur-3xl drift-soft" />
       <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-brand-orange/10 blur-3xl drift-soft [animation-delay:-7s]" />
       <div className="container-x relative py-14 sm:py-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.85fr_0.85fr_1.2fr]">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.85fr_1.2fr]">
           <div>
             <div className="flex items-center gap-3">
               {settings.logo_url ? (
@@ -78,21 +65,8 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
 
           <div>
             <h3 className="font-heading text-sm font-bold uppercase tracking-[0.18em] text-brand-gold">Quick Links</h3>
-            <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm lg:grid-cols-1">
-              {QUICK_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="inline-flex items-center text-blue-100/85 transition-all duration-300 hover:translate-x-1 hover:text-brand-gold">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-heading text-sm font-bold uppercase tracking-[0.18em] text-brand-gold">Quick Access</h3>
             <ul className="mt-5 grid gap-2.5 text-sm">
-              {QUICK_ACCESS.map((link) => (
+              {QUICK_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
