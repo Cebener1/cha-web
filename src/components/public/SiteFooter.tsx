@@ -10,6 +10,13 @@ const QUICK_LINKS = [
   { href: '/contact', label: 'Contact Us' },
 ];
 
+const QUICK_ACCESS = [
+  { href: '/about', label: 'About Us' },
+  { href: '/academics', label: 'Academics' },
+  { href: '/boarding', label: 'Boarding Facilities' },
+  { href: '/gallery', label: 'Gallery' },
+];
+
 export function SiteFooter({ settings }: { settings: SiteSettings }) {
   const wa = whatsappHref(settings.whatsapp);
   const year = new Date().getFullYear();
@@ -25,7 +32,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
       <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-gold/10 blur-3xl drift-soft" />
       <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-brand-orange/10 blur-3xl drift-soft [animation-delay:-7s]" />
       <div className="container-x relative py-14 sm:py-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.85fr_1.2fr]">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.85fr_0.85fr_1.2fr]">
           <div>
             <div className="flex items-center gap-3">
               {settings.logo_url ? (
@@ -67,6 +74,23 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
             <h3 className="font-heading text-sm font-bold uppercase tracking-[0.18em] text-brand-gold">Quick Links</h3>
             <ul className="mt-5 grid gap-2.5 text-sm">
               {QUICK_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-blue-50/90 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-gold/60 hover:bg-brand-gold/15 hover:text-brand-gold hover:shadow-[0_10px_24px_-14px_rgba(245,180,0,0.65)]"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-brand-gold transition-transform duration-300 group-hover:scale-150" aria-hidden="true" />
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-heading text-sm font-bold uppercase tracking-[0.18em] text-brand-gold">Quick Access</h3>
+            <ul className="mt-5 grid gap-2.5 text-sm">
+              {QUICK_ACCESS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
