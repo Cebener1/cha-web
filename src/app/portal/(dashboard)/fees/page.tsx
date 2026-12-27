@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Banknote, Building2, CalendarDays, CreditCard, Globe, ReceiptText, Search, Trash2, Wallet } from 'lucide-react';
+import { Banknote, Building2, CalendarDays, CreditCard, Globe, ReceiptText, Search, ShieldCheck, Trash2, Wallet } from 'lucide-react';
 import { PortalPageHeader, Panel, Field, Badge, EmptyState, StatCard, Notice } from '@/components/portal/ui';
 import { ActionForm } from '@/components/admin/ActionForm';
 import { PayNowButton } from '@/components/portal/PayNowButton';
@@ -11,7 +11,7 @@ import { getPortalClient } from '@/lib/portal/scoped-client';
 import { getPortalSettings } from '@/lib/portal/data';
 import { summariseStudentFees } from '@/lib/portal/fees';
 import { resolvePaymentConfig } from '@/lib/portal/payments';
-import { formatNaira, formatPortalDate, fullName, PAYMENT_METHOD_LABELS, FEE_TYPE_LABELS } from '@/lib/portal/utils';
+import { formatNaira, formatPortalDate, fullName, todayISO, PAYMENT_METHOD_LABELS, FEE_TYPE_LABELS } from '@/lib/portal/utils';
 import {
   DAILY_COLLECTION_METHODS,
   SCHOOL_TIME_ZONE,
@@ -21,7 +21,7 @@ import {
   summariseDailyCollection,
   type DailyCollectionMethod,
 } from '@/lib/portal/daily-collection';
-import { deletePaymentAction, recordPaymentAction } from '@/actions/portal/fees';
+import { approvePaymentAction, deletePaymentAction, recordPaymentAction, rejectPaymentAction, submitManualPaymentAction } from '@/actions/portal/fees';
 import type { FeeCategory, Payment, PortalStudent } from '@/lib/portal/types';
 
 export const dynamic = 'force-dynamic';
@@ -35,8 +35,16 @@ const METHOD_ICONS: Record<DailyCollectionMethod, typeof Banknote> = {
   other: ReceiptText,
 };
 
-function PaymentStatusBadge({ status }: { status: string }) {
-  return <Badge tone={status === 'completed' ? 'green' : status === 'pending' ? 'gold' : 'red'}>{status === 'completed' ? 'Completed' : status === 'pending' ? 'Pending' : 'Failed'}</Badge>;
+/** A bank-transfer/POS payment submitted by a parent or student for approval. */
+function isManualSubmission(payment: Payment) {
+  return Boolean(payment.submitted_by) && (payment.method === 'bank_transfer' || payment.method === 'pos');
+}
+
+function PaymentStatusBadge({ status, manual = false }: { status: string; manual?: boolean }) {
+  if (status === 'completed') return <Badge tone="green">Completed</Badge>;
+  if (status === 'pending') return <Badge tone="gold">{manual ? 'Awaiting approval' : 'Pending'}</Badge>;
+  if (status === 'rejected') return <Badge tone="red">Rejected</Badge>;
+  return <Badge tone="red">Failed</Badge>;
 }
 
 export default async function FeesPage({ searchParams }: { searchParams: Promise<{ q?: string; day?: string }> }) {
@@ -69,15 +77,31 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
   if (family) {
     const summaries = allStudents.map((student) => ({ student, summary: summariseStudentFees(student, categories, completed) }));
     const activeCategories = categories.filter((c) => c.is_active);
+    const familyPaymentStudents: PaymentStudentOption[] = summaries.map(({ student, summary }) => ({
+      id: student.id,
+      name: fullName(student),
+      className: student.class_name ?? null,
+      admissionNo: student.admission_no,
+      balance: summary.balance,
+      owing: summary.categories
+        .filter(({ balance }) => balance > 0)
+        .map(({ category, balance }) => ({ id: category.id, name: category.name, balance })),
+    }));
+    const familyPaymentCategories: PaymentCategoryOption[] = activeCategories.map((category) => ({
+      id: category.id,
+      name: category.name,
+      amount: Number(category.amount || 0),
+      className: category.class_name ?? null,
+    }));
     return (
       <div>
         <PortalPageHeader
           title="Fees & payments"
-          description="See what has been billed to your child, what has been paid and what is outstanding. Online payments are confirmed securely through Paystack."
+          description="See what has been billed to your child, what has been paid and what is outstanding. Pay online with Paystack, or submit a bank-transfer / POS payment for approval by the accounts office."
         />
 
         {!config?.enabled ? (
-          <div className="mb-5"><Notice tone="amber">Online payment is not enabled yet. You can view your balances here and pay at the school office. Ask the school for a receipt so your record is updated.</Notice></div>
+          <div className="mb-5"><Notice tone="amber">Online Paystack payment is not enabled yet. You can still submit a bank-transfer or POS payment below for approval, or pay at the school office. Ask the school for a receipt so your record is updated.</Notice></div>
         ) : config.mode === 'test' ? (
           <div className="mb-5"><Notice tone="blue">Payments are currently in test mode. Use only Paystack test cards; no real money will be charged.</Notice></div>
         ) : null}
@@ -88,9 +112,47 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
           <Panel><EmptyState icon={<ReceiptText className="h-5 w-5" />} title="No fees have been set up yet" description="The school has not configured fee categories. Please check back later." /></Panel>
         ) : (
           <div className="space-y-6">
+            <details className="rounded-xl border border-slate-200 bg-white shadow-sm sm:rounded-2xl" open>
+              <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-3 sm:px-5 sm:py-4 [&::-webkit-details-marker]:hidden">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-goldSoft text-brand-blue sm:h-9 sm:w-9"><Building2 className="h-4 w-4" /></span>
+                <span className="min-w-0">
+                  <span className="block font-heading text-[13px] font-bold text-slate-900 sm:text-base">Submit a bank transfer or POS payment</span>
+                  <span className="mt-0.5 block text-[11px] leading-4 text-slate-500 sm:text-xs sm:leading-5">Paid at a bank or by POS? Send the payment details for the accounts office to confirm and add to your child’s record.</span>
+                </span>
+              </summary>
+              <div className="border-t border-slate-100 p-3 sm:p-5">
+                <ActionForm action={submitManualPaymentAction} submitLabel="Submit for approval" resetOnSuccess>
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <PaymentRecordFields students={familyPaymentStudents} categories={familyPaymentCategories} />
+                    <Field label="Payment method *" htmlFor="submit-method">
+                      <select id="submit-method" name="method" defaultValue="bank_transfer" className="admin-input">
+                        <option value="bank_transfer">Bank transfer</option>
+                        <option value="pos">POS</option>
+                      </select>
+                    </Field>
+                    <Field label="Bank/POS reference or teller no. *" htmlFor="submit-reference" hint="Shown to the accounts office to confirm your payment.">
+                      <input inputMode="text" id="submit-reference" name="reference" required minLength={3} maxLength={80} className="admin-input font-mono" placeholder="e.g. TRF-123456789 or POS slip no." />
+                    </Field>
+                    <Field label="Date paid" htmlFor="submit-date" hint="Leave blank for today.">
+                      <input id="submit-date" name="paid_at" type="date" defaultValue={todayISO()} className="admin-input" />
+                    </Field>
+                    <Field label="Notes" htmlFor="submit-notes" className="md:col-span-2 lg:col-span-2">
+                      <input inputMode="text" id="submit-notes" name="notes" maxLength={500} className="admin-input" placeholder="e.g. Teller number, part payment, paying for both children" />
+                    </Field>
+                  </div>
+                </ActionForm>
+                <div className="mt-4 flex items-start gap-2 rounded-xl border border-brand-blue/20 bg-brand-blueSoft/40 p-3 text-[11px] leading-5 text-slate-600">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-blue" />
+                  <span>Submissions stay pending until the accounts office approves them. Pending amounts are not added to your balance or payment progress, and you can follow the status in the payment history below.</span>
+                </div>
+              </div>
+            </details>
+
             {summaries.map(({ student, summary }) => {
               const studentPayments = payments.filter((p) => p.student_id === student.id).slice(0, 12);
               const payableCategories = summary.categories.filter((c) => c.balance > 0);
+              const pendingSubmissions = payments.filter((p) => p.student_id === student.id && p.status === 'pending' && isManualSubmission(p));
+              const pendingTotal = pendingSubmissions.reduce((sum, p) => sum + Number(p.amount || 0), 0);
               return (
                 <Panel
                   key={student.id}
@@ -98,6 +160,13 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                   description={`Admission no: ${student.admission_no}`}
                   actions={<Badge tone={summary.balance > 0 ? 'orange' : 'green'}>{summary.balance > 0 ? `${formatNaira(summary.balance)} outstanding` : 'Fees up to date'}</Badge>}
                 >
+                  {pendingSubmissions.length > 0 ? (
+                    <div className="mb-4">
+                      <Notice tone="amber">
+                        {pendingSubmissions.length} payment submission{pendingSubmissions.length === 1 ? '' : 's'} totalling {formatNaira(pendingTotal)} {pendingSubmissions.length === 1 ? 'is' : 'are'} awaiting school approval. Your paid total and balance will update once the accounts office confirms.
+                      </Notice>
+                    </div>
+                  ) : null}
                   <div className="grid gap-4 sm:grid-cols-3">
                     <div className="rounded-xl sm:rounded-2xl bg-brand-blueSoft/60 p-3 sm:p-4">
                       <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-blue">Total billed</p>
@@ -186,11 +255,19 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                             {studentPayments.map((p) => (
                               <tr key={p.id}>
                                 <td className="px-4 py-3 text-slate-600">{formatPortalDate(p.paid_at)}</td>
-                                <td className="px-4 py-3 font-mono text-[11px] text-slate-500">{p.reference}</td>
+                                <td className="px-4 py-3 font-mono text-[11px] text-slate-500">
+                                  <span className="block">{p.reference}</span>
+                                  {p.external_reference ? <span className="block text-[10px] text-slate-400">Bank/POS ref: {p.external_reference}</span> : null}
+                                </td>
                                 <td className="px-4 py-3 text-slate-600">{p.category_id ? categoryMap.get(p.category_id)?.name ?? 'General payment' : 'General payment'}</td>
                                 <td className="px-4 py-3 text-slate-600">{PAYMENT_METHOD_LABELS[p.method] ?? p.method}</td>
                                 <td className="px-4 py-3 text-right font-semibold text-slate-900">{formatNaira(p.amount)}</td>
-                                <td className="px-4 py-3"><PaymentStatusBadge status={p.status} /></td>
+                                <td className="px-4 py-3">
+                                  <PaymentStatusBadge status={p.status} manual={isManualSubmission(p)} />
+                                  {p.status === 'rejected' && p.review_notes ? (
+                                    <p className="mt-1 max-w-[200px] text-[10px] leading-4 text-red-600">Reason: {p.review_notes}</p>
+                                  ) : null}
+                                </td>
                               </tr>
                             ))}
                           </tbody>
@@ -227,6 +304,9 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
     : summaries;
   const activeCategories = categories.filter((c) => c.is_active);
   const recentPayments = payments.slice(0, 60);
+  const pendingSubmissions = payments
+    .filter((p) => p.status === 'pending' && isManualSubmission(p) && studentMap.has(p.student_id))
+    .sort((a, b) => new Date(b.created_at ?? b.paid_at).getTime() - new Date(a.created_at ?? a.paid_at).getTime());
   const daily = summariseDailyCollection(payments, dayParam);
   const dailyDayLabel = formatSchoolDay(daily.day, { weekday: 'long' });
   const dailyMethodTiles = DAILY_COLLECTION_METHODS.filter(
@@ -267,7 +347,78 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
 
   return (
     <div>
-      <PortalPageHeader title="Fees & payments" description="Record payments received at the school office, track outstanding balances and overview online Paystack payments." />
+      <PortalPageHeader title="Fees & payments" description="Approve bank-transfer/POS payment submissions from families, record payments received at the school office, track outstanding balances and overview online Paystack payments." />
+
+      <Panel
+        title="Payment approvals"
+        description="Bank-transfer and POS payments submitted by students and parents. Approving adds the payment to confirmed fees and balances; rejecting keeps it out of balances."
+        className="mb-6"
+        actions={<Badge tone={pendingSubmissions.length > 0 ? 'gold' : 'green'}>{pendingSubmissions.length > 0 ? `${pendingSubmissions.length} awaiting approval` : 'All caught up'}</Badge>}
+      >
+        {pendingSubmissions.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-slate-300 px-4 py-5 text-center text-xs text-slate-500">
+            No bank-transfer or POS payment submissions are waiting for approval. New submissions from students and parents appear here.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {pendingSubmissions.map((p) => {
+              const student = studentMap.get(p.student_id);
+              const category = p.category_id ? categoryMap.get(p.category_id) : null;
+              return (
+                <div key={p.id} className="rounded-xl border border-slate-200 p-3 sm:p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-800">
+                        {student ? fullName(student) : 'Unknown student'}
+                        <span className="font-normal text-slate-500"> · {student?.class_name ?? ''}</span>
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-slate-500">
+                        {category?.name ?? 'General payment'} · {PAYMENT_METHOD_LABELS[p.method] ?? p.method} · paid {formatPortalDate(p.paid_at)}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[11px] text-slate-600">
+                        Bank/POS ref: {p.external_reference || '—'}
+                        <span className="text-slate-400"> · Request {p.reference}</span>
+                      </p>
+                      {p.notes ? <p className="mt-1 text-[11px] text-slate-500">Family note: {p.notes}</p> : null}
+                      <p className="mt-0.5 text-[10px] text-slate-400">Submitted {formatPortalDate(p.created_at ?? p.paid_at)}</p>
+                    </div>
+                    <p className="font-heading text-lg font-extrabold text-slate-900">{formatNaira(p.amount)}</p>
+                  </div>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-[auto_1fr] sm:items-start">
+                    <ActionForm
+                      action={approvePaymentAction}
+                      submitLabel="Approve & confirm"
+                      compact
+                      confirmText={`Approve ${formatNaira(p.amount)} ${PAYMENT_METHOD_LABELS[p.method] ?? p.method} payment for ${student ? fullName(student) : 'this student'}? It will be added to confirmed payments and balances.`}
+                      submitClassName="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                    >
+                      <input type="hidden" name="id" value={p.id} />
+                    </ActionForm>
+                    <ActionForm
+                      action={rejectPaymentAction}
+                      submitLabel="Reject submission"
+                      compact
+                      resetOnSuccess
+                      confirmText="Reject this payment submission? It will stay out of confirmed balances and the family can submit a corrected entry."
+                      submitClassName="mt-2 inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <input type="hidden" name="id" value={p.id} />
+                      <input
+                        inputMode="text"
+                        name="review_notes"
+                        maxLength={300}
+                        placeholder="Reason for rejection (optional, shown to the family)"
+                        aria-label={`Rejection reason for ${student ? fullName(student) : 'payment'}`}
+                        className="admin-input !py-1.5 text-xs"
+                      />
+                    </ActionForm>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Panel>
 
       <Panel
         title="Fees Daily Collection"
@@ -373,7 +524,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <p className="font-heading text-sm font-bold text-slate-900">{formatNaira(p.amount)}</p>
-                      <PaymentStatusBadge status={p.status} />
+                      <PaymentStatusBadge status={p.status} manual={isManualSubmission(p)} />
                     </div>
                   </div>
                 );
@@ -471,12 +622,13 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-slate-800">{student ? fullName(student) : 'Unknown student'} <span className="font-normal text-slate-500">· {student?.class_name ?? ''}</span></p>
                         <p className="mt-0.5 text-[11px] text-slate-500">{category?.name ?? 'General payment'} · {PAYMENT_METHOD_LABELS[p.method] ?? p.method} · {formatPortalDate(p.paid_at)}</p>
-                        <p className="mt-0.5 truncate font-mono text-[10px] text-slate-400">{p.reference}{p.gateway_reference ? ` · gateway ${p.gateway_reference}` : ''}</p>
+                        <p className="mt-0.5 truncate font-mono text-[10px] text-slate-400">{p.reference}{p.external_reference ? ` · bank/POS ref ${p.external_reference}` : ''}{p.gateway_reference ? ` · gateway ${p.gateway_reference}` : ''}</p>
                         {p.notes ? <p className="mt-1 text-[11px] text-slate-500">{p.notes}</p> : null}
+                        {p.review_notes ? <p className="mt-1 text-[11px] text-slate-500">Review note: {p.review_notes}</p> : null}
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-1.5">
                         <p className="font-heading text-sm font-bold text-slate-900">{formatNaira(p.amount)}</p>
-                        <PaymentStatusBadge status={p.status} />
+                        <PaymentStatusBadge status={p.status} manual={isManualSubmission(p)} />
                         <ActionForm action={deletePaymentAction} submitLabel="Delete" compact confirmText={`Delete payment ${p.reference} of ${formatNaira(p.amount)}? This cannot be undone.`} submitClassName="rounded-lg border border-red-200 px-2.5 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50">
                           <input type="hidden" name="id" value={p.id} />
                         </ActionForm>

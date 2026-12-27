@@ -45,6 +45,7 @@ export default async function FeeAnalyticsPage() {
   });
   const topDebtors = summaries.filter((x) => x.summary.balance > 0).sort((a, b) => b.summary.balance - a.summary.balance).slice(0, 15);
   const pendingCount = payments.filter((p) => p.status === 'pending').length;
+  const rejectedCount = payments.filter((p) => p.status === 'rejected').length;
   const failedCount = payments.filter((p) => p.status === 'failed').length;
 
   return (
@@ -110,7 +111,7 @@ export default async function FeeAnalyticsPage() {
           )}
         </Panel>
 
-        <Panel title="Payments by method" description="Confirmed payments only. Pending and failed online transactions are excluded from collected totals." collapsible>
+        <Panel title="Payments by method" description="Confirmed payments only. Pending items (including family bank-transfer/POS submissions awaiting approval), rejected submissions and failed online transactions are excluded from collected totals." collapsible>
           <div className="space-y-3">
             {methodRows.map((row) => {
               const totalCompleted = methodRows.reduce((sum, r) => sum + r.total, 0);
@@ -126,7 +127,7 @@ export default async function FeeAnalyticsPage() {
               );
             })}
           </div>
-          <p className="mt-4 text-[11px] text-slate-500">Pending online payments: {pendingCount} · Failed online payments: {failedCount}</p>
+          <p className="mt-4 text-[11px] text-slate-500">Pending payments: {pendingCount} · Rejected submissions: {rejectedCount} · Failed online payments: {failedCount}</p>
         </Panel>
 
         <Panel title="Largest outstanding balances" description="Active students with the highest unpaid balances." collapsible>

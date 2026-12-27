@@ -62,6 +62,10 @@ export function PaymentRecordFields({
     owing.length === 1 && Math.abs(owing[0].balance - totalOwed) < 0.005;
   const showTotalOption = totalOwed > 0 && !singleCategoryCoversTotal;
   const hasOutstandingOptions = owing.length > 0 || showTotalOption;
+  // Class-specific fees only apply to students in that class.
+  const visibleCategories = student?.className
+    ? categories.filter((item) => !item.className || item.className === student.className)
+    : categories;
 
   function handleStudentChange(event: ChangeEvent<HTMLSelectElement>) {
     setStudentId(event.target.value);
@@ -126,7 +130,7 @@ export function PaymentRecordFields({
           className="admin-input"
         >
           <option value="">General payment</option>
-          {categories.map((item) => (
+          {visibleCategories.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name} · {formatNaira(item.amount)}
               {item.className ? ` · ${item.className}` : ''}

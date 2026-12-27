@@ -99,11 +99,19 @@ export interface Payment {
   reference: string;
   term: string | null;
   session: string | null;
-  status: 'pending' | 'completed' | 'failed';
+  status: 'pending' | 'completed' | 'failed' | 'rejected';
   gateway: string | null;
   gateway_reference: string | null;
+  /** Bank/POS transaction reference or teller number supplied by the family. */
+  external_reference?: string | null;
   paid_at: string;
   recorded_by: string | null;
+  /** Portal user (parent/student) who submitted a manual payment for approval. */
+  submitted_by?: string | null;
+  /** Staff member who approved or rejected a submitted payment. */
+  reviewed_by?: string | null;
+  reviewed_at?: string | null;
+  review_notes?: string | null;
   notes: string | null;
   created_at?: string;
 }
@@ -225,7 +233,7 @@ export interface AttendanceRecord {
   id: string;
   student_id: string;
   date: string;
-  status: 'present' | 'absent' | 'late';
+  status: 'present' | 'absent';
   class_name: string | null;
   marked_by: string | null;
 }

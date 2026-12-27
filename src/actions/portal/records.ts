@@ -7,7 +7,7 @@ import { int, optionalStr, str } from '@/lib/portal/form';
 import type { ActionState } from '@/lib/types';
 import type { SubjectResult } from '@/lib/portal/types';
 
-const ATTENDANCE_STATUSES = ['present', 'absent', 'late'];
+const ATTENDANCE_STATUSES = ['present', 'absent'];
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const AUDIENCES = ['everyone', 'parents', 'students', 'staff'];
 const MESSAGE_STATUSES = ['new', 'read', 'replied', 'closed'];

@@ -402,7 +402,7 @@ async function main() {
   // Attendance records
   const attendance = [];
   const attDates = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-21', '2026-12-22'];
-  const attPattern = { 1: ['present', 'present', 'present', 'late', 'present', 'present', 'present'], 2: ['present', 'present', 'present', 'present', 'absent', 'present', 'present'], 3: ['present', 'late', 'present', 'present', 'present', 'present', 'present'], 4: ['present', 'present', 'present', 'present', 'present', 'late', 'present'], 5: ['present', 'present', 'absent', 'present', 'present', 'present', 'present'] };
+  const attPattern = { 1: ['present', 'present', 'present', 'absent', 'present', 'present', 'present'], 2: ['present', 'present', 'present', 'present', 'absent', 'present', 'present'], 3: ['present', 'absent', 'present', 'present', 'present', 'present', 'present'], 4: ['present', 'present', 'present', 'present', 'present', 'absent', 'present'], 5: ['present', 'present', 'absent', 'present', 'present', 'present', 'present'] };
   let attNo = 0;
   for (const [studentNo, statuses] of Object.entries(attPattern)) {
     const s = students[Number(studentNo) - 1];

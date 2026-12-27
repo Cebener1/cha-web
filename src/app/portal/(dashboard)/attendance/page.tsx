@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CalendarCheck, CheckCircle2, Clock, UserX } from 'lucide-react';
+import { CalendarCheck, CheckCircle2, TrendingUp, UserX } from 'lucide-react';
 import { PortalPageHeader, Panel, Field, Badge, EmptyState, StatCard, Notice } from '@/components/portal/ui';
 import { ActionForm } from '@/components/admin/ActionForm';
 import { requirePortal } from '@/lib/portal/auth';
@@ -11,12 +11,14 @@ import { markAttendanceAction } from '@/actions/portal/records';
 import type { AttendanceRecord, PortalStudent } from '@/lib/portal/types';
 
 export const dynamic = 'force-dynamic';
-const STATUSES = ['present', 'absent', 'late'] as const;
-const STATUS_LABELS: Record<string, string> = { present: 'Present', absent: 'Absent', late: 'Late' };
-const STATUS_TONE: Record<string, 'green' | 'red' | 'orange'> = { present: 'green', absent: 'red', late: 'orange' };
+const STATUSES = ['present', 'absent'] as const;
+const STATUS_LABELS: Record<string, string> = { present: 'Present', absent: 'Absent' };
+const STATUS_TONE: Record<string, 'green' | 'red'> = { present: 'green', absent: 'red' };
 
 function AttendanceBadge({ status }: { status: string }) {
-  return <Badge tone={STATUS_TONE[status] ?? 'slate'}>{STATUS_LABELS[status] ?? status}</Badge>;
+  // Defensive fallback for any legacy rows: attendance is Present or Absent only.
+  const normalised = status === 'present' ? 'present' : 'absent';
+  return <Badge tone={STATUS_TONE[normalised]}>{STATUS_LABELS[normalised]}</Badge>;
 }
 
 export default async function AttendancePage({
@@ -41,12 +43,9 @@ export default async function AttendancePage({
     ]);
     const students = (studentsRes.data ?? []) as PortalStudent[];
     const records = (recordsRes.data ?? []) as AttendanceRecord[];
-    const counts = {
-      present: records.filter((r) => r.status === 'present').length,
-      absent: records.filter((r) => r.status === 'absent').length,
-      late: records.filter((r) => r.status === 'late').length,
-    };
-    const rate = records.length > 0 ? Math.round((counts.present / records.length) * 100) : 0;
+    const presentCount = records.filter((r) => r.status === 'present').length;
+    const absentCount = records.length - presentCount;
+    const rate = records.length > 0 ? Math.round((presentCount / records.length) * 100) : 0;
 
     return (
       <div>
@@ -58,9 +57,9 @@ export default async function AttendancePage({
           <>
             <div className="mb-6 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
               <StatCard label="Days recorded" value={records.length} hint="Across all linked children" icon={<CalendarCheck className="h-4 w-4" />} />
-              <StatCard label="Present" value={counts.present} hint={`${rate}% attendance rate`} tone="green" icon={<CheckCircle2 className="h-4 w-4" />} />
-              <StatCard label="Late" value={counts.late} hint="Arrived after roll call" tone="gold" icon={<Clock className="h-4 w-4" />} />
-              <StatCard label="Absent" value={counts.absent} hint="Missed school days" tone="orange" icon={<UserX className="h-4 w-4" />} />
+              <StatCard label="Present" value={presentCount} hint="Days marked present" tone="green" icon={<CheckCircle2 className="h-4 w-4" />} />
+              <StatCard label="Absent" value={absentCount} hint="Days marked absent" tone="orange" icon={<UserX className="h-4 w-4" />} />
+              <StatCard label="Attendance rate" value={`${rate}%`} hint="Present ÷ days recorded" tone="gold" icon={<TrendingUp className="h-4 w-4" />} />
             </div>
 
             <div className="space-y-6">

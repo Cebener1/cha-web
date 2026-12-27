@@ -78,36 +78,108 @@ const refs = {
   slotId: null,
   termResultIds: [],
   attendanceIds: [],
+  paymentIds: [],
   feeCategoryIds: [],
   libraryIds: [],
   createdPointsIds: [],
   miscIds: [],
 };
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Retry transient network failures (Node fetch can throw "fetch failed" spuriously). */
+async function withNetworkRetry(label, fn, attempts = 5) {
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      const result = await fn();
+      if (result?.error) {
+        const message = String(result.error.message ?? result.error);
+        if (!/fetch failed|ECONNRESET|ETIMEDOUT|terminated|network/i.test(message)) return result;
+        lastError = result.error;
+      } else {
+        return result;
+      }
+    } catch (error) {
+      const message = String(error?.message ?? error);
+      if (!/fetch failed|ECONNRESET|ETIMEDOUT|terminated|network/i.test(message)) throw error;
+      lastError = error;
+    }
+    if (attempt < attempts) await sleep(1000 * attempt);
+  }
+  throw new Error(`${label}: ${lastError?.message ?? lastError ?? 'network failure'}`);
+}
+
+async function findAuthUserByEmail(email) {
+  for (let page = 1; page <= 20; page += 1) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    must(error, 'list auth users');
+    const found = (data?.users ?? []).find((u) => u.email?.toLowerCase() === email.toLowerCase());
+    if (found) return found;
+    if ((data?.users ?? []).length < 1000) break;
+  }
+  return null;
+}
+
 async function createTempUser(key, role) {
   const email = `pc.${tag}.${key}@example.com`;
-  const { data, error } = await admin.auth.admin.createUser({
-    email,
-    password: PASSWORD,
-    email_confirm: true,
-    user_metadata: { full_name: `PC ${key}` },
-  });
-  must(error, `create user ${key}`);
-  const user = data.user;
-  refs.userIds.push(user.id);
-  const { error: profileError } = await admin
-    .from('profiles')
-    .upsert({ id: user.id, email, full_name: `PC ${key}`, role, active: true }, { onConflict: 'id' });
-  must(profileError, `profile ${key}`);
+  let user = null;
+  let lastError = null;
+  for (let attempt = 1; attempt <= 6 && !user; attempt += 1) {
+    try {
+      const { data, error } = await admin.auth.admin.createUser({
+        email,
+        password: PASSWORD,
+        email_confirm: true,
+        user_metadata: { full_name: `PC ${key}` },
+      });
+      if (!error && data?.user) {
+        user = data.user;
+        break;
+      }
+      if (error && /already|exists|registered/i.test(error.message)) {
+        user = await findAuthUserByEmail(email);
+        if (user) break;
+      }
+      lastError = error ?? new Error('create user returned no user');
+    } catch (error) {
+      lastError = error;
+      // The request may have reached Supabase before the response dropped.
+      try {
+        const existing = await findAuthUserByEmail(email);
+        if (existing) {
+          user = existing;
+          break;
+        }
+      } catch {}
+    }
+    await sleep(1000 * attempt);
+  }
+  if (!user) throw lastError ?? new Error(`create user ${key}: failed`);
+  if (!refs.userIds.includes(user.id)) refs.userIds.push(user.id);
+  const profileResult = await withNetworkRetry(`profile ${key}`, () =>
+    admin.from('profiles').upsert({ id: user.id, email, full_name: `PC ${key}`, role, active: true }, { onConflict: 'id' }),
+  );
+  must(profileResult.error, `profile ${key}`);
   refs.users[key] = { id: user.id, email, password: PASSWORD, role };
   return refs.users[key];
 }
 
 async function anonSignIn(email, password) {
   const client = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data, error } = await client.auth.signInWithPassword({ email, password });
-  if (error || !data.session) throw error ?? new Error('sign-in failed');
-  return client;
+  let lastError = null;
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    try {
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
+      if (!error && data.session) return client;
+      lastError = error ?? new Error('sign-in failed');
+      if (!/fetch failed|ECONNRESET|ETIMEDOUT|terminated|network/i.test(String(lastError.message))) break;
+    } catch (error) {
+      lastError = error;
+    }
+    await sleep(1000 * attempt);
+  }
+  throw lastError ?? new Error('sign-in failed');
 }
 
 async function cookieFor(email, password) {
@@ -122,11 +194,23 @@ async function cookieFor(email, password) {
       },
     },
   });
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) throw error;
-  return Array.from(jar.entries())
-    .map(([name, value]) => `${name}=${value}`)
-    .join('; ');
+  let lastError = null;
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (!error) {
+        return Array.from(jar.entries())
+          .map(([name, value]) => `${name}=${value}`)
+          .join('; ');
+      }
+      lastError = error;
+      if (!/fetch failed|ECONNRESET|ETIMEDOUT|terminated|network/i.test(String(error.message))) break;
+    } catch (error) {
+      lastError = error;
+    }
+    await sleep(1000 * attempt);
+  }
+  throw lastError ?? new Error('sign-in failed');
 }
 
 async function page(path, cookie, options = {}) {
@@ -340,6 +424,14 @@ async function main() {
     must(attError, 'create attendance');
     refs.attendanceIds.push(attendance.id);
 
+    const { data: activeFee, error: activeFeeError } = await admin
+      .from('fee_categories')
+      .insert({ name: `PC Active Fee ${tag}`, category_type: 'tuition', amount: 5000, is_active: true, class_name: CLASS_A })
+      .select('*')
+      .single();
+    must(activeFeeError, 'create active fee category');
+    refs.feeCategoryIds.push(activeFee.id);
+
     const { data: results, error: resultsError } = await admin
       .from('term_results')
       .insert([
@@ -422,6 +514,14 @@ async function main() {
     check('teacher quiz detail shows answer key', teacherQuiz.text.includes(KEY));
     const teacherReading = await expectOk('/portal/reading', cookies.teacher, 'teacher reading page opens');
     check('teacher reading page shows answer key in editor', teacherReading.text.includes(KEY));
+    const teacherAttendance = await expectOk('/portal/attendance', cookies.teacher, 'teacher attendance page opens');
+    check(
+      'attendance offers only Present and Absent options (no Late)',
+      teacherAttendance.text.includes('value="present"') &&
+        teacherAttendance.text.includes('value="absent"') &&
+        !teacherAttendance.text.includes('value="late"') &&
+        !/\bLate\b/.test(teacherAttendance.text),
+    );
 
     // Parent pages.
     const parentPaths = [
@@ -434,6 +534,25 @@ async function main() {
     for (const [path, feature] of [['/portal/students', 'students'], ['/portal/messages', 'messages'], ['/portal/team', 'team'], ['/portal/admissions', 'admissions'], ['/portal/payment-settings', 'payment-settings'], ['/portal/fee-categories', 'fee-categories'], ['/portal/fee-analytics', 'fee-analytics']]) {
       await expectDenied(path, cookies.parent1, feature);
     }
+
+    const parentFees = await expectOk('/portal/fees', cookies.parent1, 'parent fees page opens for payment submission');
+    check(
+      'parent fees page has bank-transfer/POS approval form',
+      parentFees.text.includes('Submit a bank transfer or POS payment') &&
+        parentFees.text.includes('Submit for approval') &&
+        parentFees.text.includes('Bank/POS reference') &&
+        parentFees.text.includes('value="bank_transfer"') &&
+        parentFees.text.includes('value="pos"'),
+    );
+    check(
+      'portal header includes hamburger and profile menu triggers',
+      parentFees.text.includes('Open portal menu') && parentFees.text.includes('Open profile menu'),
+    );
+    const parentAttendance = await expectOk('/portal/attendance', cookies.parent1, 'parent attendance page opens');
+    check(
+      'parent attendance summary is Present/Absent only',
+      /\bPresent\b/.test(parentAttendance.text) && /\bAbsent\b/.test(parentAttendance.text) && !/\bLate\b/.test(parentAttendance.text),
+    );
 
     const parentResults = await expectOk('/portal/results', cookies.parent1, 'parent results page opens');
     check('parent results shows own published result', parentResults.text.includes(`PUBLISHED-COMMENT-${tag}`));
@@ -465,6 +584,19 @@ async function main() {
       await expectOk(path, cookies.student1, `student GET ${path} → 200`);
     }
     await expectDenied('/portal/students', cookies.student1, 'students');
+    const studentFees = await expectOk('/portal/fees', cookies.student1, 'student fees page opens for payment submission');
+    check(
+      'student fees page has bank-transfer/POS approval form',
+      studentFees.text.includes('Submit a bank transfer or POS payment') &&
+        studentFees.text.includes('Submit for approval') &&
+        studentFees.text.includes('value="bank_transfer"') &&
+        studentFees.text.includes('value="pos"'),
+    );
+    const studentAttendance = await expectOk('/portal/attendance', cookies.student1, 'student attendance page opens');
+    check(
+      'student attendance summary is Present/Absent only',
+      /\bPresent\b/.test(studentAttendance.text) && /\bAbsent\b/.test(studentAttendance.text) && !/\bLate\b/.test(studentAttendance.text),
+    );
     const studentAssignment = await expectOk(`/portal/assignments/${refs.assignmentId}`, cookies.student1, 'student assignment detail opens');
     check('student assignment detail hides answer key', !studentAssignment.text.includes(KEY));
     check('student assignment detail has submit form when open', studentAssignment.text.includes('Submit your work'));
@@ -492,6 +624,11 @@ async function main() {
     for (const path of ['/portal', '/portal/students', '/portal/fees', '/portal/fee-categories', '/portal/fee-analytics', '/portal/announcements', '/portal/profile']) {
       await expectOk(path, cookies.accountant, `accountant GET ${path} → 200`);
     }
+    const accountantFees = await expectOk('/portal/fees', cookies.accountant, 'accountant fees page opens');
+    check(
+      'accountant fees page shows payment approvals queue',
+      accountantFees.text.includes('Payment approvals') && accountantFees.text.includes('Bank-transfer and POS payments submitted by students and parents'),
+    );
     for (const [path, feature] of [['/portal/results', 'results'], ['/portal/achievements', 'achievements'], ['/portal/library', 'library'], ['/portal/tutor', 'tutor'], ['/portal/payment-settings', 'payment-settings']]) {
       await expectDenied(path, cookies.accountant, feature);
     }
@@ -622,6 +759,158 @@ async function main() {
     const accMat = await acc.from('learning_materials').insert({ title: 'x', class_name: CLASS_A });
     check('accountant cannot create learning materials', Boolean(accMat.error));
 
+    // Family bank-transfer/POS payment submissions and approval workflow.
+    const familyPaymentInsert = await p1.from('payments').insert({
+      student_id: s1.id,
+      amount: 2500,
+      method: 'bank_transfer',
+      reference: `CHA-PC-DIRECT-${tag}`,
+      status: 'pending',
+    });
+    check('family cannot insert payments directly (server action only)', Boolean(familyPaymentInsert.error));
+
+    const pendingRef = `CHA-TEST-BT-${tag}`;
+    const pendingExternalRef = `PC-TRF-${tag}`;
+    const { data: pendingPayment, error: pendingPaymentError } = await admin
+      .from('payments')
+      .insert({
+        student_id: s1.id,
+        category_id: activeFee.id,
+        amount: 2500,
+        method: 'bank_transfer',
+        reference: pendingRef,
+        external_reference: pendingExternalRef,
+        status: 'pending',
+        submitted_by: parent1.id,
+        paid_at: new Date().toISOString(),
+        notes: `PC approval test ${tag}`,
+      })
+      .select('*')
+      .single();
+    must(pendingPaymentError, 'create pending family payment');
+    refs.paymentIds.push(pendingPayment.id);
+
+    const p1Approve = await p1.from('payments').update({ status: 'completed', reviewed_by: parent1.id }).eq('id', pendingPayment.id).select('id');
+    const { data: pendingAfterFamily } = await admin.from('payments').select('status, reviewed_by').eq('id', pendingPayment.id).maybeSingle();
+    check(
+      'family cannot approve own payment directly',
+      pendingAfterFamily?.status === 'pending' && !pendingAfterFamily?.reviewed_by && (Boolean(p1Approve.error) || (p1Approve.data ?? []).length === 0),
+      `status=${pendingAfterFamily?.status}`,
+    );
+
+    const parentFeesPending = await expectOk('/portal/fees', cookies.parent1, 'parent fees page shows pending payment');
+    check(
+      'parent fees page shows pending submission awaiting approval',
+      parentFeesPending.text.includes('awaiting school approval') &&
+        parentFeesPending.text.includes(pendingRef) &&
+        parentFeesPending.text.includes(pendingExternalRef),
+    );
+    const accountantFeesPending = await expectOk('/portal/fees', cookies.accountant, 'accountant fees page shows approval queue');
+    check(
+      'accountant sees pending bank-transfer submission to approve',
+      accountantFeesPending.text.includes(pendingRef) &&
+        accountantFeesPending.text.includes(pendingExternalRef) &&
+        (accountantFeesPending.text.includes('Approve &amp; confirm') || accountantFeesPending.text.includes('Approve & confirm')) &&
+        accountantFeesPending.text.includes('Reject submission'),
+    );
+
+    const accApprove = await acc
+      .from('payments')
+      .update({
+        status: 'completed',
+        recorded_by: u.accountant.id,
+        reviewed_by: u.accountant.id,
+        reviewed_at: new Date().toISOString(),
+      })
+      .eq('id', pendingPayment.id)
+      .eq('status', 'pending')
+      .select('id');
+    const { data: approvedPayment } = await admin
+      .from('payments')
+      .select('status, recorded_by, reviewed_by, reviewed_at')
+      .eq('id', pendingPayment.id)
+      .maybeSingle();
+    check(
+      'accountant can approve pending family payment',
+      !accApprove.error &&
+        (accApprove.data ?? []).length === 1 &&
+        approvedPayment?.status === 'completed' &&
+        approvedPayment?.recorded_by === u.accountant.id &&
+        approvedPayment?.reviewed_by === u.accountant.id,
+      `status=${approvedPayment?.status}`,
+    );
+    const parentFeesApproved = await expectOk('/portal/fees', cookies.parent1, 'parent fees page shows approved payment');
+    check(
+      'parent fees page shows approved payment as completed',
+      parentFeesApproved.text.includes(pendingRef) && parentFeesApproved.text.includes('Completed'),
+    );
+
+    const rejectRef = `CHA-TEST-POS-${tag}`;
+    const { data: rejectPayment, error: rejectPaymentError } = await admin
+      .from('payments')
+      .insert({
+        student_id: s1.id,
+        category_id: activeFee.id,
+        amount: 1800,
+        method: 'pos',
+        reference: rejectRef,
+        external_reference: `PC-POS-${tag}`,
+        status: 'pending',
+        submitted_by: parent1.id,
+        paid_at: new Date().toISOString(),
+        notes: `PC rejection test ${tag}`,
+      })
+      .select('*')
+      .single();
+    must(rejectPaymentError, 'create rejectable family payment');
+    refs.paymentIds.push(rejectPayment.id);
+    const accReject = await acc
+      .from('payments')
+      .update({
+        status: 'rejected',
+        reviewed_by: u.accountant.id,
+        reviewed_at: new Date().toISOString(),
+        review_notes: `PC reason ${tag}`,
+      })
+      .eq('id', rejectPayment.id)
+      .eq('status', 'pending')
+      .select('id');
+    const { data: rejectedPayment } = await admin
+      .from('payments')
+      .select('status, reviewed_by, review_notes')
+      .eq('id', rejectPayment.id)
+      .maybeSingle();
+    check(
+      'accountant can reject pending family payment with a reason',
+      !accReject.error &&
+        (accReject.data ?? []).length === 1 &&
+        rejectedPayment?.status === 'rejected' &&
+        rejectedPayment?.reviewed_by === u.accountant.id &&
+        rejectedPayment?.review_notes === `PC reason ${tag}`,
+      `status=${rejectedPayment?.status}`,
+    );
+    const parentFeesRejected = await expectOk('/portal/fees', cookies.parent1, 'parent fees page shows rejected submission');
+    check(
+      'parent fees page shows rejected status and reason',
+      parentFeesRejected.text.includes(rejectRef) &&
+        parentFeesRejected.text.includes('Rejected') &&
+        parentFeesRejected.text.includes('Reason:') &&
+        parentFeesRejected.text.includes(`PC reason ${tag}`),
+    );
+
+    // Attendance accepts only present/absent at the database level.
+    const lateAttendance = await admin
+      .from('attendance_records')
+      .insert({ student_id: s1.id, date: '2026-01-06', status: 'late', class_name: CLASS_A, marked_by: u.teacher.id });
+    check('attendance database rejects Late status', Boolean(lateAttendance.error));
+    const absentAttendance = await admin
+      .from('attendance_records')
+      .insert({ student_id: s1.id, date: '2026-01-06', status: 'absent', class_name: CLASS_A, marked_by: u.teacher.id })
+      .select('id')
+      .single();
+    check('attendance database accepts Absent status', !absentAttendance.error && Boolean(absentAttendance.data?.id));
+    if (absentAttendance.data?.id) refs.attendanceIds.push(absentAttendance.data.id);
+
     // Registrar.
     const regStudent = await reg.from('students').insert({ admission_no: `PC-${tag}-R`, first_name: `Registrar${tag}`, surname: 'Created', class_name: CLASS_B }).select('id').single();
     check('registrar can enrol students', !regStudent.error && Boolean(regStudent.data?.id));
@@ -686,6 +975,7 @@ async function main() {
     }
     try {
       for (const { table, id } of refs.miscIds) await safeDelete(table, 'id', [id]);
+      await safeDelete('payments', 'id', refs.paymentIds);
       await safeDelete('reward_redemptions', 'reward_id', refs.rewardId ? [refs.rewardId] : []);
       await safeDelete('library_loans', 'id', refs.libraryIds);
       await safeDelete('point_entries', 'id', refs.createdPointsIds);

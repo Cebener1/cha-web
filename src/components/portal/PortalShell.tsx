@@ -1,16 +1,19 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Bell,
   ChevronDown,
   ChevronRight,
   ExternalLink,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu,
+  Settings,
   Shield,
   X,
 } from 'lucide-react';
@@ -50,26 +53,154 @@ function Avatar({
   name,
   url,
   className,
+  shape = 'circle',
+  ring = true,
 }: {
   name: string;
   url?: string | null;
   className?: string;
+  shape?: 'circle' | 'square';
+  ring?: boolean;
 }) {
+  const radius = shape === 'square' ? 'rounded-xl' : 'rounded-full';
+  const ringClass = ring ? 'ring-2 ring-brand-gold/70' : '';
   if (url) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={url} alt={name} className={cn('shrink-0 rounded-full object-cover ring-2 ring-brand-gold/70', className)} />
+      <img src={url} alt={name} className={cn('shrink-0 object-cover', radius, ringClass, className)} />
     );
   }
   return (
     <span
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-gold to-brand-orange font-heading text-xs font-extrabold text-brand-blueDark',
+        'flex shrink-0 items-center justify-center bg-gradient-to-br from-brand-gold to-brand-orange font-heading text-xs font-extrabold text-brand-blueDark',
+        radius,
+        ringClass,
         className,
       )}
     >
       {name.slice(0, 1).toUpperCase()}
     </span>
+  );
+}
+
+/** Top-right avatar trigger and dropdown: profile, announcements and sign out. */
+function ProfileMenu({
+  displayName,
+  email,
+  roleLabel,
+  avatarUrl,
+  canSeeAnnouncements,
+  signingOut,
+  onSignOut,
+}: {
+  displayName: string;
+  email: string | null;
+  roleLabel: string;
+  avatarUrl?: string | null;
+  canSeeAnnouncements: boolean;
+  signingOut: boolean;
+  onSignOut: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(event: MouseEvent | TouchEvent) {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false);
+    }
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Open profile menu"
+        className="tap-highlight-none flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 text-slate-600 transition hover:border-brand-blue/40 hover:bg-brand-blueSoft active:scale-[0.97]"
+      >
+        <Avatar name={displayName} url={avatarUrl} shape="square" ring={false} className="h-8 w-8 text-xs" />
+        <ChevronDown
+          className={cn('mr-0.5 h-3.5 w-3.5 shrink-0 transition-transform duration-200', open && 'rotate-180')}
+          aria-hidden="true"
+        />
+      </button>
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            role="menu"
+            aria-label="Account menu"
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-64 origin-top-right overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_22px_50px_-20px_rgba(3,10,35,0.55)]"
+          >
+            <div className="flex items-center gap-3 px-2.5 py-2.5">
+              <Avatar name={displayName} url={avatarUrl} shape="square" className="h-10 w-10 text-sm" />
+              <span className="min-w-0">
+                <span className="block truncate font-heading text-sm font-bold text-slate-900">{displayName}</span>
+                {email ? <span className="block truncate text-[11px] text-slate-500">{email}</span> : null}
+                <span className="mt-1 inline-flex rounded-full bg-brand-goldSoft px-2 py-0.5 text-[10px] font-bold text-brand-blue">
+                  {roleLabel}
+                </span>
+              </span>
+            </div>
+            <div className="my-1 h-px bg-slate-100" />
+            <Link
+              role="menuitem"
+              href="/portal/profile"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-[13px] font-medium text-slate-700 transition hover:bg-slate-100 hover:text-brand-blue"
+            >
+              <Settings className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" /> My profile
+            </Link>
+            {canSeeAnnouncements ? (
+              <Link
+                role="menuitem"
+                href="/portal/announcements"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-[13px] font-medium text-slate-700 transition hover:bg-slate-100 hover:text-brand-blue"
+              >
+                <Megaphone className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" /> Announcements
+              </Link>
+            ) : null}
+            <div className="my-1 h-px bg-slate-100" />
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                onSignOut();
+              }}
+              disabled={signingOut}
+              className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-[13px] font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+            >
+              <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" /> {signingOut ? 'Signing out…' : 'Sign out'}
+            </button>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </div>
   );
 }
 
@@ -143,6 +274,7 @@ export function PortalShell({
 
   const displayName = profile.full_name || profile.email || 'Portal user';
   const roleLabel = role ? PORTAL_ROLE_LABELS[role as PortalRole] : 'Portal user';
+  const canSeeAnnouncements = role ? canAccessFeature(role, 'announcements') : false;
 
   const bottomItems = useMemo(() => {
     const picked: PortalNavItem[] = [];
@@ -310,11 +442,20 @@ export function PortalShell({
 
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Mobile top bar */}
-      <div className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 backdrop-blur-xl lg:hidden">
-        <Link href="/portal" className="flex min-w-0 items-center gap-2.5">
+      {/* Mobile top bar: menu on the left, profile/avatar menu on the right */}
+      <div className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-slate-200 bg-white/95 px-2.5 backdrop-blur-xl lg:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="tap-highlight-none flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 active:scale-95"
+          aria-label="Open portal menu"
+          aria-expanded={open}
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+        <Link href="/portal" className="flex min-w-0 flex-1 items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={brandLogo} alt="Creative Hands Academy logo" className="h-10 w-auto shrink-0 object-contain" />
+          <img src={brandLogo} alt="Creative Hands Academy logo" className="h-9 w-auto shrink-0 object-contain sm:h-10" />
           <span className="min-w-0">
             <span className="block truncate font-heading text-sm font-bold leading-tight text-slate-900">
               {activeItem?.label || 'School Portal'}
@@ -325,23 +466,26 @@ export function PortalShell({
           </span>
         </Link>
         <div className="flex shrink-0 items-center gap-1.5">
+          {canSeeAnnouncements ? (
+            <Link
+              href="/portal/announcements"
+              className="hidden h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-brand-blue/40 hover:bg-brand-blueSoft hover:text-brand-blue sm:flex"
+              aria-label="Announcements"
+              title="Announcements"
+            >
+              <Bell className="h-[17px] w-[17px]" aria-hidden="true" />
+            </Link>
+          ) : null}
           <ThemeToggle className="h-9 w-9 rounded-xl" />
-          <Link
-            href="/portal/profile"
-            className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl ring-1 ring-slate-200"
-            aria-label="My profile"
-          >
-            <Avatar name={displayName} url={profile.avatar_url} className="h-9 w-9 rounded-xl text-xs ring-0" />
-          </Link>
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="tap-highlight-none flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition active:scale-95"
-            aria-label="Open portal menu"
-            aria-expanded={open}
-          >
-            <Menu className="h-5 w-5" />
-          </button>
+          <ProfileMenu
+            displayName={displayName}
+            email={profile.email}
+            roleLabel={roleLabel}
+            avatarUrl={profile.avatar_url}
+            canSeeAnnouncements={canSeeAnnouncements}
+            signingOut={signingOut}
+            onSignOut={signOut}
+          />
         </div>
       </div>
 
@@ -407,7 +551,7 @@ export function PortalShell({
               <p className="truncate font-heading text-base font-bold text-slate-900">{activeItem?.label || 'School Portal'}</p>
               <p className="truncate text-xs text-slate-500">Creative Hands Academy school portal</p>
             </div>
-            <div className="flex shrink-0 items-center gap-2.5">
+            <div className="flex shrink-0 items-center gap-2">
               {division !== 'all' ? (
                 <span className="hidden rounded-full bg-brand-goldSoft px-3 py-1 text-xs font-bold text-brand-blue xl:inline-flex">
                   {DIVISION_SHORT_LABELS[division]}
@@ -417,6 +561,16 @@ export function PortalShell({
                 {roleLabel}
               </span>
               <ThemeToggle />
+              {canSeeAnnouncements ? (
+                <Link
+                  href="/portal/announcements"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-brand-line bg-white text-brand-blue transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-blue/40 hover:bg-brand-blueSoft hover:shadow-soft active:scale-95"
+                  aria-label="Announcements"
+                  title="Announcements"
+                >
+                  <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
+                </Link>
+              ) : null}
               {role === 'super_admin' ? (
                 <Link
                   href="/admin"
@@ -432,6 +586,15 @@ export function PortalShell({
               >
                 View website <ExternalLink className="h-3.5 w-3.5" />
               </Link>
+              <ProfileMenu
+                displayName={displayName}
+                email={profile.email}
+                roleLabel={roleLabel}
+                avatarUrl={profile.avatar_url}
+                canSeeAnnouncements={canSeeAnnouncements}
+                signingOut={signingOut}
+                onSignOut={signOut}
+              />
             </div>
           </header>
 
