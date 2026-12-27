@@ -5,6 +5,7 @@ import { requirePortalFeatureAction, requirePortalManageAction, requirePortalSup
 import { isFamilyRole } from '@/lib/portal/access';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getPortalClient } from '@/lib/portal/scoped-client';
+import { feeCategoryAppliesToStudent } from '@/lib/portal/fees';
 import { num, optionalStr, str } from '@/lib/portal/form';
 import type { ActionState } from '@/lib/types';
 import type { FeeCategory, Payment, PortalStudent } from '@/lib/portal/types';
@@ -117,6 +118,27 @@ export async function recordPaymentAction(_prev: ActionState, fd: FormData): Pro
   if (!METHODS.includes(method)) return { ok: false, message: 'Select a payment method.' };
 
   const supabase = await getPortalClient();
+  const { data: studentData } = await supabase
+    .from('students')
+    .select('id, class_name, division')
+    .eq('id', student_id)
+    .maybeSingle();
+  const student = studentData as Pick<PortalStudent, 'id' | 'class_name' | 'division'> | null;
+  if (!student) return { ok: false, message: 'Student record not found in the section you are viewing.' };
+
+  const category_id = optionalStr(fd, 'category_id');
+  if (category_id) {
+    const { data: categoryData } = await supabase
+      .from('fee_categories')
+      .select('id, is_active, class_name, division')
+      .eq('id', category_id)
+      .maybeSingle();
+    const category = categoryData as Pick<FeeCategory, 'id' | 'is_active' | 'class_name' | 'division'> | null;
+    if (!category || !feeCategoryAppliesToStudent(category, student.class_name, student.division)) {
+      return { ok: false, message: 'Select an active fee that applies to this student.' };
+    }
+  }
+
   const { data: settings } = await supabase.from('portal_settings').select('current_session, current_term').eq('id', 1).maybeSingle();
   const reference = optionalStr(fd, 'reference') ?? `CHA-${method.toUpperCase().slice(0, 3)}-${Date.now().toString(36).toUpperCase()}`;
   const parsedPaidAt = parsePaymentDate(paid_at_raw);
@@ -125,7 +147,7 @@ export async function recordPaymentAction(_prev: ActionState, fd: FormData): Pro
 
   const { error: dbError } = await supabase.from('payments').insert({
     student_id,
-    category_id: optionalStr(fd, 'category_id'),
+    category_id,
     amount,
     method,
     reference,
@@ -177,19 +199,19 @@ export async function submitManualPaymentAction(_prev: ActionState, fd: FormData
 
   // RLS on students limits a family to their own linked children.
   const supabase = await getPortalClient();
-  const { data: studentData } = await supabase.from('students').select('id, class_name').eq('id', student_id).maybeSingle();
-  const student = studentData as Pick<PortalStudent, 'id' | 'class_name'> | null;
+  const { data: studentData } = await supabase.from('students').select('id, class_name, division').eq('id', student_id).maybeSingle();
+  const student = studentData as Pick<PortalStudent, 'id' | 'class_name' | 'division'> | null;
   if (!student) return { ok: false, message: 'This student is not linked to your account.' };
 
   let categoryName: string | null = null;
   if (category_id) {
     const { data: categoryData } = await supabase
       .from('fee_categories')
-      .select('id, name, is_active, class_name')
+      .select('id, name, is_active, class_name, division')
       .eq('id', category_id)
       .maybeSingle();
-    const category = categoryData as Pick<FeeCategory, 'id' | 'name' | 'is_active' | 'class_name'> | null;
-    if (!category || !category.is_active || (category.class_name && category.class_name !== student.class_name)) {
+    const category = categoryData as Pick<FeeCategory, 'id' | 'name' | 'is_active' | 'class_name' | 'division'> | null;
+    if (!category || !feeCategoryAppliesToStudent(category, student.class_name, student.division)) {
       return { ok: false, message: 'Select an active fee that applies to this student.' };
     }
     categoryName = category.name;

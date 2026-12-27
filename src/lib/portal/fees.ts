@@ -15,20 +15,43 @@ export interface StudentFeeSummary {
   categories: FeeCategoryShare[];
 }
 
-export function applicableFeeCategories(categories: FeeCategory[], className: string | null | undefined) {
-  return categories.filter((c) => c.is_active && (!c.class_name || c.class_name === className));
+/**
+ * True when an active fee category applies to a student: the category must
+ * target the whole school or the student's class, and the whole school
+ * ('all') or the student's own school section (Nursery/Primary vs High School).
+ * Without the section check, a whole-school view bills every student for
+ * categories belonging to both sections.
+ */
+export function feeCategoryAppliesToStudent(
+  category: Pick<FeeCategory, 'is_active' | 'class_name' | 'division'>,
+  className: string | null | undefined,
+  division?: string | null,
+) {
+  if (!category.is_active) return false;
+  if (category.class_name && category.class_name !== className) return false;
+  const categoryDivision = category.division || 'all';
+  if (categoryDivision === 'all') return true;
+  return Boolean(division) && categoryDivision === division;
+}
+
+export function applicableFeeCategories(
+  categories: FeeCategory[],
+  className: string | null | undefined,
+  division?: string | null,
+) {
+  return categories.filter((c) => feeCategoryAppliesToStudent(c, className, division));
 }
 
 /**
  * Computes a student's bill from active fee categories that apply to the whole
- * school or to the student's class, and their confirmed payments.
+ * school or to the student's section and class, and their confirmed payments.
  */
 export function summariseStudentFees(
-  student: Pick<PortalStudent, 'id' | 'class_name'>,
+  student: Pick<PortalStudent, 'id' | 'class_name' | 'division'>,
   categories: FeeCategory[],
   payments: Payment[],
 ): StudentFeeSummary {
-  const applicable = applicableFeeCategories(categories, student.class_name);
+  const applicable = applicableFeeCategories(categories, student.class_name, student.division);
   const completed = payments.filter((p) => p.student_id === student.id && p.status === 'completed');
   const total = applicable.reduce((sum, c) => sum + Number(c.amount || 0), 0);
   const paid = completed.reduce((sum, p) => sum + Number(p.amount || 0), 0);

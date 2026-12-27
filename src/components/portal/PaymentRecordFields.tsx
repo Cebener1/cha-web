@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Field } from '@/components/portal/ui';
 import { formatNaira } from '@/lib/portal/utils';
+import type { Division } from '@/lib/portal/division-shared';
 
 export type PaymentStudentOption = {
   id: string;
   name: string;
   className: string | null;
+  division?: Division;
   admissionNo: string;
   /** Total outstanding balance across all fee categories. */
   balance: number;
@@ -20,6 +22,7 @@ export type PaymentCategoryOption = {
   name: string;
   amount: number;
   className: string | null;
+  division?: Division;
 };
 
 const TOTAL_VALUE = '__total__';
@@ -62,10 +65,15 @@ export function PaymentRecordFields({
     owing.length === 1 && Math.abs(owing[0].balance - totalOwed) < 0.005;
   const showTotalOption = totalOwed > 0 && !singleCategoryCoversTotal;
   const hasOutstandingOptions = owing.length > 0 || showTotalOption;
-  // Class-specific fees only apply to students in that class.
-  const visibleCategories = student?.className
-    ? categories.filter((item) => !item.className || item.className === student.className)
-    : categories;
+  // Only fees for the student's class and school section are selectable.
+  const visibleCategories = !student
+    ? categories
+    : categories.filter((item) => {
+        if (student.className && item.className && item.className !== student.className) return false;
+        const categoryDivision = item.division || 'all';
+        if (categoryDivision === 'all') return true;
+        return Boolean(student.division) && categoryDivision === student.division;
+      });
 
   function handleStudentChange(event: ChangeEvent<HTMLSelectElement>) {
     setStudentId(event.target.value);

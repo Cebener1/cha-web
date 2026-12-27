@@ -123,6 +123,52 @@ async function main() {
   check('High School view shows High School announcement', adminHighAnn.text.includes('JSS 3 and SS 3 Mock Examination Timetable'));
   check('High School view hides Primary-only announcement', !adminHighAnn.text.includes('Primary Section Reading Challenge Begins'));
 
+  // 2b. Fee balances only include categories for the student's own section
+  // (plus whole-school "all" categories), even when the page is viewed as a
+  // whole-school administrator and the API loads every fee category.
+  const aisha = await admin
+    .from('students')
+    .select('id, class_name, division')
+    .eq('admission_no', 'CHA/2026/004')
+    .maybeSingle();
+  const feeCats = await admin.from('fee_categories').select('amount, is_active, class_name, division');
+  const aishaPaid = aisha.data
+    ? await admin.from('payments').select('amount').eq('student_id', aisha.data.id).eq('status', 'completed')
+    : { data: [] };
+  if (aisha.data) {
+    const classApplicable = (feeCats.data ?? []).filter(
+      (c) => c.is_active && (!c.class_name || c.class_name === aisha.data.class_name),
+    );
+    const sectionApplicable = classApplicable.filter(
+      (c) => !c.division || c.division === 'all' || c.division === aisha.data.division,
+    );
+    const paidTotal = (aishaPaid.data ?? []).reduce((sum, p) => sum + Number(p.amount || 0), 0);
+    const expected = Math.max(0, sectionApplicable.reduce((sum, c) => sum + Number(c.amount || 0), 0) - paidTotal);
+    const crossSection = Math.max(0, classApplicable.reduce((sum, c) => sum + Number(c.amount || 0), 0) - paidTotal);
+    const expectedText = `${expected.toLocaleString('en-NG')} owing`;
+    const crossSectionText = `${crossSection.toLocaleString('en-NG')} owing`;
+    for (const [label, cookie] of [
+      ['Whole-school admin (All sections)', adminCookie],
+      ['Whole-school admin (High School)', `${adminCookie}; cha_portal_division=high_school`],
+    ]) {
+      const fees = await page('/portal/fees?q=Aisha', cookie);
+      check(
+        `${label} fees page shows Aisha balance without other-section fees`,
+        fees.status === 200 && fees.text.includes('CHA/2026/004') && fees.text.includes(expectedText),
+        `status ${fees.status}, expected "${expectedText}"`,
+      );
+      if (crossSection > expected) {
+        check(
+          `${label} fees page does not add other-section fees to Aisha`,
+          !fees.text.includes(crossSectionText),
+          `unexpected "${crossSectionText}"`,
+        );
+      }
+    }
+  } else {
+    check('Aisha (High School) demo student exists for fee-section check', false, 'CHA/2026/004 not found');
+  }
+
   // 3. Section-scoped administrators are pinned to their own section.
   const primaryAdminCookie = await cookieFor('primary.admin@cha.com.ng');
   const paStudents = await page('/portal/students', primaryAdminCookie);

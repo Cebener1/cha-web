@@ -81,6 +81,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
       id: student.id,
       name: fullName(student),
       className: student.class_name ?? null,
+      division: student.division,
       admissionNo: student.admission_no,
       balance: summary.balance,
       owing: summary.categories
@@ -92,6 +93,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
       name: category.name,
       amount: Number(category.amount || 0),
       className: category.class_name ?? null,
+      division: category.division ?? 'all',
     }));
     return (
       <div>
@@ -320,6 +322,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
       id: student.id,
       name: fullName(student),
       className: student.class_name ?? null,
+      division: student.division,
       admissionNo: student.admission_no,
       balance: summary.balance,
       owing: summary.categories
@@ -332,6 +335,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
     name: category.name,
     amount: Number(category.amount || 0),
     className: category.class_name ?? null,
+    division: category.division ?? 'all',
   }));
   const balanceRows: StudentBalanceItem[] = filteredSummaries.map(({ student, summary }) => ({
     id: student.id,

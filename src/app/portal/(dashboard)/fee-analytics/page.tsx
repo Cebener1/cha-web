@@ -2,7 +2,7 @@ import { BarChart3, TrendingUp, Wallet } from 'lucide-react';
 import { PortalPageHeader, Panel, StatCard, Badge, Notice } from '@/components/portal/ui';
 import { requirePortal } from '@/lib/portal/auth';
 import { getPortalClient } from '@/lib/portal/scoped-client';
-import { summariseStudentFees, applicableFeeCategories } from '@/lib/portal/fees';
+import { summariseStudentFees, feeCategoryAppliesToStudent } from '@/lib/portal/fees';
 import { formatNaira, fullName, FEE_TYPE_LABELS, PAYMENT_METHOD_LABELS } from '@/lib/portal/utils';
 import type { FeeCategory, Payment, PortalStudent } from '@/lib/portal/types';
 
@@ -33,7 +33,7 @@ export default async function FeeAnalyticsPage() {
   });
 
   const categoryRows = categories.map((category) => {
-    const applicable = activeStudents.filter((s) => category.is_active && (!category.class_name || category.class_name === s.class_name));
+    const applicable = activeStudents.filter((s) => feeCategoryAppliesToStudent(category, s.class_name, s.division));
     const billed = applicable.length * Number(category.amount);
     const paid = completed.filter((p) => p.category_id === category.id && activeStudents.some((s) => s.id === p.student_id)).reduce((sum, p) => sum + Number(p.amount), 0);
     return { category, students: applicable.length, billed, paid, balance: Math.max(0, billed - paid), rate: billed > 0 ? Math.round((paid / billed) * 100) : 0 };
