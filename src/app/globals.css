@@ -632,6 +632,249 @@ details > summary::-webkit-details-marker {
   animation: cha-float 6s ease-in-out infinite;
 }
 
+/* ==========================================================================
+   Branded logo-fill page loader
+   The emblem silhouette sits dimmed while the full-colour logo fills upward
+   during route transitions and the first-visit brand intro.
+   ========================================================================== */
+.cha-route-loading {
+  display: flex;
+  min-height: min(62vh, 560px);
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.cha-page-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(18, 48, 143, 0.1), transparent 48%),
+    linear-gradient(180deg, #f7faff, #eef4ff);
+}
+
+.dark .cha-page-loading-overlay {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(29, 70, 184, 0.35), transparent 50%),
+    linear-gradient(180deg, #071127, #060f24);
+}
+
+.cha-logo-loader {
+  --cha-loader-size: 104px;
+  --cha-loader-logo: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: center;
+}
+.cha-logo-loader--sm {
+  --cha-loader-size: 64px;
+  --cha-loader-logo: 44px;
+}
+.cha-logo-loader--lg {
+  --cha-loader-size: 172px;
+  --cha-loader-logo: 124px;
+}
+
+.cha-logo-loader__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--cha-loader-size);
+  height: var(--cha-loader-size);
+}
+
+.cha-logo-loader__halo {
+  position: absolute;
+  inset: 6%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(245, 180, 0, 0.28) 0%, rgba(18, 48, 143, 0.18) 48%, transparent 70%);
+  filter: blur(10px);
+  animation: cha-loader-breathe 2.4s ease-in-out infinite;
+}
+.dark .cha-logo-loader__halo {
+  background: radial-gradient(circle, rgba(245, 180, 0, 0.32) 0%, rgba(29, 70, 184, 0.4) 48%, transparent 72%);
+}
+
+.cha-logo-loader__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: cha-loader-spin 1.9s linear infinite;
+}
+.cha-logo-loader__ring-track {
+  stroke: rgba(18, 48, 143, 0.1);
+  stroke-width: 3;
+}
+.dark .cha-logo-loader__ring-track {
+  stroke: rgba(226, 235, 255, 0.14);
+}
+.cha-logo-loader__ring-progress {
+  stroke: #f5b400;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 96 244;
+  filter: drop-shadow(0 0 4px rgba(245, 180, 0, 0.55));
+}
+
+.cha-logo-loader__logo {
+  position: relative;
+  display: block;
+  width: var(--cha-loader-logo);
+  height: var(--cha-loader-logo);
+  filter: drop-shadow(0 10px 22px rgba(10, 30, 92, 0.22));
+}
+.cha-logo-loader__base,
+.cha-logo-loader__fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+.cha-logo-loader__base {
+  opacity: 0.2;
+  filter: grayscale(1) contrast(0.7);
+}
+.dark .cha-logo-loader__base {
+  opacity: 0.16;
+  filter: grayscale(1) brightness(1.9);
+}
+.cha-logo-loader__fill {
+  clip-path: inset(100% 0 0 0);
+  filter: drop-shadow(0 0 10px rgba(245, 180, 0, 0.35));
+  animation: cha-logo-fill 1.7s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+.cha-logo-loader__shine {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(245, 180, 0, 0.95),
+    rgba(255, 255, 255, 0.92),
+    rgba(245, 180, 0, 0.95),
+    transparent
+  );
+  box-shadow: 0 0 14px 4px rgba(245, 180, 0, 0.45);
+  opacity: 0;
+  animation: cha-logo-scan 1.7s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.cha-logo-loader__text {
+  display: grid;
+  gap: 0.2rem;
+}
+.cha-logo-loader__title {
+  margin: 0;
+  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #0a1e5c;
+}
+.dark .cha-logo-loader__title {
+  color: #f4f7ff;
+}
+.cha-logo-loader__caption {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #5c6880;
+}
+.dark .cha-logo-loader__caption {
+  color: #9db4e8;
+}
+.cha-logo-loader--lg .cha-logo-loader__title {
+  font-size: 1.05rem;
+}
+.cha-logo-loader--lg .cha-logo-loader__caption {
+  font-size: 0.75rem;
+}
+
+/* Intro overlay on a dark brand background */
+.cha-logo-loader--on-dark .cha-logo-loader__title {
+  color: #ffffff;
+}
+.cha-logo-loader--on-dark .cha-logo-loader__caption {
+  color: #f5b400;
+}
+.cha-logo-loader--on-dark .cha-logo-loader__ring-track {
+  stroke: rgba(255, 255, 255, 0.16);
+}
+.cha-logo-loader--on-dark .cha-logo-loader__base {
+  opacity: 0.22;
+  filter: grayscale(1) brightness(2.2);
+}
+
+/* Faster fill for the brief first-visit intro */
+.cha-logo-loader--fast .cha-logo-loader__fill,
+.cha-logo-loader--fast .cha-logo-loader__shine {
+  animation-duration: 0.95s;
+}
+
+@keyframes cha-logo-fill {
+  0% {
+    clip-path: inset(100% 0 0 0);
+  }
+  68%,
+  100% {
+    clip-path: inset(-6% -6% -6% -6%);
+  }
+}
+
+@keyframes cha-logo-scan {
+  0% {
+    bottom: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  58% {
+    bottom: 100%;
+    opacity: 1;
+  }
+  68%,
+  100% {
+    bottom: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes cha-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cha-loader-breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
 /* Touch devices should not get sticky hover transforms. */
 @media (hover: none) {
   .card:hover,
@@ -654,7 +897,16 @@ details > summary::-webkit-details-marker {
   .banner-grad,
   .drift-soft,
   .page-enter,
-  .float-soft { animation: none; }
+  .float-soft,
+  .cha-logo-loader__halo,
+  .cha-logo-loader__ring,
+  .cha-logo-loader__shine {
+    animation: none;
+  }
+  .cha-logo-loader__fill {
+    animation: none;
+    clip-path: none;
+  }
   .img-zoom:hover img { transform: none; }
   .group:hover .tile-hover,
   .group:hover .arrow-slide,
